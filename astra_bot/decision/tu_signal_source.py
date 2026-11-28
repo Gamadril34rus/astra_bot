@@ -70,14 +70,14 @@ def parse_dom_counts(
 
 async def _read_selected_timeframe(page: Any, timeframe: str) -> TimeframeVotes:
     label = TIMEFRAME_LABELS[timeframe]
-    controls = page.locator(".timeframe-control .tf-btn")
+    controls = page.locator("#technical-analysis-detailed .timeframe-control .tf-btn")
     button = controls.filter(has_text=label)
     if await button.count() != 1:
         raise RuntimeError(f"TU timeframe control not unique: {label}")
     await button.click()
     await page.wait_for_function(
         """(label) => Array.from(document.querySelectorAll(
-            '.timeframe-control .tf-btn'
+            '#technical-analysis-detailed .timeframe-control .tf-btn'
         )).some((el) => el.classList.contains('active')
             && el.textContent.trim().toUpperCase() === label)""",
         arg=label,
@@ -102,7 +102,7 @@ async def _read_selected_timeframe(page: Any, timeframe: str) -> TimeframeVotes:
             return Number(raw);
           };
           const active = document.querySelector(
-            '.timeframe-control .tf-btn.active'
+            '#technical-analysis-detailed .timeframe-control .tf-btn.active'
           );
           return {
             active_label: active ? active.textContent.trim() : '',
