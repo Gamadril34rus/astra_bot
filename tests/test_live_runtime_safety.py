@@ -7,6 +7,7 @@ from astra_bot.adapters.bingx import client as bingx_client_module
 from astra_bot.adapters.bingx.client import BINGX_SWAP_V2_PREFIX
 from astra_bot.adapters.bingx.client_live import LiveBingXClient
 from astra_bot.decision import live_positions
+from scripts.zeus_live_clock import _reconcile_or_block_entries
 
 
 @pytest.mark.asyncio
@@ -91,3 +92,22 @@ def test_corrupt_position_state_fails_closed(tmp_path):
         live_positions.load_positions(path)
 
     assert path.read_text(encoding="utf-8") == original
+
+
+@pytest.mark.asyncio
+async def test_reconcile_failure_blocks_entries_but_returns_to_live_tick(caplog):
+    class FailingBroker:
+        entries_allowed = True
+
+        async def reconcile(self):
+            raise ConnectionError("temporary BingX outage")
+
+        def block_entries(self):
+            self.entries_allowed = False
+
+    broker = FailingBroker()
+    result = await _reconcile_or_block_entries(broker)
+
+    assert result == {"error": "ConnectionError", "entries_blocked": True}
+    assert broker.entries_allowed is False
+    assert "entries blocked for this tick" in caplog.text
