@@ -53,11 +53,10 @@ class TriPortfolioReplay:
     def __post_init__(self) -> None:
         if self.initial_capital <= 0:
             raise ValueError("initial_capital must be positive")
-        if not self.portfolios if hasattr(self, "portfolios") else True:
-            self.portfolios = {
-                name: _new_portfolio(name, self.initial_capital)
-                for name in PORTFOLIO_NAMES
-            }
+        self.portfolios = {
+            name: _new_portfolio(name, self.initial_capital)
+            for name in PORTFOLIO_NAMES
+        }
 
     def apply_signal(
         self,
