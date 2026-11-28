@@ -11,7 +11,9 @@ This branch now contains:
   content by fingerprint, and records per-symbol source errors.
 
 The adapter and poller do not call BingX, create orders, or change the live
-execution path. The poller is not yet attached to the five-minute workflow.
+execution path. The poller is attached to the existing externally dispatched
+five-minute VST workflow as a read-only step. Browser installation and polling
+are both continue-on-error, so a TU failure cannot block the VST clock.
 
 ## Supported symbols and official page slugs
 
@@ -90,19 +92,15 @@ install the matching Chromium browser before running the poller.
 
 ## Remaining integration work
 
-1. Add a cached Playwright/Chromium installation to the existing five-minute
-   VST workflow and run the poller as a read-only step with failure isolation.
-2. Add the TU state, journal, and health files to the workflow's persistence
-   list so they survive GitHub Actions runners.
-3. Build the three isolated portfolios:
+1. Build the three isolated portfolios:
    - `TU_ONLY`: main DEMO strategy, using TU 30m/1h agreement.
    - `ASTRA_ONLY`: channel strategy, shadow only.
    - `ASTRA_TU`: channel strategy with TU confirmation, shadow only.
-4. Keep each portfolio's virtual positions, balance/equity, fees, funding,
+2. Keep each portfolio's virtual positions, balance/equity, fees, funding,
    exits, and statistics independent.
-5. For TU_ONLY, build BingX USDT-M execution plans using BingX prices,
+3. For TU_ONLY, build BingX USDT-M execution plans using BingX prices,
    candles, liquidity, fees, and funding. TU vote shares are not probabilities.
-6. Connect TU_ONLY to the existing VST order path only after the data adapter,
+4. Connect TU_ONLY to the existing VST order path only after the data adapter,
    execution planning, and independent portfolio tests pass. REAL remains OFF.
 
 ## Risk and execution invariants
