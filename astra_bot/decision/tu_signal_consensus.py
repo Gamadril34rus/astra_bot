@@ -10,7 +10,7 @@ from __future__ import annotations
 import hashlib
 import json
 from dataclasses import asdict, dataclass
-from typing import Any, Mapping
+from typing import Mapping
 
 TIMEFRAMES = ("30m", "1h")
 PORTFOLIOS = ("TU_ONLY", "ASTRA_ONLY", "ASTRA_TU")
@@ -167,13 +167,27 @@ def is_new_snapshot(
     return current != previous_fingerprint, current
 
 
+def _parse_count(value: Any) -> int:
+    if isinstance(value, bool):
+        raise ValueError("vote counts cannot be booleans")
+    if isinstance(value, int):
+        parsed = value
+    elif isinstance(value, str) and value.strip().isdigit():
+        parsed = int(value.strip())
+    else:
+        raise ValueError("vote counts must be integer values")
+    if parsed < 0:
+        raise ValueError("vote counts cannot be negative")
+    return parsed
+
+
 def parse_vote_counts(value: Mapping[str, Any]) -> VoteCounts:
     """Validate a normalized provider payload; no HTML assumptions here."""
     try:
         return VoteCounts(
-            buy=int(value["buy"]),
-            neutral=int(value["neutral"]),
-            sell=int(value["sell"]),
+            buy=_parse_count(value["buy"]),
+            neutral=_parse_count(value["neutral"]),
+            sell=_parse_count(value["sell"]),
         )
     except (KeyError, TypeError, ValueError, OverflowError) as exc:
         raise ValueError("invalid normalized vote-count payload") from exc
