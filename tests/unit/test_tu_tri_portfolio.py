@@ -61,6 +61,16 @@ def test_three_portfolios_are_independent_and_apply_distinct_gates():
     assert set(replay.portfolios) == set(PORTFOLIO_NAMES)
 
 
+def test_tu_only_rejects_channel_signal_even_when_tu_agrees():
+    replay = TriPortfolioReplay(initial_capital=10_000.0)
+    result = open_all(replay, decision=consensus(accepted=True, side="long"))
+    rows = result["portfolio_results"]
+
+    assert rows["TU_ONLY"]["reason"] == "TU_SIGNAL_SOURCE_REQUIRED"
+    assert rows["ASTRA_ONLY"]["reason"] == "OPENED"
+    assert rows["ASTRA_TU"]["reason"] == "OPENED"
+
+
 def test_tu_only_accepts_non_channel_when_tu_confirms():
     replay = TriPortfolioReplay(initial_capital=10_000.0)
     signal = make_signal(strategy="tu_technical_consensus")
