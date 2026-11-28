@@ -70,3 +70,18 @@ targets or assume the page always supplies them.
 - REAL/mainnet must remain disabled.
 - TU vote shares are indicator consensus, not calibrated win probabilities.
 - All execution prices, candles, funding, fees, and fills come from BingX USDT-M.
+
+## CI baseline repair discovered during implementation
+
+The first quality-gates run exposed a pre-existing broken baseline: commit
+`03f469ee` (24 Nov, strategy restriction) replaced
+`astra_bot/decision/trading_engine.py` with the literal
+`TOO_LARGE_USE_FILE`. This caused broad pytest collection failures and made
+the module unimportable. The source was restored from the direct parent of
+that commit. The already-merged `force_pattern_only.apply()` hook in
+`scripts/run_bot.py` continues to restrict that legacy paper pipeline to
+`Pattern4hRetestStrategy`; no strategy zoo is re-enabled by this restoration.
+
+The separate `zeus-paper-clock.yml` workflow has `workflow_dispatch` only
+and is not started by this PR. No paper or VST workflow was dispatched.
+The live VST clock and its owner-configured settings are untouched.
