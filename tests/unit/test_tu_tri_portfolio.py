@@ -1,5 +1,5 @@
 from astra_bot.decision.tu_signal_consensus import ConsensusDecision
-from astra_bot.research.isolated_shadow import ReplayBar, Signal
+from astra_bot.research.isolated_shadow import ExecutionQuote, ReplayBar, Signal
 from astra_bot.research.tu_tri_portfolio import (
     PORTFOLIO_NAMES,
     TriPortfolioReplay,
@@ -143,3 +143,33 @@ def test_drawdown_stop_is_portfolio_local_and_does_not_close_open_positions():
     assert portfolio.halt_reason == "PORTFOLIO_DRAWDOWN_STOP_10.00PCT"
     assert position.position_id in portfolio.positions
     assert not replay.portfolios["ASTRA_ONLY"].halted
+
+
+
+def test_clock_tick_triggers_nine_hour_exit_and_uses_later_bingx_quote():
+    replay = TriPortfolioReplay(initial_capital=10_000.0)
+    open_all(replay)
+    opened_at = next(
+        iter(replay.portfolios["TU_ONLY"].positions.values())
+    ).opened_at_ms
+    deadline = opened_at + 9 * 60 * 60 * 1000
+    quote = ExecutionQuote(
+        quote_id="after-deadline",
+        timestamp_ms=deadline + 1_000,
+        received_at_ms=deadline + 1_000,
+        bid=99.5,
+        ask=99.6,
+        bid_size=1_000.0,
+        ask_size=1_000.0,
+    )
+    result = replay.apply_clock_event(
+        event_id="clock-9h",
+        timestamp_ms=deadline,
+        quotes=[quote],
+    )
+    assert len(result["exit_intents"]) == 3
+    for name in PORTFOLIO_NAMES:
+        portfolio = replay.portfolios[name]
+        assert not portfolio.positions
+        assert len(portfolio.closed) == 1
+        assert portfolio.closed[0].exit_reason == "MAX_HOLD_TIME_LIMIT"
