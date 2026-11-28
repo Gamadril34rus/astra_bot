@@ -1,5 +1,4 @@
 import pytest
-
 from astra_bot.decision.tu_signal_consensus import (
     TimeframeVotes,
     VoteCounts,
