@@ -198,3 +198,39 @@ def test_clock_tick_triggers_nine_hour_exit_and_uses_later_bingx_quote():
         assert not portfolio.positions
         assert len(portfolio.closed) == 1
         assert portfolio.closed[0].exit_reason == "MAX_HOLD_TIME_LIMIT"
+
+
+
+def test_nine_hour_timeout_overrides_unfilled_take_profit():
+    replay = TriPortfolioReplay(initial_capital=10_000.0)
+    open_all(replay)
+    portfolio = replay.portfolios["TU_ONLY"]
+    position = next(iter(portfolio.positions.values()))
+    deadline = position.opened_at_ms + 9 * 60 * 60 * 1000
+    position.pending_exit = {
+        "intent_id": "pending-tp",
+        "reason": "TAKE_PROFIT",
+        "reference_price": 104.0,
+        "triggered_at_ms": deadline - 60_000,
+        "after_ms": deadline - 60_000,
+        "quantity_remaining": position.remaining_qty,
+        "tp_level_index": 0,
+    }
+    quote = ExecutionQuote(
+        quote_id="after-max-hold",
+        timestamp_ms=deadline + 1_000,
+        received_at_ms=deadline + 1_000,
+        bid=99.5,
+        ask=99.6,
+        bid_size=1_000.0,
+        ask_size=1_000.0,
+    )
+
+    replay.apply_clock_event(
+        event_id="clock-timeout-overrides-tp",
+        timestamp_ms=deadline,
+        quotes=[quote],
+    )
+
+    assert not portfolio.positions
+    assert portfolio.closed[0].exit_reason == "MAX_HOLD_TIME_LIMIT"
