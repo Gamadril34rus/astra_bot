@@ -42,11 +42,11 @@ stop: once a complete synchronized mark reaches 10%, new entries are blocked
 for that portfolio. Existing positions remain open and can still be managed
 through stop/TP/max-hold exits. There is no automatic resume.
 
-A 9-hour max holding period is configured. The exit trigger is evaluated from
-closed bars; callers must supply sufficiently granular BingX bars (15m is the
-intended execution/exit resolution) and a later executable-side quote to model
-a fill. A bar that straddles the entry timestamp is rejected by the existing
-replay safeguards.
+A 9-hour max holding period is configured. The preferred enforcement is
+`apply_clock_event()` on every external clock tick: at the 9-hour deadline it
+creates an exit intent and requires a later executable-side BingX quote to model
+the fill. Closed 15m bars remain the intended stop/TP resolution. A bar that
+straddles the entry timestamp is rejected by the existing replay safeguards.
 
 ## Execution and accounting caveats
 
