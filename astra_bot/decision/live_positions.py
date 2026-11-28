@@ -42,10 +42,11 @@ def load_positions(path: Path | None = DEFAULT_PATH) -> dict[str, dict[str, Any]
     try:
         raw = json.loads(path.read_text(encoding="utf-8"))
     except Exception as exc:
-        # Keep the original file intact and make corruption visible. Atomic
-        # writes below prevent a process interruption from truncating this file.
-        logger.error("live positions state is unreadable (%s): %s", path, type(exc).__name__)
-        return {}
+        # Never reinterpret a corrupt non-empty state file as "no open plans".
+        # Keep the original file intact and stop the caller so it cannot trade
+        # on a false flat-state assumption.
+        logger.exception("live positions state is unreadable (%s)", path)
+        raise RuntimeError(f"live positions state is unreadable: {path}") from exc
     if isinstance(raw, dict) and "positions" in raw:
         pos = raw["positions"]
         return _normalize(pos) if isinstance(pos, dict) else {}
