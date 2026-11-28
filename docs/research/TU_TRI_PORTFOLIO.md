@@ -9,11 +9,14 @@ The three ledgers are deliberately isolated:
 
 | Portfolio | Entry rule | Intended role |
 |---|---|---|
-| `TU_ONLY` | TU 30m and 1h consensus agree, each at least 62% strict vote share | Candidate main DEMO strategy after validation |
+| `TU_ONLY` | TU-native signal plus TU 30m and 1h consensus in the same direction, each at least 62% strict vote share | Candidate main DEMO strategy after validation |
 | `ASTRA_ONLY` | Existing `zeus_channel_boundary` signal, without TU gating | Shadow baseline |
 | `ASTRA_TU` | Existing channel signal plus same-direction TU consensus | Shadow confirmation experiment |
 
 A channel signal is identified by `strategy == "zeus_channel_boundary"`.
+A TU-native signal must use `strategy == "tu_technical_consensus"`; a channel
+signal cannot enter TU_ONLY even if the TU votes happen to agree. All three
+ledgers fail closed on stale or malformed market-signal timestamps.
 TU consensus is supplied as a `ConsensusDecision` from
 `astra_bot.decision.tu_signal_consensus`. The module does not independently
 fetch TU or BingX data.
