@@ -71,6 +71,21 @@ def test_tu_only_rejects_channel_signal_even_when_tu_agrees():
     assert rows["ASTRA_TU"]["reason"] == "OPENED"
 
 
+def test_all_portfolios_reject_stale_signal_snapshots():
+    replay = TriPortfolioReplay(initial_capital=10_000.0)
+    stale = make_signal()
+    stale = Signal(
+        **{
+            **stale.__dict__,
+            "market_received_at_ms": stale.decision_at_ms - 60_000,
+        }
+    )
+    result = open_all(replay, signal=stale)
+    for row in result["portfolio_results"].values():
+        assert row["reason"] == "UNKNOWN_SIGNAL_DATA:stale_market_snapshot"
+        assert not row["accepted_by_variant"]
+
+
 def test_tu_only_accepts_non_channel_when_tu_confirms():
     replay = TriPortfolioReplay(initial_capital=10_000.0)
     signal = make_signal(strategy="tu_technical_consensus")
