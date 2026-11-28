@@ -134,6 +134,32 @@ class TriPortfolioReplay:
             "portfolio_results": results,
         }
 
+    def apply_clock_event(
+        self,
+        *,
+        event_id: str,
+        timestamp_ms: int,
+        quotes: list[ExecutionQuote],
+    ) -> dict[str, Any]:
+        """Run max-hold timers and executable-side exits on each clock tick."""
+        if event_id in self.seen_event_ids:
+            return {"duplicate": True, "event_id": event_id}
+        self.seen_event_ids.add(event_id)
+        intents: list[ExitIntent] = []
+        executions: dict[str, list[dict[str, Any]]] = {}
+        for name, portfolio in self.portfolios.items():
+            intents.extend(portfolio.process_time_limit(timestamp_ms))
+            rows = []
+            for position_id, position in list(portfolio.positions.items()):
+                if position.pending_exit is not None:
+                    rows.append(portfolio.execute_pending_exit(position_id, quotes))
+            executions[name] = rows
+        return {
+            "event_id": event_id,
+            "exit_intents": [asdict(intent) for intent in intents],
+            "executions": executions,
+        }
+
     def apply_bar_event(
         self,
         *,
