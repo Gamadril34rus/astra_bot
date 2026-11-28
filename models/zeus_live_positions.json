@@ -56,7 +56,7 @@
       "symbol": "BTC-USDT",
       "side": "short",
       "qty": "0.17570216",
-      "stop": "61406.8575529124",
+      "stop": "61204.92857142857",
       "tp": "58335.239101189420",
       "entry": "59289.1",
       "leverage": 6,
@@ -69,8 +69,14 @@
       "opened_at_ms": 1795867394988,
       "plan_qty": "0.17570216",
       "qty_ratio": 1.0,
-      "tp1": "58335.239101189420"
+      "tp1": "58335.239101189420",
+      "initial_stop_v1": true,
+      "tp_parity_v1": true,
+      "early_tp1": true,
+      "peak_low": "59321.8",
+      "be_earned": true,
+      "current_regime": "RANGE"
     }
   },
-  "ts": 1795867394.9888985
+  "ts": 1795867665.0225952
 }
