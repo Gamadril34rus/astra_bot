@@ -3,7 +3,6 @@
 import json
 
 import pytest
-
 from astra_bot.adapters.bingx import client as bingx_client_module
 from astra_bot.adapters.bingx.client import BINGX_SWAP_V2_PREFIX
 from astra_bot.adapters.bingx.client_live import LiveBingXClient
