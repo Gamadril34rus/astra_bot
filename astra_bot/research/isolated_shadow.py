@@ -416,6 +416,10 @@ class VirtualPortfolio:
     halt_pf_window: int = 20
     heat_loss_threshold: int = 3
     session_gate_enabled: bool = True
+    performance_halt_enabled: bool = True
+    period_loss_halts_enabled: bool = True
+    max_hold_ms: int = 48 * 60 * 60 * 1000
+    drawdown_stop_pct: float | None = None
     equity_cash: float = field(init=False)
     positions: dict[str, VirtualPosition] = field(default_factory=dict)
     closed: list[VirtualPosition] = field(default_factory=list)
@@ -498,12 +502,13 @@ class VirtualPortfolio:
         equity = self.equity_cash
         if equity <= 0:
             return "NON_POSITIVE_EQUITY", 0.0
-        day_pnl = self._cash_flow_since(self._utc_period_start(timestamp_ms, weekly=False))
-        week_pnl = self._cash_flow_since(self._utc_period_start(timestamp_ms, weekly=True))
-        if day_pnl <= -equity * self.day_loss_limit:
-            return "VIRTUAL_DAY_LOSS_LIMIT", 0.0
-        if week_pnl <= -equity * self.week_loss_limit:
-            return "VIRTUAL_WEEK_LOSS_LIMIT", 0.0
+        if self.period_loss_halts_enabled:
+            day_pnl = self._cash_flow_since(self._utc_period_start(timestamp_ms, weekly=False))
+            week_pnl = self._cash_flow_since(self._utc_period_start(timestamp_ms, weekly=True))
+            if day_pnl <= -equity * self.day_loss_limit:
+                return "VIRTUAL_DAY_LOSS_LIMIT", 0.0
+            if week_pnl <= -equity * self.week_loss_limit:
+                return "VIRTUAL_WEEK_LOSS_LIMIT", 0.0
         return None, confidence_risk_fraction(signal.confidence, heat_active=self.heat_active)
 
     def attempt(
@@ -938,7 +943,7 @@ class VirtualPortfolio:
         self.heat_active = heat_active
         self.heat_day_utc = heat_day
 
-        if self.halted:
+        if self.halted or not self.performance_halt_enabled:
             return
         sample = [closed.net_pnl for closed in completed][-self.halt_pf_window:]
         if not self.risk_data_unknown and len(sample) >= self.halt_pf_min_n:
@@ -1039,8 +1044,8 @@ class VirtualPortfolio:
                     - position.tp_filled_qty[tp_index]
                 )
                 requested = min(position.remaining_qty, level_remaining)
-            elif bar.close_time_ms - position.opened_at_ms >= 48 * 60 * 60 * 1000:
-                reason = "MAX_HOLD_48H"
+            elif bar.close_time_ms - position.opened_at_ms >= self.max_hold_ms:
+                reason = "MAX_HOLD_TIME_LIMIT"
                 reference = bar.close
 
             position.highest_price = max(position.highest_price or position.entry_price, bar.high)
@@ -1192,6 +1197,15 @@ class VirtualPortfolio:
         if self.peak_equity > 0:
             drawdown = (self.peak_equity - equity) / self.peak_equity * 100
             self.max_drawdown_pct = max(self.max_drawdown_pct, drawdown)
+            if (
+                self.drawdown_stop_pct is not None
+                and drawdown >= self.drawdown_stop_pct
+                and not self.halted
+            ):
+                self.halted = True
+                self.halt_reason = (
+                    f"PORTFOLIO_DRAWDOWN_STOP_{self.drawdown_stop_pct:.2f}PCT"
+                )
         self.last_mark_timestamp_ms = timestamp_ms
         self.last_mark_equity = equity
         self.drawdown_observations += 1
@@ -1363,6 +1377,10 @@ class VirtualPortfolio:
             "halt_pf_window",
             "heat_loss_threshold",
             "session_gate_enabled",
+            "performance_halt_enabled",
+            "period_loss_halts_enabled",
+            "max_hold_ms",
+            "drawdown_stop_pct",
         )
         return {
             "name": self.name,
