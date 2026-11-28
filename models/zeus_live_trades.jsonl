@@ -3800,3 +3800,5 @@
 {"event": "order_cancel", "symbol": "BTC-USDT", "order_id": "2126650404619509760", "type": "STOP", "reason": "already_exists_retry", "path": "move_stop", "ts": 1795869748.3353384, "environment": "VST"}
 {"event": "order_cancel", "symbol": "BTC-USDT", "order_id": "2126657980014878720", "type": "STOP", "reason": "already_exists_retry", "path": "move_stop", "ts": 1795871817.8684998, "environment": "VST"}
 {"event": "order_cancel", "symbol": "BTC-USDT", "order_id": "2126666660160561152", "type": "STOP", "reason": "already_exists_retry", "path": "move_stop", "ts": 1795872154.5762048, "environment": "VST"}
+{"event": "qty_reconcile", "symbol": "SOL-USDT", "side": "short", "old_qty": 234.38962344, "new_qty": 164.06, "rel_diff": 0.300054, "signal_id": "zeus_multi_top_breakdown|SOL-USDT|short|1795852800000", "ts": 1795873315.1802936, "environment": "VST"}
+{"event": "order_cancel", "symbol": "BTC-USDT", "order_id": "2126668072605016064", "type": "STOP", "reason": "already_exists_retry", "path": "move_stop", "ts": 1795873354.0260959, "environment": "VST"}

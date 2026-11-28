@@ -30,9 +30,9 @@
     "SOL-USDT|short": {
       "symbol": "SOL-USDT",
       "side": "short",
-      "qty": "234.38962344",
+      "qty": 164.06,
       "stop": "72.67005",
-      "tp": "70.3615775",
+      "tp": "68.657425",
       "entry": "71.065",
       "leverage": 6,
       "pending_verify": false,
@@ -43,20 +43,22 @@
       "tp_frac": "0.3",
       "opened_at_ms": 1795856582755,
       "plan_qty": "234.38962344",
-      "qty_ratio": 1.0,
+      "qty_ratio": 0.6999456613829014,
       "tp1": "70.3615775",
       "initial_stop_v1": true,
       "tp_parity_v1": true,
       "early_tp1": true,
-      "peak_low": "70.501",
+      "peak_low": "70.441",
       "be_earned": true,
-      "current_regime": "RANGE"
+      "current_regime": "RANGE",
+      "runner_tp_rr": 1.5,
+      "runner_tp_healed_v1": true
     },
     "BTC-USDT|short": {
       "symbol": "BTC-USDT",
       "side": "short",
       "qty": "0.17570216",
-      "stop": "61031.22857142857",
+      "stop": "61003.82857142857",
       "tp": "58335.239101189420",
       "entry": "59289.1",
       "leverage": 6,
@@ -73,10 +75,10 @@
       "initial_stop_v1": true,
       "tp_parity_v1": true,
       "early_tp1": true,
-      "peak_low": "59148.1",
+      "peak_low": "59120.7",
       "be_earned": true,
       "current_regime": "RANGE"
     }
   },
-  "ts": 1795873036.598325
+  "ts": 1795873354.5414817
 }
