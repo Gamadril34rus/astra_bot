@@ -10,7 +10,8 @@ from __future__ import annotations
 import hashlib
 import json
 from dataclasses import asdict, dataclass
-from typing import Any, Mapping
+from collections.abc import Mapping
+from typing import Any
 
 TIMEFRAMES = ("30m", "1h")
 PORTFOLIOS = ("TU_ONLY", "ASTRA_ONLY", "ASTRA_TU")
