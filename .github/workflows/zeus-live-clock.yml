@@ -34,10 +34,12 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: ${{ runner.os }}-playwright-1.56.0
+        continue-on-error: true
       - name: Install TU browser
         run: |
           pip install -q -r requirements-tu.txt
           python -m playwright install chromium --only-shell
+        continue-on-error: true
       - name: Poll TU technical votes (read-only)
         run: python scripts/poll_tu_signals.py
         continue-on-error: true
