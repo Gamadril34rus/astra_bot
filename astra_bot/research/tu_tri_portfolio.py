@@ -73,15 +73,18 @@ class TriPortfolioReplay:
         self.seen_event_ids.add(event_id)
 
         is_channel = signal.strategy == "zeus_channel_boundary"
+        is_tu_signal = signal.strategy == "tu_technical_consensus"
         tu_agrees = bool(
             tu_consensus.accepted
             and tu_consensus.side == signal.side
         )
+        tu_only_accepts = is_tu_signal and tu_agrees
         rules = {
             "TU_ONLY": (
-                tu_agrees,
-                "TU_30M_1H_CONFIRMED" if tu_agrees else (
-                    "TU_CONSENSUS_REJECTED" if not tu_consensus.accepted
+                tu_only_accepts,
+                "TU_30M_1H_CONFIRMED" if tu_only_accepts else (
+                    "TU_SIGNAL_SOURCE_REQUIRED" if not is_tu_signal
+                    else "TU_CONSENSUS_REJECTED" if not tu_consensus.accepted
                     else "TU_DIRECTION_MISMATCH"
                 ),
             ),
