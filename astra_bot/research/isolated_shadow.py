@@ -1080,6 +1080,42 @@ class VirtualPortfolio:
             )
         return intents
 
+    def process_time_limit(self, timestamp_ms: int) -> list[ExitIntent]:
+        """Trigger max-hold exits from the clock, independent of candle boundaries."""
+        intents = []
+        for position in list(self.positions.values()):
+            if (
+                position.pending_exit is not None
+                or timestamp_ms - position.opened_at_ms < self.max_hold_ms
+            ):
+                continue
+            reason = "MAX_HOLD_TIME_LIMIT"
+            intent_id = hashlib.sha256(
+                f"{self.name}|{position.position_id}|{timestamp_ms}|{reason}".encode()
+            ).hexdigest()[:32]
+            position.pending_exit = {
+                "intent_id": intent_id,
+                "reason": reason,
+                "reference_price": position.entry_price,
+                "triggered_at_ms": timestamp_ms,
+                "after_ms": timestamp_ms,
+                "quantity_remaining": position.remaining_qty,
+                "tp_level_index": None,
+            }
+            intents.append(
+                ExitIntent(
+                    self.name,
+                    position.position_id,
+                    intent_id,
+                    reason,
+                    position.entry_price,
+                    timestamp_ms,
+                    position.remaining_qty,
+                    None,
+                )
+            )
+        return intents
+
     def execute_pending_exit(
         self,
         position_id: str,
