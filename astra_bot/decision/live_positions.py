@@ -5,12 +5,15 @@ Key = symbol|side (A-013). Legacy flat symbol keys migrated on load.
 from __future__ import annotations
 
 import json
+import logging
+import os
 import time
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
 DEFAULT_PATH = Path("models/zeus_live_positions.json")
+logger = logging.getLogger(__name__)
 
 
 def plan_key(symbol: str, side: str) -> str:
@@ -38,7 +41,10 @@ def load_positions(path: Path | None = DEFAULT_PATH) -> dict[str, dict[str, Any]
         return {}
     try:
         raw = json.loads(path.read_text(encoding="utf-8"))
-    except Exception:
+    except Exception as exc:
+        # Keep the original file intact and make corruption visible. Atomic
+        # writes below prevent a process interruption from truncating this file.
+        logger.error("live positions state is unreadable (%s): %s", path, type(exc).__name__)
         return {}
     if isinstance(raw, dict) and "positions" in raw:
         pos = raw["positions"]
@@ -49,11 +55,26 @@ def load_positions(path: Path | None = DEFAULT_PATH) -> dict[str, dict[str, Any]
 
 
 def save_positions(positions: dict[str, dict[str, Any]], path: Path = DEFAULT_PATH) -> None:
+    """Atomically persist plans so an interrupted write cannot truncate state."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(
-        json.dumps({"positions": positions, "ts": time.time()}, ensure_ascii=False, indent=2),
-        encoding="utf-8",
+    payload = json.dumps(
+        {"positions": positions, "ts": time.time()},
+        ensure_ascii=False,
+        indent=2,
     )
+    tmp_path = path.with_name(f".{path.name}.{os.getpid()}.{time.time_ns()}.tmp")
+    try:
+        with tmp_path.open("w", encoding="utf-8") as handle:
+            handle.write(payload)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(tmp_path, path)
+    except Exception:
+        try:
+            tmp_path.unlink(missing_ok=True)
+        except OSError:
+            pass
+        raise
 
 
 def upsert_plan(
