@@ -18,14 +18,13 @@ try:
 except ImportError:
     pass
 import traceback
-from datetime import UTC
 
 from astra_bot.adapters.bingx import BingXClient
 from astra_bot.core import trading_schedule
 from astra_bot.core.instruments import TRADING_UNIVERSE, to_bingx
 from astra_bot.core.logger import setup_logging
-from astra_bot.decision.trading_engine import TradingEngine, TradingEngineConfig
 from astra_bot.decision.force_pattern_only import apply as _force_pattern_only
+from astra_bot.decision.trading_engine import TradingEngine, TradingEngineConfig
 from astra_bot.telegram.bot import create_telegram_bot
 
 
@@ -163,7 +162,7 @@ async def amain() -> int:
                 _log_error_to_file(exc, "trade_loop")
             try:
                 await asyncio.wait_for(stop.wait(), timeout=LISTEN_SECONDS)
-            except asyncio.TimeoutError:
+            except TimeoutError:
                 pass
 
     try:
