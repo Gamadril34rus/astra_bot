@@ -26,7 +26,6 @@ from astra_bot.core.instruments import TRADING_UNIVERSE, to_bingx
 from astra_bot.core.logger import setup_logging
 from astra_bot.decision.trading_engine import TradingEngine, TradingEngineConfig
 from astra_bot.decision.force_pattern_only import apply as _force_pattern_only
-_force_pattern_only()  # ONLY pattern_4h_retest — zoo offline
 from astra_bot.telegram.bot import create_telegram_bot
 
 
@@ -134,6 +133,7 @@ async def amain() -> int:
         leverage_max=_lev_max,
         risk_per_trade_pct=_Dec("0.015"),
     )
+    _force_pattern_only()  # Apply only inside the paper runner, not at import time.
     engine = TradingEngine(exchange=bingx, config=_eng_cfg)
     bot = await create_telegram_bot(bot_token=token, allowed_user_ids=allowed, admin_user_ids=admin_ids)
     engine._notifier = make_telegram_notifier(bot)
