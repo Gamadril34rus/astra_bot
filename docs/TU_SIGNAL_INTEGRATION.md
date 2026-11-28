@@ -83,12 +83,15 @@ indicators every five minutes.
   `models/tu_signal_journal.jsonl`.
 - Stores the last fingerprint and last poll time in
   `models/tu_signal_state.json`.
+- Writes the latest normalized counts and consensus to
+  `models/tu_signal_latest.json`.
 - Writes latest poll health and per-symbol errors to
   `models/tu_signal_poll_status.json`.
 - Does not emit a new signal event when the counts are unchanged.
+- Persists all four files through the live workflow's state-save list.
 
-Install the optional browser dependency from `requirements-tu.txt`, then
-install the matching Chromium browser before running the poller.
+The live workflow installs the optional browser dependency from
+`requirements-tu.txt` and caches the matching Chromium headless shell.
 
 ## Remaining integration work
 
