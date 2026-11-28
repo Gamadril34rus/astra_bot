@@ -128,7 +128,7 @@ async def fetch_symbol_votes(page: Any, symbol: str) -> dict[str, TimeframeVotes
     await page.locator("#technical-analysis-detailed").wait_for(
         state="visible", timeout=20000
     )
-    await page.locator(".timeframe-control .tf-btn").first.wait_for(
+    await page.locator("#technical-analysis-detailed .timeframe-control .tf-btn").first.wait_for(
         state="visible", timeout=12000
     )
     snapshots: dict[str, TimeframeVotes] = {}
