@@ -1,20 +1,65 @@
 # Traders Union technical-vote integration
 
-## Current scope
+## Current implementation
 
-This change introduces pure consensus primitives only. It does not fetch TU,
-create orders, alter the existing Zeus execution path, or change leverage,
-HALT, VST, or REAL flags.
+This branch now contains:
+- Pure 30m/1h consensus calculations and strict vote-share gating.
+- A read-only Playwright adapter that selects the visible TU timeframe controls
+  and reads the widget's count attributes.
+- The five verified TU page slugs for the current BingX DEMO feed.
+- A poll script that writes changed snapshots only, deduplicates unchanged
+  content by fingerprint, and records per-symbol source errors.
 
-The confirmed existing DEMO feed universe is BTC-USDT, ETH-USDT, SOL-USDT,
-HYPE-USDT, and INJ-USDT.
+The adapter and poller do not call BingX, create orders, or change the live
+execution path. The poller is not yet attached to the five-minute workflow.
+
+## Supported symbols and official page slugs
+
+| BingX USDT-M symbol | TU page slug | TU page |
+|---|---|---|
+| BTC-USDT | `btc-usd` | `/currencies/forecast/btc-usd/signals/` |
+| ETH-USDT | `ethusd` | `/currencies/forecast/ethusd/signals/` |
+| SOL-USDT | `solana` | `/currencies/forecast/solana/signals/` |
+| HYPE-USDT | `hype-usd` | `/currencies/forecast/hype-usd/signals/` |
+| INJ-USDT | `inj-usd` | `/currencies/forecast/inj-usd/signals/` |
+
+The page slugs are not mechanically derived from BingX symbols. Keep the
+explicit mapping in `tu_signal_source.py`; do not construct URLs from ticker
+names.
+
+## DOM adapter
+
+The rendered widget lives in `#technical-analysis-detailed`. The timeframe
+controls use `.timeframe-control .tf-btn`; the selected control has class
+`active`. The adapter clicks `30 MIN` and `1 HOUR` separately and validates
+the selected label before reading counts.
+
+Count selectors:
+- Moving Averages: `b[data-ma-buy-count]`,
+  `b[data-ma-sell-count]`, optional `b[data-ma-neutral-count]`.
+- Technical Indicators: `b[data-buy-count]`,
+  `b[data-neutral-count]`, `b[data-sell-count]`.
+- Timeframe marker: `b[data-timeframe]`.
+
+Counts are read from element text, not from the usually-empty data attribute
+values. Dynamic `tf623_id` attributes are not stable selectors. The adapter
+fails closed if a selector is missing, duplicated, non-numeric, or the
+selected timeframe cannot be verified.
+
+The timeframe control updates the widget dynamically; adding
+`?timeframe=30m` to the URL does not select 30m. A static page fetch therefore
+cannot be used as the 30m/1h data source. The adapter uses a headless browser
+and the visible page controls instead of guessing an undocumented API.
+
+No TP/SL levels were confirmed in the inspected technical-analysis panel.
+Do not invent TU targets or copy unrelated forecast targets into an order.
 
 ## Vote model
 
-For each symbol, preserve two independent source buckets on each timeframe:
+For each symbol and timeframe, preserve two independent source buckets:
 
-- Moving Averages: Buy / Neutral / Sell counts.
-- Technical Indicators: Buy / Neutral / Sell counts.
+- Moving Averages: Buy / Neutral / Sell.
+- Technical Indicators: Buy / Neutral / Sell.
 
 The entry gate combines the two buckets only after retaining both in the
 journal payload. The strict share is direction votes divided by *all* votes,
@@ -22,45 +67,43 @@ including Neutral. Directional-only share is diagnostic and must not gate an
 entry. Both 30m and 1h must point in the same direction and each strict share
 must be at least 0.62.
 
-A repeated poll with an identical vote payload is not a new signal. Use the
-content fingerprint to suppress duplicate processing while still recording
-poll timestamps/health separately.
+Vote counts are live data and change as each timeframe refreshes. Do not
+hardcode sample values or count the same fingerprint repeatedly. A 5-minute
+poll is a collection interval, not a claim that TU recalculates its 1h
+indicators every five minutes.
 
-## Verified TU page behavior
+## Poller output
 
-The Technical Indicators timeframe control changes the displayed counts
-dynamically in JavaScript; the URL does not change when selecting 30m/1h.
-Appending `?timeframe=30m` does not switch the selected timeframe.
-A browser check of ETH/USD returned:
+`scripts/poll_tu_signals.py`:
+- Reads the five symbols independently, so one page failure does not hide the
+  other four.
+- Writes changed snapshots and consensus decisions to
+  `models/tu_signal_journal.jsonl`.
+- Stores the last fingerprint and last poll time in
+  `models/tu_signal_state.json`.
+- Writes latest poll health and per-symbol errors to
+  `models/tu_signal_poll_status.json`.
+- Does not emit a new signal event when the counts are unchanged.
 
-| Timeframe | Bucket | Buy | Neutral | Sell |
-|---|---|---:|---:|---:|
-| 30m | Moving Averages | 4 | 0 | 8 |
-| 30m | Technical Indicators | 1 | 4 | 8 |
-| 1h | Moving Averages | 3 | 0 | 9 |
-| 1h | Technical Indicators | 3 | 5 | 5 |
-
-No TP/SL prices were visible in the inspected signal panel. Do not invent
-targets or assume the page always supplies them.
+Install the optional browser dependency from `requirements-tu.txt`, then
+install the matching Chromium browser before running the poller.
 
 ## Remaining integration work
 
-1. Identify the exact public request/response used by the TU page's timeframe
-   selector. The static page response is insufficient: it returns a default
-   timeframe and query-string guesses do not change it.
-2. Build a read-only adapter for the five existing symbols, with strict
-   schema validation, timeouts, retry/backoff, and per-symbol error isolation.
-3. Persist raw normalized counts, timestamps, fingerprints, source freshness,
-   and parse failures in a TU-specific journal. Do not repeatedly count an
-   unchanged snapshot.
-4. Implement three isolated virtual portfolios (TU_ONLY, ASTRA_ONLY,
-   ASTRA_TU) with separate positions, balance/equity, fees, funding, exits,
-   and statistics. The existing channel feed remains unchanged during shadow
-   validation.
-5. Validate BingX USDT-M symbol mapping, liquidity, spreads, candle history,
-   fees, and funding before adding any universe member beyond the five.
-6. Only after the provider adapter and portfolio tests pass should the TU_ONLY
-   signal be connected to the existing VST order path. REAL remains disabled.
+1. Add a cached Playwright/Chromium installation to the existing five-minute
+   VST workflow and run the poller as a read-only step with failure isolation.
+2. Add the TU state, journal, and health files to the workflow's persistence
+   list so they survive GitHub Actions runners.
+3. Build the three isolated portfolios:
+   - `TU_ONLY`: main DEMO strategy, using TU 30m/1h agreement.
+   - `ASTRA_ONLY`: channel strategy, shadow only.
+   - `ASTRA_TU`: channel strategy with TU confirmation, shadow only.
+4. Keep each portfolio's virtual positions, balance/equity, fees, funding,
+   exits, and statistics independent.
+5. For TU_ONLY, build BingX USDT-M execution plans using BingX prices,
+   candles, liquidity, fees, and funding. TU vote shares are not probabilities.
+6. Connect TU_ONLY to the existing VST order path only after the data adapter,
+   execution planning, and independent portfolio tests pass. REAL remains OFF.
 
 ## Risk and execution invariants
 
@@ -68,7 +111,6 @@ targets or assume the page always supplies them.
 - Existing PF/day/week HALT bypass remains as explicitly configured by owner.
 - No new global HALT is introduced by this module.
 - REAL/mainnet must remain disabled.
-- TU vote shares are indicator consensus, not calibrated win probabilities.
 - All execution prices, candles, funding, fees, and fills come from BingX USDT-M.
 
 ## CI baseline repair discovered during implementation
@@ -79,8 +121,9 @@ The first quality-gates run exposed a pre-existing broken baseline: commit
 `TOO_LARGE_USE_FILE`. This caused broad pytest collection failures and made
 the module unimportable. The source was restored from the direct parent of
 that commit. The already-merged `force_pattern_only.apply()` hook in
-`scripts/run_bot.py` continues to restrict that legacy paper pipeline to
-`Pattern4hRetestStrategy`; no strategy zoo is re-enabled by this restoration.
+`scripts/run_bot.py` still restricts the legacy paper runner to
+`Pattern4hRetestStrategy`; its invocation now occurs only when that runner
+starts, so importing the module cannot monkey-patch every pipeline in tests.
 
 The separate `zeus-paper-clock.yml` workflow has `workflow_dispatch` only
 and is not started by this PR. No paper or VST workflow was dispatched.
