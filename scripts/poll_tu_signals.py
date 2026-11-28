@@ -24,6 +24,7 @@ from astra_bot.decision.tu_signal_source import TU_SLUGS, page_url, poll_tu_univ
 STATE_PATH = Path("models/tu_signal_state.json")
 JOURNAL_PATH = Path("models/tu_signal_journal.jsonl")
 HEALTH_PATH = Path("models/tu_signal_poll_status.json")
+LATEST_PATH = Path("models/tu_signal_latest.json")
 logger = logging.getLogger("tu_signal_poll")
 
 
@@ -124,9 +125,25 @@ async def poll_once(symbols: tuple[str, ...]) -> dict[str, Any]:
         "changed_snapshots": updated,
         "unchanged_snapshots": unchanged,
     }
+    latest = {
+        "fetched_at": fetched_at,
+        "snapshots": {
+            symbol: {
+                "source_url": page_url(symbol),
+                "fingerprint": snapshot_fingerprint(symbol, timeframes),
+                "timeframes": {
+                    tf: votes.to_dict() for tf, votes in timeframes.items()
+                },
+                "consensus": evaluate_consensus(timeframes).to_dict(),
+            }
+            for symbol, timeframes in snapshots.items()
+        },
+        "errors": errors,
+    }
     _append_events(events)
     _save_json(STATE_PATH, state)
     _save_json(HEALTH_PATH, health)
+    _save_json(LATEST_PATH, latest)
     logger.info(
         "TU poll complete: ok=%d errors=%d changed=%d unchanged=%d",
         len(snapshots), len(errors), updated, unchanged,
