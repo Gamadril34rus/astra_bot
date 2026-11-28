@@ -237,21 +237,24 @@ class BingXClient(ExchangeAdapter):
             if method == "GET":
                 async with self._session.get(url, headers=headers) as resp:
                     http_status = resp.status
-                    resp.raise_for_status()
+                    if http_status >= 400:
+                        raise aiohttp.ClientError(f"BingX HTTP {http_status} for {endpoint}")
                     data = await resp.json()
             elif method == "POST":
                 # BingX принимает параметры в query (form-encoded
                 # body также допустим; следуем схеме подписи по query).
                 async with self._session.post(url, headers=headers) as resp:
                     http_status = resp.status
-                    resp.raise_for_status()
+                    if http_status >= 400:
+                        raise aiohttp.ClientError(f"BingX HTTP {http_status} for {endpoint}")
                     data = await resp.json()
             elif method == "DELETE":
                 # Отмена ордеров (live-контур): тот же разбор ответа,
                 # что у GET/POST, ничего особенного BingX не требует.
                 async with self._session.delete(url, headers=headers) as resp:
                     http_status = resp.status
-                    resp.raise_for_status()
+                    if http_status >= 400:
+                        raise aiohttp.ClientError(f"BingX HTTP {http_status} for {endpoint}")
                     data = await resp.json()
             else:
                 raise ValueError(f"Unsupported method: {method}")
