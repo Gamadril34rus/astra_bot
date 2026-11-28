@@ -16,6 +16,7 @@ from astra_bot.research.isolated_shadow import (
     Signal,
     VariantDecision,
     VirtualPortfolio,
+    signal_data_unknown_reason,
     ZoneDecision,
     ZoneState,
 )
@@ -101,9 +102,13 @@ class TriPortfolioReplay:
             ),
         }
         zone = ZoneDecision(ZoneState.UNKNOWN, reason="not_used_by_tri_portfolio_gate")
+        signal_unknown = signal_data_unknown_reason(signal)
         results: dict[str, Any] = {}
         for name in PORTFOLIO_NAMES:
             accepted, reason = rules[name]
+            if signal_unknown is not None:
+                accepted = False
+                reason = f"UNKNOWN_SIGNAL_DATA:{signal_unknown}"
             decision = VariantDecision(name, accepted, reason, zone)
             portfolio_signal = signal
             # A supplied target is treated as the full bracket when no explicit
