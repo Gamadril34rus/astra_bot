@@ -2665,6 +2665,22 @@ async def _maybe_send_digest(
 
 
 
+async def _reconcile_or_block_entries(broker) -> dict:
+    """A transient exchange read failure must not abort the rest of the live tick."""
+    try:
+        return await broker.reconcile()
+    except Exception as exc:
+        logger.exception(
+            "initial exchange reconcile failed (%s); entries blocked for this tick",
+            type(exc).__name__,
+        )
+        try:
+            broker.block_entries()
+        except Exception:
+            logger.exception("failed to block entries after reconcile error")
+        return {"error": type(exc).__name__, "entries_blocked": True}
+
+
 async def one_tick(*, dry: bool = False) -> int:
     """Run one VST tick and always release its HTTP resources."""
     _guard()
@@ -2765,7 +2781,7 @@ async def _one_tick_with_client(client, *, dry: bool = False) -> int:
 
         await _diag(client, logger)
 
-    rec = await broker.reconcile()
+    rec = await _reconcile_or_block_entries(broker)
     # F24c R4: never write HARD_CAP-clamped broker.equity() (100) into TG state —
     # wallet from get_balance_usdt only (sizing already uses uncapped path).
     try:
