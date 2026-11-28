@@ -1,3 +1,5 @@
+import pytest
+
 from astra_bot.decision.tu_signal_consensus import (
     TimeframeVotes,
     VoteCounts,
@@ -20,7 +22,7 @@ def test_combined_strict_denominator_passes_both_timeframes():
     assert decision.accepted is True
     assert decision.side == "long"
     assert decision.reason == "confirmed_30m_1h_consensus"
-    assert decision.timeframe_metrics["30m"]["strict_share"] == 15 / 19
+    assert decision.timeframe_metrics["30m"]["strict_share"] == pytest.approx(15 / 19)
 
 
 def test_neutral_votes_stay_in_strict_denominator():
@@ -31,7 +33,7 @@ def test_neutral_votes_stay_in_strict_denominator():
     decision = evaluate_consensus(snapshots)
     assert decision.accepted is False
     assert decision.reason == "below_strict_vote_threshold"
-    assert decision.timeframe_metrics["30m"]["strict_share"] == 8 / 13
+    assert decision.timeframe_metrics["30m"]["strict_share"] == pytest.approx(8 / 13)
 
 
 def test_timeframe_conflict_rejects():
