@@ -194,7 +194,7 @@ def test_funding_day_new_event_adds(tmp_path, monkeypatch):
     )
 
     class _C:
-        async def get_realized_income(self, symbol, start_ms=None):
+        async def get_realized_income(self, symbol, start_ms=None, income_types=None):
             return [
                 {"_incomeType": "FUNDING_FEE", "income": "0.50", "time": 1_700_000_000_000},
             ]
@@ -258,7 +258,7 @@ def test_income_retry_stops_after_ambiguous_hedge_attribution():
             self.calls = 0
             self.income_endpoint_cooldown_active = False
 
-        async def get_realized_income(self, symbol, start_ms=None):
+        async def get_realized_income(self, symbol, start_ms=None, income_types=None):
             self.calls += 1
             return [
                 {
@@ -303,7 +303,7 @@ def test_pending_dogon_keeps_ambiguous_income_without_patching_or_tg(tmp_path):
     )
 
     class Client:
-        async def get_realized_income(self, symbol, start_ms=None):
+        async def get_realized_income(self, symbol, start_ms=None, income_types=None):
             return [
                 {
                     "incomeType": "REALIZED_PNL",
@@ -415,7 +415,7 @@ def test_pending_dogon_resolves_ambiguous_income_from_position_history(tmp_path,
         def __init__(self):
             self.history_calls = 0
 
-        async def get_realized_income(self, symbol, start_ms=None):
+        async def get_realized_income(self, symbol, start_ms=None, income_types=None):
             return [
                 {
                     "incomeType": "REALIZED_PNL",
