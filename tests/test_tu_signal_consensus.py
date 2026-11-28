@@ -3,6 +3,7 @@ from astra_bot.decision.tu_signal_consensus import (
     VoteCounts,
     evaluate_consensus,
     is_new_snapshot,
+    parse_vote_counts,
 )
 
 
@@ -64,7 +65,12 @@ def test_snapshot_fingerprint_suppresses_identical_repeated_poll():
 
 def test_invalid_vote_counts_rejected():
     import pytest
+
     with pytest.raises(ValueError):
         VoteCounts(buy=-1, neutral=0, sell=0)
     with pytest.raises(ValueError):
         VoteCounts(buy=True, neutral=0, sell=0)
+    with pytest.raises(ValueError):
+        parse_vote_counts({"buy": True, "neutral": 0, "sell": 0})
+    with pytest.raises(ValueError):
+        parse_vote_counts({"buy": 1.5, "neutral": 0, "sell": 0})
