@@ -1,0 +1,83 @@
+"""Regression tests for live API and state-persistence safety."""
+
+import json
+
+import pytest
+
+from astra_bot.adapters.bingx import client as bingx_client_module
+from astra_bot.adapters.bingx.client import BINGX_SWAP_V2_PREFIX
+from astra_bot.adapters.bingx.client_live import LiveBingXClient
+from astra_bot.decision import live_positions
+
+
+@pytest.mark.asyncio
+async def test_live_client_uses_bounded_http_timeout(monkeypatch):
+    captured = {}
+
+    class FakeSession:
+        closed = False
+
+        async def close(self):
+            self.closed = True
+
+    def fake_session(**kwargs):
+        captured.update(kwargs)
+        return FakeSession()
+
+    monkeypatch.setattr(bingx_client_module.aiohttp, "ClientSession", fake_session)
+    client = LiveBingXClient({"base_url": "https://open-api-vst.bingx.com"})
+    await client.initialize()
+
+    timeout = captured["timeout"]
+    assert timeout.total == 25.0
+    assert timeout.connect == 8.0
+    assert timeout.sock_read == 15.0
+
+
+@pytest.mark.asyncio
+async def test_order_create_timeout_is_not_blindly_retried(monkeypatch):
+    client = LiveBingXClient({"base_url": "https://open-api-vst.bingx.com"})
+    calls = []
+
+    async def fail_once(*args, **kwargs):
+        calls.append((args, kwargs))
+        raise TimeoutError("ambiguous order response")
+
+    async def retry_must_not_run(*args, **kwargs):
+        raise AssertionError("order creation must not be automatically retried")
+
+    monkeypatch.setattr(client, "_request_once", fail_once)
+    monkeypatch.setattr(client, "_request_retryable", retry_must_not_run)
+
+    with pytest.raises(TimeoutError):
+        await client._request("POST", f"{BINGX_SWAP_V2_PREFIX}/trade/order", params={})
+
+    assert len(calls) == 1
+
+
+def test_save_positions_writes_valid_json_without_temp_files(tmp_path):
+    path = tmp_path / "positions.json"
+    plans = {"BTC-USDT|long": {"symbol": "BTC-USDT", "side": "long", "qty": "0.1"}}
+
+    live_positions.save_positions(plans, path)
+
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    assert payload["positions"] == plans
+    assert list(tmp_path.iterdir()) == [path]
+
+
+def test_failed_atomic_replace_preserves_previous_positions(monkeypatch, tmp_path):
+    path = tmp_path / "positions.json"
+    original = {"BTC-USDT|long": {"symbol": "BTC-USDT", "side": "long"}}
+    live_positions.save_positions(original, path)
+
+    def fail_replace(source, target):
+        raise OSError("simulated disk failure")
+
+    monkeypatch.setattr(live_positions.os, "replace", fail_replace)
+    with pytest.raises(OSError):
+        live_positions.save_positions({"ETH-USDT|short": {"symbol": "ETH-USDT"}}, path)
+
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    assert payload["positions"] == original
+    assert len(list(tmp_path.iterdir())) == 1
