@@ -36,7 +36,8 @@ The constructor accepts a different initial capital for controlled experiments.
 
 The initial replay configuration retains the existing virtual sizing assumptions
 (1% risk fraction, up to 5 positions, 6x model leverage ceiling, 50,000 USDT
-position-value cap, taker fee assumption 0.05%). These are simulation settings,
+position-value cap, taker fee assumption 0.05%). The legacy session-time gate is
+disabled so it cannot silently suppress one of the three strategy populations. These are simulation settings,
 not a request or authorization to change live leverage or risk.
 
 Legacy PF/day/week performance halts are disabled for these three virtual
