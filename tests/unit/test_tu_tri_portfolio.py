@@ -52,7 +52,7 @@ def test_three_portfolios_are_independent_and_apply_distinct_gates():
     result = open_all(replay, decision=consensus(accepted=False))
     rows = result["portfolio_results"]
 
-    assert rows["TU_ONLY"]["reason"] == "TU_CONSENSUS_REJECTED"
+    assert rows["TU_ONLY"]["reason"] == "TU_SIGNAL_SOURCE_REQUIRED"
     assert rows["ASTRA_ONLY"]["reason"] == "OPENED"
     assert rows["ASTRA_TU"]["reason"] == "TU_CONSENSUS_REJECTED_OR_MISMATCH"
     assert len(replay.portfolios["ASTRA_ONLY"].positions) == 1
@@ -128,7 +128,7 @@ def test_portfolio_state_round_trip_preserves_ledgers_and_deduplication():
 
 def test_nine_hour_max_hold_creates_exit_intent():
     replay = TriPortfolioReplay(initial_capital=10_000.0)
-    open_all(replay)
+    open_all(replay, signal=make_signal(strategy="tu_technical_consensus"))
     portfolio = replay.portfolios["TU_ONLY"]
     position = next(iter(portfolio.positions.values()))
     close_time = position.opened_at_ms + 9 * 60 * 60 * 1000
@@ -150,7 +150,7 @@ def test_nine_hour_max_hold_creates_exit_intent():
 
 def test_drawdown_stop_is_portfolio_local_and_does_not_close_open_positions():
     replay = TriPortfolioReplay(initial_capital=10_000.0)
-    open_all(replay)
+    open_all(replay, signal=make_signal(strategy="tu_technical_consensus"))
     portfolio = replay.portfolios["TU_ONLY"]
     position = next(iter(portfolio.positions.values()))
     mark_time = position.opened_at_ms + 60_000
@@ -173,7 +173,7 @@ def test_drawdown_stop_is_portfolio_local_and_does_not_close_open_positions():
 
 def test_clock_tick_triggers_nine_hour_exit_and_uses_later_bingx_quote():
     replay = TriPortfolioReplay(initial_capital=10_000.0)
-    open_all(replay)
+    open_all(replay, signal=make_signal(strategy="tu_technical_consensus"))
     opened_at = next(
         iter(replay.portfolios["TU_ONLY"].positions.values())
     ).opened_at_ms
@@ -192,18 +192,17 @@ def test_clock_tick_triggers_nine_hour_exit_and_uses_later_bingx_quote():
         timestamp_ms=deadline,
         quotes=[quote],
     )
-    assert len(result["exit_intents"]) == 3
-    for name in PORTFOLIO_NAMES:
-        portfolio = replay.portfolios[name]
-        assert not portfolio.positions
-        assert len(portfolio.closed) == 1
-        assert portfolio.closed[0].exit_reason == "MAX_HOLD_TIME_LIMIT"
+    assert len(result["exit_intents"]) == 1
+    portfolio = replay.portfolios["TU_ONLY"]
+    assert not portfolio.positions
+    assert len(portfolio.closed) == 1
+    assert portfolio.closed[0].exit_reason == "MAX_HOLD_TIME_LIMIT"
 
 
 
 def test_nine_hour_timeout_overrides_unfilled_take_profit():
     replay = TriPortfolioReplay(initial_capital=10_000.0)
-    open_all(replay)
+    open_all(replay, signal=make_signal(strategy="tu_technical_consensus"))
     portfolio = replay.portfolios["TU_ONLY"]
     position = next(iter(portfolio.positions.values()))
     deadline = position.opened_at_ms + 9 * 60 * 60 * 1000
