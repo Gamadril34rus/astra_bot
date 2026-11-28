@@ -35,13 +35,16 @@ jobs:
           path: ~/.cache/ms-playwright
           key: ${{ runner.os }}-playwright-1.56.0
         continue-on-error: true
-      - name: Install TU browser
+      - name: Install TU browser (best effort, bounded)
         run: |
-          pip install -q -r requirements-tu.txt
-          python -m playwright install chromium --only-shell
+          timeout 120s bash -euo pipefail -c '
+            pip install -q -r requirements-tu.txt
+            python -m playwright install chromium --only-shell
+          ' || echo "::warning::TU browser setup timed out or failed; live position management continues"
         continue-on-error: true
-      - name: Poll TU technical votes (read-only)
-        run: python scripts/poll_tu_signals.py
+      - name: Poll TU technical votes (read-only, best effort)
+        run: |
+          timeout 90s python scripts/poll_tu_signals.py || echo "::warning::TU poll timed out or failed; live position management continues"
         continue-on-error: true
       - name: Guard flags
         env:
@@ -57,7 +60,7 @@ jobs:
             echo "VST-only guard failed — refusing live clock" >&2
             exit 1
           fi
-      - name: TG commands poll
+      - name: TG commands poll (best effort, bounded)
         env:
           TELEGRAM_LIVE_BOT_TOKEN: ${{ secrets.TELEGRAM_LIVE_BOT_TOKEN }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_LIVE_BOT_TOKEN }}
@@ -66,10 +69,10 @@ jobs:
         run: |
           set +x
           if [ -z "${TELEGRAM_LIVE_BOT_TOKEN}" ]; then
-            echo "TELEGRAM_LIVE_BOT_TOKEN is required for live TG poll" >&2
-            exit 1
+            echo "::warning::Telegram token missing; skipping command poll without stopping live position management"
+            exit 0
           fi
-          python -m astra_bot.decision.tg_live_commands --timeout 25 --menu
+          timeout 35s python -m astra_bot.decision.tg_live_commands --timeout 25 --menu || echo "::warning::Telegram command poll failed or timed out; continuing to live clock"
       - name: Run live clock
         env:
           ZEUS_LIVE: ${{ secrets.ZEUS_LIVE }}
