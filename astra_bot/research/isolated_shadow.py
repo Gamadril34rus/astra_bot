@@ -1084,10 +1084,15 @@ class VirtualPortfolio:
         """Trigger max-hold exits from the clock, independent of candle boundaries."""
         intents = []
         for position in list(self.positions.values()):
-            if (
-                position.pending_exit is not None
-                or timestamp_ms - position.opened_at_ms < self.max_hold_ms
-            ):
+            if timestamp_ms - position.opened_at_ms < self.max_hold_ms:
+                continue
+            pending_reason = (
+                str(position.pending_exit.get("reason"))
+                if position.pending_exit is not None else None
+            )
+            if pending_reason not in {
+                None, "TAKE_PROFIT", "TAKE_PROFIT_GAP", "TP_LIMIT_NOT_MARKETABLE_YET"
+            }:
                 continue
             reason = "MAX_HOLD_TIME_LIMIT"
             intent_id = hashlib.sha256(
