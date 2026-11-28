@@ -177,7 +177,6 @@ class BingXClient(ExchangeAdapter):
         ).hexdigest()
         return f"{payload}&signature={digest}"
 
-    @retry_async(attempts=3, delays=(2.0, 5.0, 15.0))
     async def _request(
         self,
         method: str,
@@ -185,11 +184,31 @@ class BingXClient(ExchangeAdapter):
         params: dict | None = None,
         signed: bool = False,
     ) -> dict[str, Any]:
-        """Отправить запрос к BingX API, вернуть полный JSON-ответ.
+        """Route order creation without blind retries; retry other API calls."""
+        if method.upper() == "POST" and endpoint == f"{BINGX_SWAP_V2_PREFIX}/trade/order":
+            # A timeout may happen after BingX accepted the order. Replaying a
+            # non-idempotent order POST can create a duplicate position.
+            return await self._request_once(method, endpoint, params=params, signed=signed)
+        return await self._request_retryable(method, endpoint, params=params, signed=signed)
 
-        Возвращает весь объект (``data`` бывает и списком, и словарём);
-        проверку ``code`` делает здесь же.
-        """
+    @retry_async(attempts=3, delays=(2.0, 5.0, 15.0))
+    async def _request_retryable(
+        self,
+        method: str,
+        endpoint: str,
+        params: dict | None = None,
+        signed: bool = False,
+    ) -> dict[str, Any]:
+        return await self._request_once(method, endpoint, params=params, signed=signed)
+
+    async def _request_once(
+        self,
+        method: str,
+        endpoint: str,
+        params: dict | None = None,
+        signed: bool = False,
+    ) -> dict[str, Any]:
+        """Send one BingX API request without retrying it."""
         if self._session is None:
             raise RuntimeError("BingXClient is not initialized; call initialize() first")
 
@@ -218,18 +237,24 @@ class BingXClient(ExchangeAdapter):
             if method == "GET":
                 async with self._session.get(url, headers=headers) as resp:
                     http_status = resp.status
+                    if http_status >= 400:
+                        raise aiohttp.ClientError(f"BingX HTTP {http_status} for {endpoint}")
                     data = await resp.json()
             elif method == "POST":
                 # BingX принимает параметры в query (form-encoded
                 # body также допустим; следуем схеме подписи по query).
                 async with self._session.post(url, headers=headers) as resp:
                     http_status = resp.status
+                    if http_status >= 400:
+                        raise aiohttp.ClientError(f"BingX HTTP {http_status} for {endpoint}")
                     data = await resp.json()
             elif method == "DELETE":
                 # Отмена ордеров (live-контур): тот же разбор ответа,
                 # что у GET/POST, ничего особенного BingX не требует.
                 async with self._session.delete(url, headers=headers) as resp:
                     http_status = resp.status
+                    if http_status >= 400:
+                        raise aiohttp.ClientError(f"BingX HTTP {http_status} for {endpoint}")
                     data = await resp.json()
             else:
                 raise ValueError(f"Unsupported method: {method}")
@@ -278,8 +303,12 @@ class BingXClient(ExchangeAdapter):
     async def initialize(self):
         """Инициализация HTTP-сессии."""
         if self._session is None or self._session.closed:
-            self._session = aiohttp.ClientSession()
-        logger.info("BingX client initialized (USDT-M perps), base_url=%s", self.base_url)
+            timeout = aiohttp.ClientTimeout(total=25.0, connect=8.0, sock_read=15.0)
+            self._session = aiohttp.ClientSession(timeout=timeout)
+        logger.info(
+            "BingX client initialized (USDT-M perps), base_url=%s request_timeout=25s",
+            self.base_url,
+        )
 
     async def close(self):
         """Закрыть HTTP-сессию."""
