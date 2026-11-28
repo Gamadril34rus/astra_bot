@@ -1,8 +1,6 @@
 """Workflow resilience: optional data sources and Telegram must not block VST upkeep."""
 
 from pathlib import Path
-
-
 WORKFLOW = (
     Path(__file__).resolve().parents[1]
     / ".github"
