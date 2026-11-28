@@ -81,3 +81,14 @@ def test_failed_atomic_replace_preserves_previous_positions(monkeypatch, tmp_pat
     payload = json.loads(path.read_text(encoding="utf-8"))
     assert payload["positions"] == original
     assert len(list(tmp_path.iterdir())) == 1
+
+
+def test_corrupt_position_state_fails_closed(tmp_path):
+    path = tmp_path / "positions.json"
+    original = "{truncated"
+    path.write_text(original, encoding="utf-8")
+
+    with pytest.raises(RuntimeError, match="live positions state is unreadable"):
+        live_positions.load_positions(path)
+
+    assert path.read_text(encoding="utf-8") == original
