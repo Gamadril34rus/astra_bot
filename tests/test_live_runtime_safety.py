@@ -7,7 +7,7 @@ from astra_bot.adapters.bingx import client as bingx_client_module
 from astra_bot.adapters.bingx.client import BINGX_SWAP_V2_PREFIX
 from astra_bot.adapters.bingx.client_live import LiveBingXClient
 from astra_bot.decision import live_positions
-from scripts.zeus_live_clock import _reconcile_or_block_entries
+from scripts.zeus_live_clock import _accumulate_funding_day, _reconcile_or_block_entries
 
 
 @pytest.mark.asyncio
@@ -111,3 +111,49 @@ async def test_reconcile_failure_blocks_entries_but_returns_to_live_tick(caplog)
     assert result == {"error": "ConnectionError", "entries_blocked": True}
     assert broker.entries_allowed is False
     assert "entries blocked for this tick" in caplog.text
+
+
+@pytest.mark.asyncio
+async def test_funding_poll_requests_only_funding_and_deduplicates_symbols(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    models = tmp_path / "models"
+    models.mkdir()
+    (models / "zeus_live_positions.json").write_text(
+        json.dumps(
+            {
+                "positions": {
+                    "BTC-USDT|long": {"symbol": "BTC-USDT", "side": "long"},
+                    "BTC-USDT|short": {"symbol": "BTC-USDT", "side": "short"},
+                    "ETH-USDT|short": {"symbol": "ETH-USDT", "side": "short"},
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    class FundingClient:
+        def __init__(self):
+            self.calls = []
+
+        async def get_realized_income(self, symbol, *, start_ms=None, income_types=None):
+            self.calls.append((symbol, income_types))
+            return [
+                {
+                    "_incomeType": "FUNDING_FEE",
+                    "income": "-0.25",
+                    "time": 1795900000000,
+                },
+                {
+                    "_incomeType": "REALIZED_PNL",
+                    "income": "9.0",
+                    "time": 1795900000000,
+                },
+            ]
+
+    client = FundingClient()
+    total = await _accumulate_funding_day(client)
+
+    assert {symbol for symbol, _ in client.calls} == {"BTC-USDT", "ETH-USDT"}
+    assert len(client.calls) == 2
+    assert all(types == ("FUNDING_FEE",) for _, types in client.calls)
+    assert total == pytest.approx(-0.5)
