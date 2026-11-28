@@ -35,7 +35,7 @@ def _new_portfolio(name: str, initial_capital: float) -> VirtualPortfolio:
         fee_taker=0.0005,
         max_leverage=6.0,
         max_position_value_usdt=50_000.0,
-        session_gate_enabled=True,
+        session_gate_enabled=False,
         performance_halt_enabled=False,
         period_loss_halts_enabled=False,
         max_hold_ms=9 * 60 * 60 * 1000,
