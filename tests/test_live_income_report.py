@@ -1032,11 +1032,11 @@ def test_versioned_position_snapshots_recover_orphan_sol_exit_metadata(tmp_path,
         },
     ]
     trades_path.write_text(
-        "\\n".join(json.dumps(row) for row in rows) + "\\n",
+        "\n".join(json.dumps(row) for row in rows) + "\\n",
         encoding="utf-8",
     )
     recovered_path.write_text(
-        "\\n".join(json.dumps(row) for row in recovered) + "\\n",
+        "\n".join(json.dumps(row) for row in recovered) + "\\n",
         encoding="utf-8",
     )
 
