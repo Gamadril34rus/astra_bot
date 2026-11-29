@@ -3,28 +3,24 @@
     "SOL-USDT|short": {
       "symbol": "SOL-USDT",
       "side": "short",
-      "qty": "693.30818935",
-      "stop": "72.83918",
+      "qty": "693.30",
+      "stop": "72.0468810",
       "tp": "71.7213510",
       "entry": "72.119",
-      "leverage": 6,
+      "leverage": 5,
       "pending_verify": false,
       "signal_id": "zeus_channel_boundary|SOL-USDT|short|1795939200000",
-      "ts": 1795962788.8511124,
-      "be_moved": false,
+      "ts": 1795972935.2026792,
+      "be_moved": true,
       "initial_stop": "72.83918",
-      "tp_frac": "0.3",
       "opened_at_ms": 1795962788851,
-      "plan_qty": "693.30818935",
-      "qty_ratio": 1.0,
-      "tp1": "71.7213510",
-      "initial_stop_v1": true,
       "tp_parity_v1": true,
-      "early_tp1": true,
-      "peak_low": "71.869",
       "be_earned": true,
-      "current_regime": "RANGE"
+      "tp_frac": "0.3",
+      "peak_low": "71.792",
+      "current_regime": "RANGE",
+      "tp1": "71.7213510"
     }
   },
-  "ts": 1795972365.863961
+  "ts": 1795972963.111022
 }
