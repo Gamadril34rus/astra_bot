@@ -118,6 +118,14 @@ def test_legacy_vst_override_does_not_ignore_persisted_halt(monkeypatch, tmp_pat
     assert load_kill_halted(state) == "PF=0.9"
 
 
+def test_missing_or_nonpositive_equity_fails_closed(monkeypatch, tmp_path: Path) -> None:
+    _set_legacy_vst_halt_env(monkeypatch)
+    p = tmp_path / "trades.jsonl"
+
+    assert check_day_week_limits(None, path=p) == "equity_unavailable"
+    assert check_day_week_limits(Decimal("0"), path=p) == "equity_unavailable"
+
+
 def test_legacy_vst_override_does_not_skip_day_loss(monkeypatch, tmp_path: Path) -> None:
     _set_legacy_vst_halt_env(monkeypatch)
     monkeypatch.setattr("astra_bot.decision.live_risk.load_week_loss_reset", lambda: None)
