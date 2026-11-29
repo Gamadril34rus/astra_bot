@@ -11,9 +11,39 @@ This branch now contains:
   content by fingerprint, and records per-symbol source errors.
 
 The adapter and poller do not call BingX, create orders, or change the live
-execution path. The poller is attached to the existing externally dispatched
-five-minute VST workflow as a read-only step. Browser installation and polling
-are both continue-on-error, so a TU failure cannot block the VST clock.
+execution path. The poller is attached as a read-only step to the externally
+dispatched VST workflow. The repository workflow itself is `workflow_dispatch`-
+only; the owner-configured external scheduler currently dispatches it about every
+10 minutes. Browser installation and polling are both continue-on-error, so a TU
+failure cannot block the VST clock.
+
+## Current provider availability
+
+As of 2026-11-29 09:03 UTC, all five configured TU pages return a Cloudflare
+access-denied page instead of the technical-analysis widget. The observed title
+is `Attention Required! | Cloudflare`, and the page body states that access to
+tradersunion.com has been blocked. This is a provider access block, not evidence
+that the DOM selectors changed.
+
+The latest poll state records:
+- `successful_symbols=[]`;
+- `snapshots={}`;
+- five per-symbol errors with page title, URL, and body excerpt.
+
+There are no valid or stale cached vote snapshots available to the execution
+path. TU consensus therefore fails closed and cannot produce a TU_ONLY entry.
+Do not bypass Cloudflare, rotate identities, or probe undocumented private
+endpoints. No documented public API for these raw 30m/1h Moving Average and
+Technical Indicator vote counts was identified during this audit. Search-indexed
+page snippets are not a live data source.
+
+The separate TU Free Crypto Signals product is not an equivalent replacement
+for this integration: it exposes a different signal product and its own
+timeframe/target methodology, not the raw MA + indicator vote buckets required
+by the 62% strict-share gate. Do not switch to it without explicit owner approval.
+
+Resume TU_ONLY integration only when TU provides an approved API/allowlist or
+another owner-approved source can supply verifiable raw 30m/1h vote counts.
 
 ## Supported symbols and official page slugs
 
@@ -95,16 +125,19 @@ The live workflow installs the optional browser dependency from
 
 ## Remaining integration work
 
-1. Build the three isolated portfolios:
-   - `TU_ONLY`: main DEMO strategy, using TU 30m/1h agreement.
-   - `ASTRA_ONLY`: channel strategy, shadow only.
-   - `ASTRA_TU`: channel strategy with TU confirmation, shadow only.
-2. Keep each portfolio's virtual positions, balance/equity, fees, funding,
-   exits, and statistics independent.
-3. For TU_ONLY, build BingX USDT-M execution plans using BingX prices,
-   candles, liquidity, fees, and funding. TU vote shares are not probabilities.
-4. Connect TU_ONLY to the existing VST order path only after the data adapter,
-   execution planning, and independent portfolio tests pass. REAL remains OFF.
+The isolated three-ledger replay harness is present in open PR #430 but is not
+merged or connected to the exchange order path. Its intended roles remain:
+- `TU_ONLY`: primary DEMO strategy once valid TU votes and BingX execution
+  planning are available.
+- `ASTRA_ONLY`: channel strategy, shadow only.
+- `ASTRA_TU`: channel strategy with TU confirmation, shadow only.
+
+The replay harness already keeps virtual positions, balance/equity, fees,
+funding, exits, and statistics independent. Remaining work is the live TU
+signal-to-BingX execution adapter, cost-aware stop/target construction,
+persistent state, and lifecycle/protection tests. Because the provider currently
+returns no valid votes, TU_ONLY must remain fail-closed and must not be wired to
+VST yet. REAL remains OFF.
 
 ## Risk and execution invariants
 
