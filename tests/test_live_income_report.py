@@ -623,6 +623,11 @@ def test_backfill_unqueued_exits_is_idempotent_and_repairs_stale_pending(tmp_pat
 
     trades_path = tmp_path / "trades.jsonl"
     pending_path = tmp_path / "pending.json"
+    flags_path = tmp_path / "tg_flags.json"
+    flags_path.write_text(
+        json.dumps({"flags": {"ETH-USDT|exit|eth-stale": 1_700_000_500.0}}),
+        encoding="utf-8",
+    )
 
     btc_open_ms = 1_700_000_000_000
     eth_open_ms = 1_700_000_200_000
@@ -694,6 +699,7 @@ def test_backfill_unqueued_exits_is_idempotent_and_repairs_stale_pending(tmp_pat
     stats = backfill_unqueued_exit_rows(
         trades_path=trades_path,
         pending_path=pending_path,
+        flags_path=flags_path,
         now=1_700_000_500.0,
         recovery_since_ms=0,
     )
@@ -706,7 +712,7 @@ def test_backfill_unqueued_exits_is_idempotent_and_repairs_stale_pending(tmp_pat
     assert by_signal["eth-stale"]["since_ms"] == eth_open_ms - 60_000
     assert by_signal["eth-stale"]["opened_at_ms"] == eth_open_ms
     assert by_signal["eth-stale"]["qty"] == 2.0
-    assert by_signal["eth-stale"]["followup_sent"] is False
+    assert by_signal["eth-stale"]["followup_sent"] is True
     assert by_signal["eth-stale"]["card_sent"] is False
     assert by_signal["sol-card-missing"]["since_ms"] == sol_open_ms - 60_000
     assert by_signal["sol-card-missing"]["card_sent"] is False
@@ -716,6 +722,7 @@ def test_backfill_unqueued_exits_is_idempotent_and_repairs_stale_pending(tmp_pat
     second = backfill_unqueued_exit_rows(
         trades_path=trades_path,
         pending_path=pending_path,
+        flags_path=flags_path,
         now=1_700_000_600.0,
         recovery_since_ms=0,
     )
