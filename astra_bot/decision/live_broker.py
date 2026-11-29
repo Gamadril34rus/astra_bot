@@ -1931,6 +1931,9 @@ class LiveBroker:
         return {
             "restored": restored,
             "restored_legs": restored_legs,
+            "already_protected": already_protected,
+            "already_protected_legs": already_protected_legs,
+            "tp_restored_legs": tp_restored_legs,
             "closed_naked": closed_naked,
             "closed_legs": closed_legs,
             "orphan_protected": orphan_protected,
