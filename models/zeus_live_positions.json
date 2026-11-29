@@ -22,8 +22,28 @@
       "tp_parity_v1": true,
       "early_tp1": true,
       "peak_high": "70.475",
-      "current_regime": "RANGE"
+      "current_regime": "RANGE",
+      "be_earned": true
+    },
+    "INJ-USDT|long": {
+      "symbol": "INJ-USDT",
+      "side": "long",
+      "qty": "8358.40855901",
+      "stop": "5.92218",
+      "tp": "6.0089190",
+      "entry": "5.987",
+      "leverage": 6,
+      "pending_verify": false,
+      "signal_id": "zeus_channel_boundary|INJ-USDT|long|1795968000000",
+      "ts": 1795992164.846617,
+      "be_moved": false,
+      "initial_stop": "5.92218",
+      "tp_frac": "0.3",
+      "opened_at_ms": 1795992164846,
+      "plan_qty": "8358.40855901",
+      "qty_ratio": 1.0,
+      "tp1": "6.0089190"
     }
   },
-  "ts": 1795991567.380857
+  "ts": 1795992164.8466315
 }
