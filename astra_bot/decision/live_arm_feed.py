@@ -187,9 +187,17 @@ async def scan_zone_shadow(client: Any, symbols: list[str] | tuple[str, ...] = F
             zone_context,
         )
         if not is_enabled():
+            for symbol in symbols:
+                _ZONE_CACHE.pop(symbol, None)
+                _ZONE_SHADOW_CACHE.pop(symbol, None)
+                _ZONE_PROFILE_META.pop(symbol, None)
             return {}
     except Exception as exc:
         logger.warning("zone shadow unavailable: %s", type(exc).__name__)
+        for symbol in symbols:
+            _ZONE_CACHE.pop(symbol, None)
+            _ZONE_SHADOW_CACHE.pop(symbol, None)
+            _ZONE_PROFILE_META.pop(symbol, None)
         return {}
     from astra_bot.decision.live_arm_wiring import append_journal
     approach_state = _load_zone_approach_state()
@@ -199,17 +207,42 @@ async def scan_zone_shadow(client: Any, symbols: list[str] | tuple[str, ...] = F
             zone_candles = await fetch_candles(client, symbol, timeframe="4h", limit=600)
             if len(zone_candles) < 2:
                 raise ValueError("not_enough_4h_candles")
-            closed = zone_candles[-2]
-            closed_ts = int(_candle_value(closed, "open_time") or 0)
-            if closed_ts <= 0:
-                closed_ts = int(time.time() // 14400 * 14400)
+            now_ms = int(time.time() * 1000)
+            forming_bar_open_ts = now_ms // 14_400_000 * 14_400_000
+            expected_closed_ts = forming_bar_open_ts - 14_400_000
+
+            def _timestamp_ms(candle: Any) -> int:
+                raw_ts = int(_candle_value(candle, "open_time") or 0)
+                if raw_ts <= 0:
+                    raise ValueError("4h_candle_missing_open_time")
+                # BingX returns candle timestamps in milliseconds. Normalize
+                # seconds too, for adapters that expose epoch seconds.
+                return raw_ts * 1000 if raw_ts < 10_000_000_000 else raw_ts
+
+            latest_ts = _timestamp_ms(zone_candles[-1])
+            if latest_ts == forming_bar_open_ts:
+                forming_candle_present = True
+                closed = zone_candles[-2]
+            elif latest_ts == expected_closed_ts:
+                # The API is allowed to omit the currently forming candle.
+                forming_candle_present = False
+                closed = zone_candles[-1]
+            else:
+                raise ValueError("latest_4h_candle_stale_or_unexpected")
+
+            closed_ts = _timestamp_ms(closed)
+            if closed_ts != expected_closed_ts:
+                raise ValueError("closed_4h_candle_stale_or_unexpected")
             closed_price = _candle_value(closed, "close")
             if closed_price <= 0:
                 raise ValueError("closed_candle_missing_close")
             cached = _ZONE_CACHE.get(symbol)
             if cached is None or cached[0] != closed_ts:
                 shadow_zones, shadow_meta = build_volume_zones_with_fallback(
-                    list(zone_candles), price=closed_price, fallback_lookback=120,
+                    list(zone_candles),
+                    price=closed_price,
+                    fallback_lookback=120,
+                    forming_candle_present=forming_candle_present,
                 )
                 # Recent-window fallbacks are observational only until at least
                 # 100 unique candidates have been measured. Keep the live filter
@@ -318,6 +351,11 @@ async def scan_zone_shadow(client: Any, symbols: list[str] | tuple[str, ...] = F
             except Exception as exc:
                 logger.warning("zone shadow journal failed %s: %s", symbol, type(exc).__name__)
         except Exception as exc:
+            # Never let a previous tick's profile authorize entries after this
+            # symbol's current 4h refresh failed. The shared gate is fail-closed.
+            _ZONE_CACHE.pop(symbol, None)
+            _ZONE_SHADOW_CACHE.pop(symbol, None)
+            _ZONE_PROFILE_META.pop(symbol, None)
             logger.warning("zone shadow failed %s: %s", symbol, type(exc).__name__)
             try:
                 append_journal({"event": "zone_shadow_error", "symbol": symbol, "error": type(exc).__name__, "ts": time.time()})
@@ -403,6 +441,17 @@ def _zone_trade_filter_decision(
         "room_r": round(room_r, 6),
         "target_r": round(target_r, 6),
     }
+
+
+def apply_zone_trade_filter(
+    row: dict[str, Any], *, symbol: str, price: float,
+) -> dict[str, Any] | None:
+    """Apply the same current 4h zone profile to any entry source (channel or TU)."""
+    cached = _ZONE_CACHE.get(symbol)
+    expected_bar_ts = int(cached[0]) if cached is not None else 0
+    return _apply_zone_trade_filter(
+        row, symbol=symbol, price=price, expected_bar_ts=expected_bar_ts,
+    )
 
 
 def _apply_zone_trade_filter(
@@ -536,7 +585,8 @@ async def scan_symbol(
             row = signal_to_row(sig, bar_ts=bar_ts)
             if zone_ctx is not None:
                 row["zone_shadow"] = zone_ctx
-            expected_zone_bar = int(_candle_value(candles[-2], "open_time") or 0)
+            cached_zone = _ZONE_CACHE.get(symbol)
+            expected_zone_bar = int(cached_zone[0]) if cached_zone is not None else 0
             return _apply_zone_trade_filter(
                 row, symbol=symbol, price=_candle_value(candles[-1], "close"),
                 expected_bar_ts=expected_zone_bar,
@@ -653,7 +703,8 @@ async def scan_symbol(
         "tf": src_tf,
         "zone_shadow": zone_ctx,
     }
-    expected_zone_bar = int(_candle_value(candles[-2], "open_time") or 0)
+    cached_zone = _ZONE_CACHE.get(symbol)
+    expected_zone_bar = int(cached_zone[0]) if cached_zone is not None else 0
     return _apply_zone_trade_filter(
         row, symbol=symbol, price=_candle_value(candles[-1], "close"),
         expected_bar_ts=expected_zone_bar,

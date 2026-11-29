@@ -12,6 +12,7 @@ from astra_bot.decision.live_arm_feed import (
     make_signal_id,
     paper_channel_config,
     produce_pending,
+    scan_zone_shadow,
     signal_to_row,
     write_pending,
 )
@@ -342,3 +343,60 @@ def test_zone_trade_filter_blocks_when_compact_audit_stream_fails(monkeypatch):
     )
     assert result is None
     assert row["zone_trade_filter"]["reason"] == "zone_filter_journal_failed"
+
+
+def test_shared_zone_filter_uses_current_4h_cache_anchor(monkeypatch):
+    import astra_bot.decision.live_arm_feed as feed
+
+    events = []
+    monkeypatch.setenv("ZONE_TRADE_FILTER", "1")
+    monkeypatch.setattr(
+        feed, "_ZONE_CACHE",
+        {"BTC-USDT": (1_800_000_000, [{"lower": 122.0, "upper": 124.0}])},
+    )
+    monkeypatch.setattr(
+        "astra_bot.decision.live_arm_wiring.append_journal",
+        lambda event: events.append(event),
+    )
+    monkeypatch.setattr(
+        feed, "_append_zone_trade_filter_event",
+        lambda event: events.append(event),
+    )
+    row = {
+        "signal_id": "tu-zone-test", "side": "long", "entry": 100.0,
+        "stop": 95.0, "tp": 120.0, "strategy": "tu_technical_consensus",
+    }
+    result = feed.apply_zone_trade_filter(
+        row, symbol="BTC-USDT", price=100.0,
+    )
+    assert result is row
+    assert row["zone_trade_filter"]["accepted"] is True
+    assert events[0]["zone_bar_ts"] == 1_800_000_000
+
+
+
+def test_zone_scan_failure_invalidates_previous_cache(monkeypatch):
+    import astra_bot.decision.live_arm_feed as feed
+    import astra_bot.decision.live_arm_wiring as wiring
+
+    symbol = "BTC-USDT"
+    feed._ZONE_CACHE[symbol] = (1, [{"lower": 99.0, "upper": 101.0}])
+    feed._ZONE_SHADOW_CACHE[symbol] = (1, [{"lower": 99.0, "upper": 101.0}])
+    feed._ZONE_PROFILE_META[symbol] = {"source": "cached"}
+    monkeypatch.setattr(feed, "_load_zone_approach_state", dict)
+    monkeypatch.setattr(feed, "_save_zone_approach_state", lambda _state: None)
+    monkeypatch.setattr(wiring, "append_journal", lambda _event: None)
+
+    async def fail_fetch(*_args, **_kwargs):
+        raise RuntimeError("market data unavailable")
+
+    monkeypatch.setattr(feed, "fetch_candles", fail_fetch)
+
+    class FakeClient:
+        pass
+
+    asyncio.run(scan_zone_shadow(FakeClient(), [symbol]))
+
+    assert symbol not in feed._ZONE_CACHE
+    assert symbol not in feed._ZONE_SHADOW_CACHE
+    assert symbol not in feed._ZONE_PROFILE_META

@@ -5,6 +5,14 @@ from types import SimpleNamespace
 import pytest
 from astra_bot.decision import live_arm_feed as feed
 
+_FOUR_HOURS_MS = 14_400_000
+
+
+def _forming_4h_open_ms(now_ms=None):
+    if now_ms is None:
+        now_ms = int(feed.time.time() * 1000)
+    return now_ms // _FOUR_HOURS_MS * _FOUR_HOURS_MS
+
 
 class _Client:
     def __init__(self):
@@ -12,9 +20,11 @@ class _Client:
 
     async def get_candles(self, symbol, timeframe, *, limit):
         self.calls.append((symbol, timeframe, limit))
+        forming_open = _forming_4h_open_ms()
+        first_open = forming_open - 39 * _FOUR_HOURS_MS
         return [
             SimpleNamespace(
-                open_time=1_800_000_000_000 + i * 14_400_000,
+                open_time=first_open + i * _FOUR_HOURS_MS,
                 high=101.0 + i,
                 low=99.0 + i,
                 close=100.0 + i,
@@ -103,21 +113,26 @@ async def test_zone_shadow_minimum_resets_and_summarizes_once_on_new_bar(monkeyp
     })
 
     class MovingClient:
-        def __init__(self):
-            self.base_ts = 1_800_000_000_000
+        def __init__(self, now_ms):
+            self.now_ms = now_ms
             self.price = 100.0
 
         async def get_candles(self, symbol, timeframe, *, limit):
+            forming_open = _forming_4h_open_ms(self.now_ms)
+            first_open = forming_open - 39 * _FOUR_HOURS_MS
             return [
                 SimpleNamespace(
-                    open_time=self.base_ts + i * 14_400_000,
+                    open_time=first_open + i * _FOUR_HOURS_MS,
                     high=self.price + 1, low=self.price - 1,
                     close=self.price, quote_volume=1000.0,
                 )
                 for i in range(40)
             ]
 
-    client = MovingClient()
+    now_ms = int(feed.time.time() * 1000)
+    controlled_now_ms = _forming_4h_open_ms(now_ms) + 60_000
+    monkeypatch.setattr(feed.time, "time", lambda: controlled_now_ms / 1000)
+    client = MovingClient(controlled_now_ms)
     await feed.scan_zone_shadow(client, ("ETH-USDT",))
     assert events[-1]["zones"][0]["min_distance_pct"] == 0.0
 
@@ -125,8 +140,9 @@ async def test_zone_shadow_minimum_resets_and_summarizes_once_on_new_bar(monkeyp
     await feed.scan_zone_shadow(client, ("ETH-USDT",))
     assert events[-1]["zones"][0]["min_distance_pct"] == 0.0
 
-    old_bar_ts = client.base_ts + 38 * 14_400_000
-    client.base_ts += 14_400_000
+    old_bar_ts = _forming_4h_open_ms(controlled_now_ms) - _FOUR_HOURS_MS
+    controlled_now_ms += _FOUR_HOURS_MS
+    client.now_ms = controlled_now_ms
     client.price = 120.0
     await feed.scan_zone_shadow(client, ("ETH-USDT",))
     summaries = [event for event in events if event["event"] == "zone_shadow_summary"]
@@ -169,3 +185,66 @@ async def test_zone_shadow_flag_off_does_not_fetch(monkeypatch):
             raise AssertionError("must not fetch while disabled")
 
     assert await feed.scan_zone_shadow(NoFetchClient(), ("BTC-USDT",)) == {}
+
+
+@pytest.mark.asyncio
+async def test_zone_shadow_accepts_latest_closed_candle_without_forming_bar(
+    monkeypatch, tmp_path
+):
+    from astra_bot.decision import live_arm_wiring, zone_shadow
+
+    events = []
+    observed = {}
+    zones = [{"lower": 99.0, "upper": 101.0, "center": 100.0,
+              "quote_volume": 10.0, "width": 2.0}]
+    monkeypatch.setenv("ZONE_SHADOW", "1")
+    monkeypatch.setattr(feed, "_ZONE_CACHE", {})
+    monkeypatch.setattr(feed, "_ZONE_SHADOW_CACHE", {})
+    monkeypatch.setattr(feed, "_ZONE_PROFILE_META", {})
+    monkeypatch.setattr(feed, "_ZONE_APPROACH_PATH", tmp_path / "approach.json")
+    monkeypatch.setattr(live_arm_wiring, "append_journal", events.append)
+    now_ms = int(feed.time.time() * 1000)
+    expected_closed = (
+        now_ms // _FOUR_HOURS_MS * _FOUR_HOURS_MS - _FOUR_HOURS_MS
+    )
+    monkeypatch.setattr(feed.time, "time", lambda: now_ms / 1000)
+
+    def fake_build(candles, *, price, fallback_lookback, forming_candle_present):
+        observed["last_open_time"] = candles[-1].open_time
+        observed["forming_candle_present"] = forming_candle_present
+        return zones, {"source": "full_window", "lookback_bars": len(candles)}
+
+    monkeypatch.setattr(
+        zone_shadow, "build_volume_zones_with_fallback", fake_build
+    )
+    monkeypatch.setattr(
+        zone_shadow, "zone_context",
+        lambda price, current_zones: {
+            "above": None, "below": None, "in_zone": True,
+            "zone": current_zones[0],
+        },
+    )
+
+    class ClosedOnlyClient:
+        async def get_candles(self, symbol, timeframe, *, limit):
+            first_open = expected_closed - 39 * _FOUR_HOURS_MS
+            return [
+                SimpleNamespace(
+                    open_time=first_open + i * _FOUR_HOURS_MS,
+                    high=101.0 + i,
+                    low=99.0 + i,
+                    close=100.0 + i,
+                    quote_volume=1000.0 + i,
+                )
+                for i in range(40)
+            ]
+
+    result = await feed.scan_zone_shadow(ClosedOnlyClient(), ("ETH-USDT",))
+    assert result["ETH-USDT"]["in_zone"] is True
+    assert observed == {
+        "last_open_time": expected_closed,
+        "forming_candle_present": False,
+    }
+    assert feed._ZONE_CACHE["ETH-USDT"][0] == expected_closed
+    assert events[0]["event"] == "zone_shadow"
+
