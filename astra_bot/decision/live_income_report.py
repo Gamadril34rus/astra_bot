@@ -865,6 +865,7 @@ def backfill_unqueued_exit_rows(
                 "exit_price": exit_price,
                 "closed_at": row.get("ts") or now_ts,
                 "ts": now_ts,
+                "recovery_backfill": True,
                 "card_sent": bool(row.get("tg_card_sent")),
                 "followup_sent": (
                     bool(row.get("tg_followup_sent"))
@@ -1184,11 +1185,12 @@ async def resolve_pending_dogon(
     if not items:
         return 0
 
-    def _pending_sort_key(item: dict[str, Any]) -> int:
+    def _pending_sort_key(item: dict[str, Any]) -> tuple[int, int]:
         try:
-            return int(float(item.get("since_ms") or 0))
+            since_ms = int(float(item.get("since_ms") or 0))
         except (TypeError, ValueError, OverflowError):
-            return 0
+            since_ms = 0
+        return (1 if item.get("recovery_backfill") else 0, since_ms)
 
     items.sort(key=_pending_sort_key)
     batch_limit = max(1, int(max_items))
