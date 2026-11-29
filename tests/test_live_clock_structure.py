@@ -118,3 +118,22 @@ def test_live_clock_client_is_closed_in_finally() -> None:
         for stmt in outer_try.body
         for node in ast.walk(stmt)
     ), "client initialization must be covered by the cleanup finally"
+
+def test_tu_feed_symbols_are_passed_as_keyword_argument():
+    tree = ast.parse(CLOCK.read_text(encoding="utf-8"))
+    calls = [
+        node for node in ast.walk(tree)
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id == "produce_tu_pending"
+    ]
+    assert len(calls) == 1
+    call = calls[0]
+    assert len(call.args) == 1, "produce_tu_pending accepts only client positionally"
+    assert any(
+        keyword.arg == "symbols"
+        and isinstance(keyword.value, ast.Name)
+        and keyword.value.id == "FEED_SYMBOLS"
+        for keyword in call.keywords
+    ), "FEED_SYMBOLS must be passed through the keyword-only symbols parameter"
+
