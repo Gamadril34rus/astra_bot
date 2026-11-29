@@ -113,21 +113,20 @@ def build_volume_zones_with_fallback(
     def closed_count(rows: list[Any]) -> int:
         return max(0, len(rows) - int(forming_candle_present and len(rows) > 1))
 
-    zones = build_volume_zones(
-        candles,
-        price=price,
-        forming_candle_present=forming_candle_present,
-    )
+    def build_profile(rows: list[Any]) -> list[dict[str, float]]:
+        if forming_candle_present:
+            return build_volume_zones(rows, price=price)
+        return build_volume_zones(
+            rows, price=price, forming_candle_present=False
+        )
+
+    zones = build_profile(candles)
     if zones:
         return zones, {"source": "full_window", "lookback_bars": closed_count(candles)}
     lookback = max(12, int(fallback_lookback))
     recent = list(candles[-lookback:]) if len(candles) > lookback else list(candles)
     if len(recent) < len(candles):
-        zones = build_volume_zones(
-            recent,
-            price=price,
-            forming_candle_present=forming_candle_present,
-        )
+        zones = build_profile(recent)
         if zones:
             return zones, {
                 "source": "recent_fallback",
