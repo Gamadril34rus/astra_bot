@@ -3121,7 +3121,7 @@ async def _one_tick_with_client(client, *, dry: bool = False) -> int:
             )
             from astra_bot.decision.tu_demo_feed import produce_tu_pending
 
-            tu_rows = await produce_tu_pending(client, FEED_SYMBOLS)
+            tu_rows = await produce_tu_pending(client, symbols=FEED_SYMBOLS)
             if tu_rows:
                 # TU must pass the same fail-closed 4h volume-zone gate as
                 # channel candidates before it can reach the VST arm executor.
@@ -3151,7 +3151,7 @@ async def _one_tick_with_client(client, *, dry: bool = False) -> int:
         except Exception as tu_exc:
             # A TU adapter failure must not interrupt existing position care
             # or the established channel strategy.
-            logger.warning("TU DEMO feed failed closed: %s", type(tu_exc).__name__)
+            logger.exception("TU DEMO feed failed closed: %s: %s", type(tu_exc).__name__, tu_exc)
 
         try:
             entered, skipped = await run_arm_entries(
