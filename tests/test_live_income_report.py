@@ -914,3 +914,45 @@ def test_resolve_pending_prioritizes_existing_queue_before_historical_backfill(
     assert [item["signal_id"] for item in remaining] == ["historical-backfill"]
 
 
+def test_missing_exit_card_metadata_keeps_pending_item(tmp_path):
+    from astra_bot.decision.live_income_report import _deliver_pending_exit_followup
+
+    trades_path = tmp_path / "trades.jsonl"
+    trades_path.write_text(
+        json.dumps({
+            "event": "entry",
+            "symbol": "BTC-USDT",
+            "side": "long",
+            "signal_id": "missing-exit-price",
+            "ts": 1_700_000_000.0,
+            "entry": 100.0,
+            "qty": 1.0,
+        }) + "\\n",
+        encoding="utf-8",
+    )
+    sent = []
+
+    async def send_tg(message):
+        sent.append(message)
+
+    item = {
+        "symbol": "BTC-USDT",
+        "side": "long",
+        "signal_id": "missing-exit-price",
+        "entry": 100.0,
+        "qty": 1.0,
+        "exit_price": None,
+    }
+    updated, delivered = awaitable = asyncio.run(_deliver_pending_exit_followup(
+        item,
+        pnl=1.0,
+        message="exit follow-up",
+        send_tg=send_tg,
+        trades_path=trades_path,
+    ))
+    assert delivered is False
+    assert updated["card_sent"] is False
+    assert updated["card_skipped_missing_metadata"] is True
+    assert updated["followup_sent"] is True
+    assert sent == ["exit follow-up"]
+
