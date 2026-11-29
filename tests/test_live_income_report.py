@@ -734,6 +734,8 @@ def test_backfill_respects_reported_exit_card_outage_cutoff(tmp_path):
 
     trades_path = tmp_path / "trades.jsonl"
     pending_path = tmp_path / "pending.json"
+    flags_path = tmp_path / "flags.json"
+    flags_path.write_text(json.dumps({"flags": {}}), encoding="utf-8")
     pre_entry_ms = 1_794_614_000_000
     pre_exit_ms = 1_794_614_340_000
     post_entry_ms = 1_794_639_000_000
@@ -770,6 +772,7 @@ def test_backfill_respects_reported_exit_card_outage_cutoff(tmp_path):
     stats = backfill_unqueued_exit_rows(
         trades_path=trades_path,
         pending_path=pending_path,
+        flags_path=flags_path,
         now=1_795_939_200.0,
     )
     assert stats == {"added": 1, "updated": 0, "ambiguous": 0, "expired": 0}
