@@ -374,3 +374,29 @@ PR #352 явно имеет вердикт NOT PASSED; PR #354 содержит 
 неконклюзивный replay. Эти ветки не следует вливать в Zeus live-loop без отдельной
 хронологической multi-symbol OOS-проверки, реалистичных комиссий/slippage/funding
 и достаточного размера выборки. PR #356 закрыт без merge.
+
+
+## 2026-11-29 — DEMO live-loop reliability and exit recovery
+
+| PR | Result | Decision / evidence |
+|---|---|---|
+| [#437](https://github.com/Gamadril34rus/astra_bot/pull/437) | **Merged** | Exit reconciliation now anchors to the immutable entry ledger, not stale plan timestamps. Reused signal IDs are resolved only with unique entry-price/quantity context; ambiguous matches remain unresolved. |
+| [#438](https://github.com/Gamadril34rus/astra_bot/pull/438) | **Merged** | TU poller records page title, URL and body excerpt on per-symbol failure. Diagnostics only; no selector guesses or trading changes. |
+| [#439](https://github.com/Gamadril34rus/astra_bot/pull/439) | **Merged** | Adds channel rejection stage/reason and multi-top fallback silence diagnostics. No candidate-selection or risk changes. Replaces stale #426. |
+| [#440](https://github.com/Gamadril34rus/astra_bot/pull/440) | **Merged** | Rebuilds the missing DEMO exit-card queue from the trade ledger, tracks card/text delivery independently, and retries failed cards without duplicating already-sent text. First post-merge historical HYPE card delivery confirmed at 08:52:50 UTC on 29 Nov. |
+| [#443](https://github.com/Gamadril34rus/astra_bot/pull/443) | **Merged** | Clarifies that 5m/15m archive coverage is not active 5m/15m signal trading. Documents current live VST feed: closed 4h channel path and 4h-to-1h multi-top fallback. Replaces stale #423. |
+| [#444](https://github.com/Gamadril34rus/astra_bot/pull/444) | **Merged** | Adds two provenance-backed SOL entry anchors recovered from exact versioned VST position snapshots; does not reconstruct PnL or exit prices. Also adds fair pending batching: one normal-queue slot plus four historical-recovery slots per tick. Full Quality Gates passed. |
+| [#445](https://github.com/Gamadril34rus/astra_bot/pull/445) | **Closed / superseded** | Fair-batch starvation fix was incorporated into #444 with the SOL recovery sidecar and its tests. |
+| [#442](https://github.com/Gamadril34rus/astra_bot/pull/442) | **Closed without merge** | Proposed VST performance HALT enforcement conflicted with the owner's explicit instruction to keep performance HALT disabled during virtual DEMO observation. |
+| [#423](https://github.com/Gamadril34rus/astra_bot/pull/423) | **Closed / superseded** | Documentation correction was ported to clean, current-master PR #443. |
+| [#426](https://github.com/Gamadril34rus/astra_bot/pull/426) | **Closed / superseded** | Channel rejection telemetry was ported to clean PR #439. |
+| [#402](https://github.com/Gamadril34rus/astra_bot/pull/402) | **Closed / superseded** | Relevant exit-entry reconciliation behavior was extracted, tested and merged through #437; do not merge the stale broad branch. |
+| [#446](https://github.com/Gamadril34rus/astra_bot/pull/446) | **Merged** | Documents the current TU Cloudflare block, empty latest snapshot, 10-minute external dispatch cadence and why the separate Free Crypto Signals product is not an equivalent substitute. Documentation only. |
+| [#447](https://github.com/Gamadril34rus/astra_bot/pull/447) | **Merged** | Derives exit MFE in R from persisted peak_high/peak_low when explicit MFE telemetry is absent. Observability only; no trading behavior changes. |
+
+### Operating notes
+
+- The TU poller currently receives Cloudflare access-denied pages for all five symbols. Latest tu_signal_latest.json has successful_symbols=[] and snapshots={}; there are no cached votes to trade. Do not bypass Cloudflare or substitute another TU product without owner approval.
+- TU_ONLY in PR #430 remains an unmerged harness, not a live execution path. It must remain fail-closed until approved TU 30m/1h vote data is available and the BingX execution adapter passes its gates.
+- REAL remains OFF. Existing VST positions and stop/TP protection are managed normally. No risk, sizing, leverage, or HALT settings were changed by the merged telemetry/recovery PRs.
+- Historical exit-card recovery is incremental and bounded to five items per live tick. The fair-batch policy reserves one slot for ordinary pending work and four for the historical backlog; successful delivery is tracked separately for image card and text follow-up.
