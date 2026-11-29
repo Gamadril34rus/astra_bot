@@ -803,8 +803,8 @@ def test_backfill_preserves_explicit_failed_followup_despite_claim_flag(tmp_path
                 {
                     "event": "exit", "symbol": "BTC-USDT", "side": "long",
                     "signal_id": "retry-text", "ts": open_ms / 1000.0 + 100,
-                    "entry": 100.0, "exit": 101.0, "exit_price": 101.0,
-                    "pnl": 1.0,
+                    "entry": 100.0, "qty": 0.5, "exit": 101.0,
+                    "exit_price": 101.0, "pnl": 1.0,
                 },
             ]
         ) + "\n",
@@ -831,7 +831,10 @@ def test_backfill_preserves_explicit_failed_followup_despite_claim_flag(tmp_path
         now=1_700_000_500.0,
         recovery_since_ms=0,
     )
-    item = load_pending(pending_path)[0]
+    items = load_pending(pending_path)
+    assert len(items) == 1
+    item = items[0]
+    assert item["qty"] == 1.0
     assert item["card_sent"] is False
     assert item["followup_sent"] is False
 
