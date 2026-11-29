@@ -85,11 +85,11 @@ def test_trail_only_tightens():
 
 def test_max_hold_boundary():
     now = 1_000_000_000_000
-    # 47.9h
-    opened = now - int(47.9 * 3600 * 1000)
+    # 8h 59m: still inside the live holding window.
+    opened = now - int((9 * 3600 - 60) * 1000)
     assert max_hold_hit(opened, now) is False
-    # 48.1h
-    opened2 = now - int(48.1 * 3600 * 1000)
+    # Exactly 9h: mandatory live exit.
+    opened2 = now - int(9 * 3600 * 1000)
     assert max_hold_hit(opened2, now) is True
 
 
