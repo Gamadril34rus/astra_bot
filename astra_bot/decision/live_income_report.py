@@ -44,6 +44,91 @@ def _row_time_ms(row: dict[str, Any]) -> int | None:
     return None
 
 
+def _float_or_none(value: Any) -> float | None:
+    try:
+        number = float(value)
+    except (TypeError, ValueError, OverflowError):
+        return None
+    return number if number > 0 else None
+
+
+def load_entry_events(
+    path: Path = TRADES_PATH,
+) -> dict[tuple[str, str], list[dict[str, Any]]]:
+    """Load execution timestamps and sizing from immutable entry ledger events."""
+    result: dict[tuple[str, str], list[dict[str, Any]]] = {}
+    if not path.exists():
+        return result
+    try:
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            try:
+                row = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if str(row.get("event") or "") != "entry":
+                continue
+            symbol = str(row.get("symbol") or "")
+            signal_id = str(row.get("signal_id") or "")
+            if not symbol or not signal_id:
+                continue
+            opened_ms = _row_time_ms({"time": row.get("ts")})
+            if opened_ms is None:
+                opened_ms = _row_time_ms({"time": row.get("opened_at_ms")})
+            if opened_ms is None:
+                continue
+            event = {
+                "open_ms": opened_ms,
+                "entry": _float_or_none(
+                    row.get("fill_price") or row.get("entry") or row.get("plan_entry")
+                ),
+                "qty": _float_or_none(row.get("qty")),
+            }
+            result.setdefault((symbol, signal_id), []).append(event)
+    except Exception as exc:
+        logger.warning("entry event lookup: %s", type(exc).__name__)
+    for events in result.values():
+        events.sort(key=lambda event: int(event["open_ms"]))
+    return result
+
+
+def select_entry_event(
+    events: list[dict[str, Any]],
+    *,
+    entry: Any = None,
+    qty: Any = None,
+) -> dict[str, Any] | None:
+    """Select one immutable entry event by price/size; ambiguity stays unresolved."""
+    candidates = list(events or [])
+    if not candidates:
+        return None
+
+    entry_target = _float_or_none(entry)
+    if entry_target is not None:
+        price_matches = [
+            event
+            for event in candidates
+            if event.get("entry") is not None
+            and abs(float(event["entry"]) - entry_target) / entry_target <= 0.005
+        ]
+        if price_matches:
+            candidates = price_matches
+
+    qty_target = _float_or_none(qty)
+    if qty_target is not None:
+        qty_matches = [
+            event
+            for event in candidates
+            if event.get("qty") is not None
+            and abs(float(event["qty"]) - qty_target) / qty_target <= 0.05
+        ]
+        if qty_matches:
+            candidates = qty_matches
+
+    return candidates[0] if len(candidates) == 1 else None
+
+
 def aggregate_income(rows: list[dict[str, Any]]) -> dict[str, Any]:
     """Sum REALIZED_PNL + TRADING_FEE/COMMISSION + FUNDING_FEE (signed).
 
