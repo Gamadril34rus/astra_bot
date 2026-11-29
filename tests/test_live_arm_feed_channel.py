@@ -12,8 +12,8 @@ from astra_bot.decision.live_arm_feed import (
     make_signal_id,
     paper_channel_config,
     produce_pending,
-    signal_to_row,
     scan_zone_shadow,
+    signal_to_row,
     write_pending,
 )
 from astra_bot.decision.live_arm_wiring import is_fresh, load_pending_rows
