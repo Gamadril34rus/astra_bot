@@ -3115,11 +3115,11 @@ async def _one_tick_with_client(client, *, dry: bool = False) -> int:
         channel_rows = load_pending_rows()
         rows = channel_rows
         try:
-            from astra_bot.decision.tu_demo_feed import produce_tu_pending
             from astra_bot.decision.live_arm_feed import (
                 apply_zone_trade_filter,
                 write_pending,
             )
+            from astra_bot.decision.tu_demo_feed import produce_tu_pending
 
             tu_rows = await produce_tu_pending(client, FEED_SYMBOLS)
             if tu_rows:
