@@ -774,38 +774,28 @@ def backfill_unqueued_exit_rows(
         trade_ids = row.get("trade_ids")
         if not isinstance(trade_ids, list):
             trade_ids = []
+        pending_candidates = [
+            (index, existing)
+            for index, existing in enumerate(pending)
+            if str(existing.get("symbol") or "") == symbol
+            and str(existing.get("signal_id") or "") == signal_id
+            and str(existing.get("side") or "").strip().lower() == side
+        ]
         match_index = None
-        for index, existing in enumerate(pending):
-            if (
-                str(existing.get("symbol") or "") != symbol
-                or str(existing.get("signal_id") or "") != signal_id
-            ):
+        if pending_candidates:
+            selected_pending = _select_exit_row_by_context(
+                [existing for _, existing in pending_candidates],
+                entry=entry_price,
+                qty=qty,
+            )
+            if selected_pending is None:
+                stats["ambiguous"] += 1
                 continue
-            old_entry = _float_or_none(existing.get("entry"))
-            new_entry = _float_or_none(entry_price)
-            entry_match = False
-            if old_entry is not None and new_entry is not None:
-                if abs(old_entry - new_entry) / new_entry > 0.005:
-                    continue
-                entry_match = True
-
-            old_qty = _float_or_none(existing.get("qty"))
-            new_qty = _float_or_none(qty)
-            qty_match = False
-            if old_qty is not None and new_qty is not None:
-                if abs(old_qty - new_qty) / new_qty > 0.05:
-                    continue
-                qty_match = True
-
-            if not entry_match and not qty_match:
-                try:
-                    old_since = int(float(existing.get("since_ms") or 0))
-                except (TypeError, ValueError, OverflowError):
-                    old_since = 0
-                if abs(old_since - since_ms) > 120_000:
-                    continue
-            match_index = index
-            break
+            match_index = next(
+                index
+                for index, existing in pending_candidates
+                if existing is selected_pending
+            )
 
         if match_index is not None:
             existing = dict(pending[match_index])
