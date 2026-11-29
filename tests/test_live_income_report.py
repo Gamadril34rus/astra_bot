@@ -4,7 +4,6 @@ from __future__ import annotations
 import asyncio
 import json
 
-import pytest
 
 from astra_bot.decision.live_income_report import (
     aggregate_income,
@@ -782,7 +781,11 @@ def test_backfill_respects_reported_exit_card_outage_cutoff(tmp_path):
     assert [item["signal_id"] for item in items] == ["after-outage"]
 
 def test_backfill_preserves_explicit_failed_followup_despite_claim_flag(tmp_path):
-    from astra_bot.decision.live_income_report import backfill_unqueued_exit_rows, load_pending, save_pending
+    from astra_bot.decision.live_income_report import (
+        backfill_unqueued_exit_rows,
+        load_pending,
+        save_pending,
+    )
 
     trades_path = tmp_path / "trades.jsonl"
     pending_path = tmp_path / "pending.json"
