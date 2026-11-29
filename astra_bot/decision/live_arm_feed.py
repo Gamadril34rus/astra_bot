@@ -208,9 +208,22 @@ async def scan_zone_shadow(client: Any, symbols: list[str] | tuple[str, ...] = F
             if len(zone_candles) < 2:
                 raise ValueError("not_enough_4h_candles")
             closed = zone_candles[-2]
-            closed_ts = int(_candle_value(closed, "open_time") or 0)
-            if closed_ts <= 0:
-                closed_ts = int(time.time() // 14400 * 14400)
+            raw_closed_ts = int(_candle_value(closed, "open_time") or 0)
+            if raw_closed_ts <= 0:
+                raise ValueError("closed_4h_candle_missing_open_time")
+            # BingX returns candle timestamps in milliseconds. Normalize seconds
+            # too, so alternate adapters cannot silently poison the zone cache.
+            closed_ts = (
+                raw_closed_ts * 1000
+                if raw_closed_ts < 10_000_000_000
+                else raw_closed_ts
+            )
+            expected_closed_ts = (
+                int(time.time() * 1000) // 14_400_000 * 14_400_000
+                - 14_400_000
+            )
+            if closed_ts != expected_closed_ts:
+                raise ValueError("closed_4h_candle_stale_or_unexpected")
             closed_price = _candle_value(closed, "close")
             if closed_price <= 0:
                 raise ValueError("closed_candle_missing_close")
