@@ -955,7 +955,8 @@ def test_missing_exit_card_metadata_keeps_pending_item(tmp_path):
     assert updated["followup_sent"] is True
     assert sent == ["exit follow-up"]
 
-def test_versioned_position_snapshots_recover_orphan_sol_exit_metadata(tmp_path):
+def test_versioned_position_snapshots_recover_orphan_sol_exit_metadata(tmp_path, monkeypatch):
+    import astra_bot.decision.live_income_report as income_report
     from astra_bot.decision.live_income_report import (
         backfill_unqueued_exit_rows,
         load_entry_events,
@@ -1040,7 +1041,9 @@ def test_versioned_position_snapshots_recover_orphan_sol_exit_metadata(tmp_path)
         encoding="utf-8",
     )
 
-    events = load_entry_events(trades_path, recovered_path=recovered_path)
+    monkeypatch.setattr(income_report, "TRADES_PATH", trades_path)
+    monkeypatch.setattr(income_report, "RECOVERED_ENTRY_PATH", recovered_path)
+    events = load_entry_events()
     for exit_row in rows:
         event = select_entry_event(
             events[("SOL-USDT", exit_row["signal_id"])],
