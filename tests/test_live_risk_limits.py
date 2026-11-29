@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import time
+from datetime import datetime, timezone
 from decimal import Decimal
 from pathlib import Path
 
@@ -100,62 +101,85 @@ def test_day_loss_deduplicates_repeated_exit(tmp_path: Path) -> None:
     assert check_day_week_limits(Decimal("100"), path=p) is None
 
 
-def test_vst_performance_halt_override_is_endpoint_scoped(monkeypatch) -> None:
-    from astra_bot.decision.live_risk import should_disable_vst_performance_halt
-
+def _set_legacy_vst_halt_override(monkeypatch) -> None:
+    """Legacy VST bypass flags must never disable protective checks."""
     monkeypatch.setenv("ZEUS_VST", "1")
     monkeypatch.setenv("ZEUS_MAINNET", "0")
     monkeypatch.setenv("ZEUS_VST_DISABLE_PERFORMANCE_HALT", "1")
     monkeypatch.setenv("ZEUS_VST_ENDPOINT_CONFIRMED", "1")
-    assert should_disable_vst_performance_halt()
-
-    monkeypatch.setenv("ZEUS_VST_ENDPOINT_CONFIRMED", "0")
-    assert not should_disable_vst_performance_halt()
-
-    monkeypatch.setenv("ZEUS_VST_ENDPOINT_CONFIRMED", "1")
-    monkeypatch.setenv("ZEUS_MAINNET", "1")
-    assert not should_disable_vst_performance_halt()
 
 
-
-def test_vst_override_ignores_persisted_performance_halt(monkeypatch, tmp_path: Path) -> None:
-    from astra_bot.decision.live_risk import load_kill_halted
-
-    monkeypatch.setenv("ZEUS_VST", "1")
-    monkeypatch.setenv("ZEUS_MAINNET", "0")
-    monkeypatch.setenv("ZEUS_VST_DISABLE_PERFORMANCE_HALT", "1")
-    monkeypatch.setenv("ZEUS_VST_ENDPOINT_CONFIRMED", "1")
-    state = tmp_path / "kill.json"
-    state.write_text('{"halted": true, "reason": "PF=0.9"}', encoding="utf-8")
-    assert load_kill_halted(state) is None
-
-
-
-def test_vst_override_skips_day_week_and_pf_performance_checks(
+def test_legacy_vst_override_does_not_ignore_persisted_halt(
     monkeypatch, tmp_path: Path
 ) -> None:
-    from astra_bot.decision.live_risk import check_pf_kill
+    from astra_bot.decision.live_risk import load_kill_halted
 
-    monkeypatch.setenv("ZEUS_VST", "1")
-    monkeypatch.setenv("ZEUS_MAINNET", "0")
-    monkeypatch.setenv("ZEUS_VST_DISABLE_PERFORMANCE_HALT", "1")
-    monkeypatch.setenv("ZEUS_VST_ENDPOINT_CONFIRMED", "1")
-    p = tmp_path / "trades.jsonl"
+    _set_legacy_vst_halt_override(monkeypatch)
+    state = tmp_path / "kill.json"
+    state.write_text('{"halted": true, "reason": "PF=0.9"}', encoding="utf-8")
+    assert load_kill_halted(state) == "PF=0.9"
+
+
+def test_legacy_vst_override_does_not_skip_day_loss_limit(
+    monkeypatch, tmp_path: Path
+) -> None:
+    _set_legacy_vst_halt_override(monkeypatch)
+    p = tmp_path / "day-trades.jsonl"
+    now = time.time()
+    _write(p, [{"event": "exit", "trade_id": "day-loss-1", "pnl": -5.0, "ts": now - 20}])
+    reason = check_day_week_limits(Decimal("100"), path=p)
+    assert reason is not None
+    assert "day_loss" in reason
+
+
+def test_legacy_vst_override_does_not_skip_week_loss_limit(
+    monkeypatch, tmp_path: Path
+) -> None:
+    from astra_bot.decision import live_risk
+
+    _set_legacy_vst_halt_override(monkeypatch)
+    monkeypatch.setattr(live_risk, "load_week_loss_reset", lambda: None)
+    p = tmp_path / "week-trades.jsonl"
+    now = datetime(2026, 11, 25, 12, 0, tzinfo=timezone.utc)
+    _write(
+        p,
+        [
+            {
+                "event": "exit",
+                "trade_id": "week-loss-1",
+                "pnl": -7.0,
+                "ts": now.timestamp() - 86400,
+            }
+        ],
+    )
+    reason = check_day_week_limits(Decimal("100"), path=p, now=now)
+    assert reason is not None
+    assert "week_loss" in reason
+
+
+def test_legacy_vst_override_does_not_skip_pf_halt(
+    monkeypatch, tmp_path: Path
+) -> None:
+    from astra_bot.decision import live_risk
+    from astra_bot.decision.live_risk import check_pf_kill, load_kill_halted
+
+    _set_legacy_vst_halt_override(monkeypatch)
+    monkeypatch.setattr(live_risk, "effective_pf_after_ts", lambda: None)
+    p = tmp_path / "pf-trades.jsonl"
     now = time.time()
     _write(
         p,
         [
-            {"event": "exit", "trade_id": "loss-1", "pnl": -10.0, "ts": now - 50},
-            {"event": "exit", "trade_id": "loss-2", "pnl": -10.0, "ts": now - 40},
-            {"event": "exit", "trade_id": "loss-3", "pnl": -10.0, "ts": now - 30},
-            {"event": "exit", "trade_id": "loss-4", "pnl": -10.0, "ts": now - 20},
-            {"event": "exit", "trade_id": "loss-5", "pnl": -10.0, "ts": now - 10},
+            {"event": "exit", "trade_id": f"loss-{i}", "pnl": -10.0, "ts": now - i}
+            for i in range(5)
         ],
     )
     state = tmp_path / "kill.json"
-    assert check_day_week_limits(Decimal("100"), path=p) is None
-    assert check_pf_kill(path=p, state_path=state) is None
-    assert not state.exists()
+    reason = check_pf_kill(path=p, state_path=state)
+    assert reason is not None
+    assert "PF=" in reason
+    assert state.exists()
+    assert load_kill_halted(state) == reason
 
 
 
