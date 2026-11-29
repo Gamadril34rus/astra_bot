@@ -6,6 +6,7 @@ data-* count elements. No orders or exchange calls are made here.
 """
 from __future__ import annotations
 
+import asyncio
 from collections.abc import Mapping
 from typing import Any
 
@@ -81,9 +82,9 @@ async def _read_selected_timeframe(page: Any, timeframe: str) -> TimeframeVotes:
         )).some((el) => el.classList.contains('active')
             && el.textContent.trim().toUpperCase() === label)""",
         arg=label,
-        timeout=12000,
+        timeout=8000,
     )
-    await page.wait_for_timeout(500)
+    await page.wait_for_timeout(250)
 
     payload = await page.evaluate(
         """() => {
@@ -124,12 +125,12 @@ async def _read_selected_timeframe(page: Any, timeframe: str) -> TimeframeVotes:
 async def fetch_symbol_votes(page: Any, symbol: str) -> dict[str, TimeframeVotes]:
     """Fetch 30m and 1h votes for one supported TU symbol."""
     url = page_url(symbol)
-    await page.goto(url, wait_until="domcontentloaded", timeout=30000)
+    await page.goto(url, wait_until="domcontentloaded", timeout=20000)
     await page.locator("#technical-analysis-detailed").wait_for(
-        state="visible", timeout=20000
+        state="visible", timeout=12000
     )
     await page.locator("#technical-analysis-detailed .timeframe-control .tf-btn").first.wait_for(
-        state="visible", timeout=12000
+        state="visible", timeout=8000
     )
     snapshots: dict[str, TimeframeVotes] = {}
     for timeframe in TIMEFRAMES:
@@ -137,13 +138,32 @@ async def fetch_symbol_votes(page: Any, symbol: str) -> dict[str, TimeframeVotes
     return snapshots
 
 
+async def _poll_symbol(context: Any, symbol: str) -> tuple[str, dict[str, TimeframeVotes] | None, str | None]:
+    """Poll one symbol in its own page so symbols can load concurrently."""
+    normalized = str(symbol).upper()
+    page = await context.new_page()
+    page.set_default_timeout(10000)
+    try:
+        snapshot = await asyncio.wait_for(
+            fetch_symbol_votes(page, normalized),
+            timeout=55,
+        )
+        return normalized, snapshot, None
+    except Exception as exc:
+        return normalized, None, f"{type(exc).__name__}: {exc}"[:300]
+    finally:
+        await page.close()
+
+
 async def poll_tu_universe(
     symbols: tuple[str, ...] | list[str] | None = None,
 ) -> tuple[dict[str, dict[str, TimeframeVotes]], dict[str, str]]:
-    """Poll supported symbols with per-symbol failure isolation.
+    """Poll supported symbols concurrently with per-symbol failure isolation.
 
-    Playwright is imported lazily so consensus logic and unit tests do not
-    require a browser installation.
+    Parallel pages avoid spending the 90-second workflow budget serially
+    waiting for five independently rendered TU pages. Nonessential heavy
+    assets are blocked; scripts and styles remain available to render the
+    technical-analysis widget.
     """
     try:
         from playwright.async_api import async_playwright
@@ -163,16 +183,21 @@ async def poll_tu_universe(
         browser = await playwright.chromium.launch(headless=True)
         context = await browser.new_context(locale="en-US", timezone_id="UTC")
         try:
-            for symbol in requested:
-                normalized = str(symbol).upper()
-                page = await context.new_page()
-                page.set_default_timeout(12000)
-                try:
-                    results[normalized] = await fetch_symbol_votes(page, normalized)
-                except Exception as exc:
-                    errors[normalized] = f"{type(exc).__name__}: {exc}"[:300]
-                finally:
-                    await page.close()
+            async def block_heavy_assets(route: Any) -> None:
+                if route.request.resource_type in {"image", "font", "media"}:
+                    await route.abort()
+                else:
+                    await route.continue_()
+
+            await context.route("**/*", block_heavy_assets)
+            polled = await asyncio.gather(
+                *(_poll_symbol(context, symbol) for symbol in requested)
+            )
+            for symbol, snapshot, error in polled:
+                if snapshot is not None:
+                    results[symbol] = snapshot
+                elif error is not None:
+                    errors[symbol] = error
         finally:
             await context.close()
             await browser.close()
