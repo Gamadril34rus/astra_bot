@@ -838,3 +838,75 @@ def test_backfill_preserves_explicit_failed_followup_despite_claim_flag(tmp_path
     assert item["card_sent"] is False
     assert item["followup_sent"] is False
 
+def test_resolve_pending_prioritizes_existing_queue_before_historical_backfill(
+    tmp_path, monkeypatch
+):
+    from astra_bot.decision import live_income_report as income_report
+    from astra_bot.decision.live_income_report import load_pending, save_pending
+
+    pending_path = tmp_path / "pending.json"
+    trades_path = tmp_path / "trades.jsonl"
+    save_pending(
+        [{
+            "symbol": "BTC-USDT",
+            "side": "long",
+            "signal_id": "existing-pending",
+            "since_ms": 1_700_000_000_000,
+            "entry": 100.0,
+            "qty": 1.0,
+            "card_sent": False,
+            "followup_sent": False,
+        }],
+        pending_path,
+    )
+
+    def fake_backfill(**kwargs):
+        items = load_pending(pending_path)
+        items.append({
+            "symbol": "ETH-USDT",
+            "side": "short",
+            "signal_id": "historical-backfill",
+            "since_ms": 1_699_000_000_000,
+            "entry": 200.0,
+            "qty": 1.0,
+            "card_sent": False,
+            "followup_sent": False,
+            "recovery_backfill": True,
+        })
+        save_pending(items, pending_path)
+        return {"added": 1, "updated": 0, "ambiguous": 0, "expired": 0}
+
+    async def fake_exit_net(*args, **kwargs):
+        return {
+            "pnl": 1.0,
+            "has_realized": True,
+            "exit_price": 99.0,
+            "fees": 0.0,
+            "funding": 0.0,
+            "net": 1.0,
+        }
+
+    delivered = []
+
+    async def fake_deliver(item, *, pnl, message, send_tg, trades_path):
+        delivered.append(item["signal_id"])
+        return dict(item, card_sent=True, followup_sent=True), True
+
+    monkeypatch.setattr(income_report, "load_entry_events", lambda path: {})
+    monkeypatch.setattr(income_report, "backfill_unqueued_exit_rows", fake_backfill)
+    monkeypatch.setattr(income_report, "exit_net_from_client", fake_exit_net)
+    monkeypatch.setattr(income_report, "_deliver_pending_exit_followup", fake_deliver)
+
+    result = asyncio.run(income_report.resolve_pending_dogon(
+        object(),
+        path=pending_path,
+        trades_path=trades_path,
+        now=1_700_000_100.0,
+        max_items=1,
+    ))
+    assert result == 1
+    assert delivered == ["existing-pending"]
+    remaining = load_pending(pending_path)
+    assert [item["signal_id"] for item in remaining] == ["historical-backfill"]
+
+
