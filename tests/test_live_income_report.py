@@ -943,7 +943,7 @@ def test_missing_exit_card_metadata_keeps_pending_item(tmp_path):
         "qty": 1.0,
         "exit_price": None,
     }
-    updated, delivered = awaitable = asyncio.run(_deliver_pending_exit_followup(
+    updated, delivered = asyncio.run(_deliver_pending_exit_followup(
         item,
         pnl=1.0,
         message="exit follow-up",
