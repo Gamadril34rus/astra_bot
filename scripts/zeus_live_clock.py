@@ -2356,12 +2356,22 @@ async def _accumulate_funding_day(client) -> float:
     now_ms = int(_time.time() * 1000)
     start_ms = now_ms - 36 * 3600 * 1000
 
-    for _key, plan in list(plans.items()):
-        sym = str(plan.get("symbol") or "")
+    symbols = sorted(
+        {
+            str(plan.get("symbol") or "")
+            for plan in plans.values()
+            if isinstance(plan, dict) and plan.get("symbol")
+        }
+    )
+    for sym in symbols:
         if not sym or not hasattr(client, "get_realized_income"):
             continue
         try:
-            rows = await client.get_realized_income(sym, start_ms=start_ms)
+            rows = await client.get_realized_income(
+                sym,
+                start_ms=start_ms,
+                income_types=("FUNDING_FEE",),
+            )
         except Exception as exc:
             logger.warning("funding_day poll %s: %s", sym, type(exc).__name__)
             continue
@@ -2998,6 +3008,12 @@ async def _one_tick_with_client(client, *, dry: bool = False) -> int:
         logger.exception("sync_closed_plans failed: %s", type(exc).__name__)
 
     try:
+        fund_sum = await _accumulate_funding_day(client)
+        logger.info("funding_day sum=%.4f", float(fund_sum or 0))
+    except Exception as _fexc:
+        logger.warning("funding_day FAILED: %s", type(_fexc).__name__)
+
+    try:
         from astra_bot.adapters.bingx.income_backfill import run_income_backfill
 
         bf = await run_income_backfill(client)
@@ -3012,12 +3028,6 @@ async def _one_tick_with_client(client, *, dry: bool = False) -> int:
             logger.info("pending exit sums sent: %d", n_pend)
     except Exception as _pexc:
         logger.warning("pending exit sums FAILED: %s", type(_pexc).__name__)
-
-    try:
-        fund_sum = await _accumulate_funding_day(client)
-        logger.info("funding_day sum=%.4f", float(fund_sum or 0))
-    except Exception as _fexc:
-        logger.warning("funding_day FAILED: %s", type(_fexc).__name__)
 
     from astra_bot.decision.live_arm import arm_block_reason, arm_enabled
 
