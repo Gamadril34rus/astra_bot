@@ -1,4 +1,9 @@
+import asyncio
+import sys
+import types
+
 import pytest
+from astra_bot.decision import tu_signal_source as source
 from astra_bot.decision.tu_signal_consensus import VoteCounts
 from astra_bot.decision.tu_signal_source import (
     TU_SLUGS,
@@ -73,3 +78,78 @@ def test_dom_parser_fails_closed_on_bad_or_mismatched_data(raw, timeframe):
 def test_unknown_symbol_is_rejected():
     with pytest.raises(ValueError):
         page_url("DOGE-USDT")
+
+
+
+@pytest.mark.asyncio
+async def test_poll_tu_universe_runs_symbol_pages_concurrently(monkeypatch):
+    active = 0
+    max_active = 0
+
+    async def fake_fetch(_page, symbol):
+        nonlocal active, max_active
+        active += 1
+        max_active = max(max_active, active)
+        await asyncio.sleep(0.01)
+        active -= 1
+        return {"30m": symbol, "1h": symbol}
+
+    class Page:
+        def set_default_timeout(self, _timeout):
+            pass
+
+        async def close(self):
+            pass
+
+    class Context:
+        def __init__(self):
+            self.route_handler = None
+
+        async def new_page(self):
+            return Page()
+
+        async def route(self, _pattern, handler):
+            self.route_handler = handler
+
+        async def close(self):
+            pass
+
+    context = Context()
+
+    class Browser:
+        async def new_context(self, **_kwargs):
+            return context
+
+        async def close(self):
+            pass
+
+    browser = Browser()
+
+    class Chromium:
+        async def launch(self, **_kwargs):
+            return browser
+
+    class Playwright:
+        chromium = Chromium()
+
+    class Manager:
+        async def __aenter__(self):
+            return Playwright()
+
+        async def __aexit__(self, *_args):
+            return False
+
+    package = types.ModuleType("playwright")
+    package.__path__ = []
+    api = types.ModuleType("playwright.async_api")
+    api.async_playwright = lambda: Manager()
+    monkeypatch.setitem(sys.modules, "playwright", package)
+    monkeypatch.setitem(sys.modules, "playwright.async_api", api)
+    monkeypatch.setattr(source, "fetch_symbol_votes", fake_fetch)
+
+    snapshots, errors = await source.poll_tu_universe()
+
+    assert set(snapshots) == set(TU_SLUGS)
+    assert errors == {}
+    assert max_active == len(TU_SLUGS)
+    assert context.route_handler is not None
