@@ -377,7 +377,6 @@ def test_pending_dogon_uses_entry_ledger_for_stale_queue_timestamp(tmp_path, mon
 
     pending_path = tmp_path / "pending.json"
     trades_path = tmp_path / "trades.jsonl"
-    flags_path = tmp_path / "flags.json"
     opened_at_ms = 1_700_000_000_000
     stale_since_ms = opened_at_ms + 3 * 60 * 60 * 1000
     enqueue_pending(
@@ -465,7 +464,6 @@ def test_pending_dogon_uses_entry_ledger_for_stale_queue_timestamp(tmp_path, mon
         client,
         path=pending_path,
         trades_path=trades_path,
-        flags_path=flags_path,
         now=1_700_000_100.0,
     ))
 
@@ -625,16 +623,11 @@ def test_backfill_unqueued_exits_is_idempotent_and_repairs_stale_pending(tmp_pat
 
     trades_path = tmp_path / "trades.jsonl"
     pending_path = tmp_path / "pending.json"
-    flags_path = tmp_path / "tg_flags.json"
 
     btc_open_ms = 1_700_000_000_000
     eth_open_ms = 1_700_000_200_000
     sol_open_ms = 1_700_000_300_000
     hype_open_ms = 1_700_000_400_000
-    flags_path.write_text(
-        json.dumps({"flags": {"ETH-USDT|exit|eth-stale": 1_700_000_500.0}}),
-        encoding="utf-8",
-    )
     rows = [
         {
             "event": "entry", "symbol": "BTC-USDT", "side": "long",
@@ -714,7 +707,7 @@ def test_backfill_unqueued_exits_is_idempotent_and_repairs_stale_pending(tmp_pat
     assert by_signal["eth-stale"]["since_ms"] == eth_open_ms - 60_000
     assert by_signal["eth-stale"]["opened_at_ms"] == eth_open_ms
     assert by_signal["eth-stale"]["qty"] == 2.0
-    assert by_signal["eth-stale"]["followup_sent"] is True
+    assert by_signal["eth-stale"]["followup_sent"] is False
     assert by_signal["eth-stale"]["card_sent"] is False
     assert by_signal["sol-card-missing"]["since_ms"] == sol_open_ms - 60_000
     assert by_signal["sol-card-missing"]["card_sent"] is False
