@@ -479,3 +479,49 @@ def test_pending_dogon_resolves_ambiguous_income_from_position_history(tmp_path,
     assert row["exit"] == 99.5
     assert row["exit_price"] == 99.5
     assert row["position_id"] == "position-1"
+
+
+def test_reused_signal_id_entry_events_are_selected_by_entry_context(tmp_path):
+    from astra_bot.decision.live_income_report import (
+        load_entry_events,
+        select_entry_event,
+    )
+
+    path = tmp_path / "trades.jsonl"
+    path.write_text(
+        "\n".join(
+            json.dumps(row)
+            for row in (
+                {
+                    "event": "entry",
+                    "symbol": "HYPE-USDT",
+                    "side": "short",
+                    "signal_id": "reused-signal",
+                    "ts": 1_700_000_000.0,
+                    "fill_price": "79.378",
+                    "qty": "146.23651020",
+                },
+                {
+                    "event": "entry",
+                    "symbol": "HYPE-USDT",
+                    "side": "short",
+                    "signal_id": "reused-signal",
+                    "ts": 1_700_001_140.0,
+                    "fill_price": "79.925",
+                    "qty": "80.78161181",
+                },
+            )
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+
+    events = load_entry_events(path)[("HYPE-USDT", "reused-signal")]
+    selected = select_entry_event(
+        events,
+        entry=79.925,
+        qty=80.78161181,
+    )
+    assert selected is not None
+    assert selected["open_ms"] == 1_700_001_140_000
+    assert select_entry_event(events) is None
