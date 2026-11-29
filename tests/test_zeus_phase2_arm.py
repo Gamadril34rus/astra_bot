@@ -424,3 +424,52 @@ def test_existing_protect_does_not_reuse_opposite_hedge_stop():
         assert found is None
 
     asyncio.run(_())
+
+
+
+def test_restore_existing_stop_and_tp_reports_already_protected(tmp_path):
+    async def _():
+        path = tmp_path / "pos.json"
+        upsert_plan(
+            "BTC-USDT",
+            side="long",
+            qty="0.01",
+            stop="90",
+            tp="120",
+            path=path,
+        )
+        position = SimpleNamespace(
+            symbol="BTC-USDT",
+            quantity=Decimal("0.01"),
+            side="long",
+        )
+        stop = SimpleNamespace(
+            id="long-stop",
+            symbol="BTC-USDT",
+            order_type="stop_market",
+            side="sell",
+            position_side="long",
+            status="new",
+        )
+        tp = SimpleNamespace(
+            id="long-tp",
+            symbol="BTC-USDT",
+            order_type="take_profit_market",
+            side="sell",
+            position_side="long",
+            status="new",
+        )
+        client = MockClient(positions=[position], orders=[stop, tp])
+        broker = LiveBroker(client)
+
+        result = await broker.restore_missing_stops(positions_path=path)
+
+        assert result["restored"] == []
+        assert result["restored_legs"] == []
+        assert result["already_protected"] == ["BTC-USDT"]
+        assert result["already_protected_legs"] == ["BTC-USDT|long"]
+        assert result["tp_restored_legs"] == []
+        assert client.placed == []
+        assert client.closed == []
+
+    asyncio.run(_())
