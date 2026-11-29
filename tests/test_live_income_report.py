@@ -737,10 +737,10 @@ def test_backfill_respects_reported_exit_card_outage_cutoff(tmp_path):
     pending_path = tmp_path / "pending.json"
     flags_path = tmp_path / "flags.json"
     flags_path.write_text(json.dumps({"flags": {}}), encoding="utf-8")
-    pre_entry_ms = 1_794_614_000_000
-    pre_exit_ms = 1_794_614_340_000
-    post_entry_ms = 1_794_639_000_000
-    post_exit_ms = 1_794_640_020_000
+    pre_entry_ms = 1_794_629_000_000
+    pre_exit_ms = 1_794_629_076_600
+    post_entry_ms = 1_794_629_150_000
+    post_exit_ms = 1_794_629_280_000
     rows = [
         {
             "event": "entry", "symbol": "BTC-USDT", "side": "long",
