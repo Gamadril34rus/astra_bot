@@ -14,6 +14,8 @@ from typing import Any
 logger = logging.getLogger(__name__)
 
 PENDING_PATH = Path("models/zeus_live_tg_pending.json")
+# Owner-reported exit-card delivery gap began at 2026-11-14 07:06 UTC.
+EXIT_CARD_RECOVERY_START_MS = 1_794_639_960_000
 FUNDING_STATE_PATH = Path("models/zeus_funding_tg_state.json")
 FUNDING_DUST = 0.10  # |funding| below this is silent
 
@@ -687,9 +689,10 @@ def backfill_unqueued_exit_rows(
     flags_path: Path = Path("models/zeus_live_tg_flags.json"),
     entry_events_by_key: dict[tuple[str, str], list[dict[str, Any]]] | None = None,
     now: float | None = None,
-    max_age_days: int = 13,
+    max_age_days: int = 30,
+    recovery_since_ms: int = EXIT_CARD_RECOVERY_START_MS,
 ) -> dict[str, int]:
-    """Requeue recent exits missing PnL or close price, using exact entry context."""
+    """Requeue undelivered exits since the known card gap, using exact entry context."""
     from astra_bot.decision.live_tg_flags import already_sent
 
     now_ts = float(now if now is not None else time.time())
@@ -722,10 +725,6 @@ def backfill_unqueued_exit_rows(
             continue
         if row.get("tg_card_sent") and row.get("tg_followup_sent"):
             continue
-        if row.get("pnl") is not None and (
-            row.get("exit_price") is not None or row.get("exit") is not None
-        ):
-            continue
 
         symbol = str(row.get("symbol") or "")
         side = str(row.get("side") or "").strip().lower()
@@ -742,6 +741,12 @@ def backfill_unqueued_exit_rows(
             stats["ambiguous"] += 1
             continue
         entry_open_ms = int(entry_event["open_ms"])
+        try:
+            exit_ts_ms = int(float(row.get("ts") or 0) * 1000)
+        except (TypeError, ValueError, OverflowError):
+            exit_ts_ms = 0
+        if exit_ts_ms < int(recovery_since_ms):
+            continue
         if entry_open_ms < now_ms - max_age_ms:
             stats["expired"] += 1
             continue
