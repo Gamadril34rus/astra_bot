@@ -4,7 +4,7 @@
       "symbol": "ETH-USDT",
       "side": "short",
       "qty": "11.73003117",
-      "stop": "1708.0314285714285",
+      "stop": "1704.6242857142856",
       "tp": "1630.009411278060960",
       "entry": "1656.79",
       "leverage": 6,
@@ -48,8 +48,9 @@
       "initial_stop_v1": true,
       "tp_parity_v1": true,
       "early_tp1": true,
-      "peak_low": "59402.5",
-      "current_regime": "RANGE"
+      "peak_low": "59283.1",
+      "current_regime": "RANGE",
+      "be_earned": true
     },
     "INJ-USDT|long": {
       "symbol": "INJ-USDT",
@@ -68,8 +69,14 @@
       "opened_at_ms": 1795938745868,
       "plan_qty": "8143.32247557",
       "qty_ratio": 1.0,
-      "tp1": "6.167630"
+      "tp1": "6.167630",
+      "initial_stop_v1": true,
+      "tp_parity_v1": true,
+      "early_tp1": true,
+      "peak_high": "6.117",
+      "be_earned": true,
+      "current_regime": "RANGE"
     }
   },
-  "ts": 1795938745.8683662
+  "ts": 1795939410.1784484
 }
