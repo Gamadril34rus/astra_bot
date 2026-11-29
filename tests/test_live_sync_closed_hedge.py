@@ -457,7 +457,7 @@ async def test_sync_closed_plans_uses_position_history_when_fills_and_income_are
     assert exit_row["exit"] == 99.5
 
 
-async def test_sync_closed_plans_uses_position_history_when_fills_and_income_are_ambiguous(
+async def test_sync_closed_plans_uses_entry_ledger_time_when_plan_timestamp_is_stale(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     from astra_bot.decision import live_income_report, trade_viz
