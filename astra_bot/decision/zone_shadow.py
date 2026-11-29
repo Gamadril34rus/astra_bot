@@ -31,9 +31,14 @@ def build_volume_zones(
     bins: int = 24,
     max_zones: int = 6,
     radius_pct: float = 0.10,
+    forming_candle_present: bool = True,
 ) -> list[dict[str, float]]:
-    """Build local maxima of smoothed quote volume; last candle is treated as forming."""
-    rows = candles[:-1] if len(candles) > 1 else candles
+    """Build local maxima of smoothed quote volume from closed candles."""
+    rows = (
+        candles[:-1]
+        if forming_candle_present and len(candles) > 1
+        else candles
+    )
     points: list[tuple[float, float]] = []
     for row in rows:
         high = _get(row, "high", "high_price")
@@ -97,6 +102,7 @@ def build_volume_zones_with_fallback(
     *,
     price: float | None = None,
     fallback_lookback: int = 120,
+    forming_candle_present: bool = True,
 ) -> tuple[list[dict[str, float]], dict[str, Any]]:
     """Use the full profile first; fall back to a recent 4h window if it has no nearby HVNs.
 
@@ -104,23 +110,34 @@ def build_volume_zones_with_fallback(
     maximum outside the ±10% relevance band. The recent fallback preserves the
     same volume algorithm and price band; it does not disable the zone gate.
     """
-    zones = build_volume_zones(candles, price=price)
+    def closed_count(rows: list[Any]) -> int:
+        return max(0, len(rows) - int(forming_candle_present and len(rows) > 1))
+
+    zones = build_volume_zones(
+        candles,
+        price=price,
+        forming_candle_present=forming_candle_present,
+    )
     if zones:
-        return zones, {"source": "full_window", "lookback_bars": max(0, len(candles) - 1)}
+        return zones, {"source": "full_window", "lookback_bars": closed_count(candles)}
     lookback = max(12, int(fallback_lookback))
     recent = list(candles[-lookback:]) if len(candles) > lookback else list(candles)
     if len(recent) < len(candles):
-        zones = build_volume_zones(recent, price=price)
+        zones = build_volume_zones(
+            recent,
+            price=price,
+            forming_candle_present=forming_candle_present,
+        )
         if zones:
             return zones, {
                 "source": "recent_fallback",
-                "lookback_bars": max(0, len(recent) - 1),
-                "full_lookback_bars": max(0, len(candles) - 1),
+                "lookback_bars": closed_count(recent),
+                "full_lookback_bars": closed_count(candles),
             }
     return [], {
         "source": "empty",
-        "lookback_bars": max(0, len(candles) - 1),
-        "full_lookback_bars": max(0, len(candles) - 1),
+        "lookback_bars": closed_count(candles),
+        "full_lookback_bars": closed_count(candles),
     }
 
 
