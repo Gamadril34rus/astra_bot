@@ -23,7 +23,7 @@ from astra_bot.decision.tu_signal_consensus import (
 LATEST_PATH = Path("models/tu_signal_latest.json")
 TU_STRATEGY = "tu_technical_consensus"
 MAX_SNAPSHOT_AGE_SEC = 15 * 60
-MAX_CANDLE_AGE_SEC = 30 * 60
+MAX_CANDLE_AGE_SEC = 15 * 60
 ATR_PERIOD = 14
 SWING_LOOKBACK = 12
 ATR_STOP_MULTIPLE = 1.4
@@ -120,7 +120,7 @@ def build_tu_candidate(
     if open_time > 1e10:
         open_time /= 1000.0
     close_time = open_time + 15 * 60
-    if close_time > now + 5 or now - close_time > MAX_CANDLE_AGE_SEC:
+    if close_time > now + 5 or now - close_time >= MAX_CANDLE_AGE_SEC:
         return None
 
     entry = _value(candles[-1], "close", "close_price", "c")
