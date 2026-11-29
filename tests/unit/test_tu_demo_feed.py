@@ -1,0 +1,97 @@
+from datetime import UTC, datetime
+
+from astra_bot.decision.tu_demo_feed import build_tu_candidate
+
+
+def _votes(buy=8, neutral=1, sell=1):
+    return {
+        "moving_averages": {"buy": buy, "neutral": neutral, "sell": sell},
+        "indicators": {"buy": buy, "neutral": neutral, "sell": sell},
+        "combined": {"buy": buy * 2, "neutral": neutral * 2, "sell": sell * 2},
+    }
+
+
+def _candles(now: float, *, count: int = 20):
+    rows = []
+    first = now - count * 900
+    for index in range(count):
+        price = 100.0 + index * 0.01
+        rows.append({
+            "open_time": int((first + index * 900) * 1000),
+            "open": price,
+            "high": price + 1.0,
+            "low": price - 1.0,
+            "close": price + 0.1,
+        })
+    return rows
+
+
+def _snapshot(now: float, *, side: str = "long"):
+    stamp = datetime.fromtimestamp(now, UTC).isoformat()
+    if side == "long":
+        thirty = _votes(8, 1, 1)
+        hourly = _votes(7, 1, 2)
+    else:
+        thirty = _votes(1, 1, 8)
+        hourly = _votes(2, 1, 7)
+    return {
+        "fetched_at": stamp,
+        "fingerprint": "a" * 64,
+        "timeframes": {"30m": thirty, "1h": hourly},
+    }
+
+
+def test_builds_long_candidate_from_fresh_consensus_and_bingx_candles():
+    now = 1_800_000_000.0
+    row = build_tu_candidate("BTC-USDT", _snapshot(now), _candles(now), now=now)
+    assert row is not None
+    assert row["strategy"] == "tu_technical_consensus"
+    assert row["side"] == "long"
+    assert row["entry"] < row["tp"]
+    assert row["stop"] < row["entry"]
+    assert row["confidence"] >= 0.62
+    assert row["signal_id"].startswith("TU|BTC-USDT|long|")
+
+
+def test_builds_short_candidate_from_fresh_consensus_and_bingx_candles():
+    now = 1_800_000_000.0
+    row = build_tu_candidate("ETH-USDT", _snapshot(now, side="short"), _candles(now), now=now)
+    assert row is not None
+    assert row["side"] == "short"
+    assert row["tp"] < row["entry"] < row["stop"]
+
+
+def test_rejects_stale_or_missing_tu_snapshot():
+    now = 1_800_000_000.0
+    stale = _snapshot(now - 16 * 60)
+    assert build_tu_candidate("BTC-USDT", stale, _candles(now), now=now) is None
+    assert build_tu_candidate("BTC-USDT", {}, _candles(now), now=now) is None
+
+
+def test_rejects_conflicting_or_weak_timeframe_votes():
+    now = 1_800_000_000.0
+    snapshot = _snapshot(now)
+    snapshot["timeframes"]["1h"] = _votes(1, 1, 8)
+    assert build_tu_candidate("BTC-USDT", snapshot, _candles(now), now=now) is None
+
+    weak = _snapshot(now)
+    weak["timeframes"]["30m"] = _votes(6, 3, 1)
+    weak["timeframes"]["1h"] = _votes(6, 3, 1)
+    assert build_tu_candidate("BTC-USDT", weak, _candles(now), now=now) is None
+
+
+def test_rejects_stale_or_insufficient_market_candles():
+    now = 1_800_000_000.0
+    rows = _candles(now)
+    assert build_tu_candidate("BTC-USDT", _snapshot(now), rows[:-1], now=now) is None
+    stale = [dict(row) for row in rows]
+    stale[-2]["open_time"] = int((now - 3600) * 1000)
+    assert build_tu_candidate("BTC-USDT", _snapshot(now), stale, now=now) is None
+
+
+def test_fingerprint_makes_signal_id_idempotent_for_same_vote_snapshot():
+    now = 1_800_000_000.0
+    first = build_tu_candidate("BTC-USDT", _snapshot(now), _candles(now), now=now)
+    second = build_tu_candidate("BTC-USDT", _snapshot(now), _candles(now), now=now)
+    assert first is not None and second is not None
+    assert first["signal_id"] == second["signal_id"]
