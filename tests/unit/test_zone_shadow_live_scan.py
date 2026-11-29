@@ -6,15 +6,26 @@ import pytest
 from astra_bot.decision import live_arm_feed as feed
 
 
+_FOUR_HOURS_MS = 14_400_000
+
+
+def _forming_4h_open_ms(now_ms=None):
+    if now_ms is None:
+        now_ms = int(feed.time.time() * 1000)
+    return now_ms // _FOUR_HOURS_MS * _FOUR_HOURS_MS
+
+
 class _Client:
     def __init__(self):
         self.calls = []
 
     async def get_candles(self, symbol, timeframe, *, limit):
         self.calls.append((symbol, timeframe, limit))
+        forming_open = _forming_4h_open_ms()
+        first_open = forming_open - 39 * _FOUR_HOURS_MS
         return [
             SimpleNamespace(
-                open_time=1_800_000_000_000 + i * 14_400_000,
+                open_time=first_open + i * _FOUR_HOURS_MS,
                 high=101.0 + i,
                 low=99.0 + i,
                 close=100.0 + i,
@@ -103,21 +114,26 @@ async def test_zone_shadow_minimum_resets_and_summarizes_once_on_new_bar(monkeyp
     })
 
     class MovingClient:
-        def __init__(self):
-            self.base_ts = 1_800_000_000_000
+        def __init__(self, now_ms):
+            self.now_ms = now_ms
             self.price = 100.0
 
         async def get_candles(self, symbol, timeframe, *, limit):
+            forming_open = _forming_4h_open_ms(self.now_ms)
+            first_open = forming_open - 39 * _FOUR_HOURS_MS
             return [
                 SimpleNamespace(
-                    open_time=self.base_ts + i * 14_400_000,
+                    open_time=first_open + i * _FOUR_HOURS_MS,
                     high=self.price + 1, low=self.price - 1,
                     close=self.price, quote_volume=1000.0,
                 )
                 for i in range(40)
             ]
 
-    client = MovingClient()
+    now_ms = int(feed.time.time() * 1000)
+    controlled_now_ms = _forming_4h_open_ms(now_ms) + 60_000
+    monkeypatch.setattr(feed.time, "time", lambda: controlled_now_ms / 1000)
+    client = MovingClient(controlled_now_ms)
     await feed.scan_zone_shadow(client, ("ETH-USDT",))
     assert events[-1]["zones"][0]["min_distance_pct"] == 0.0
 
@@ -125,8 +141,9 @@ async def test_zone_shadow_minimum_resets_and_summarizes_once_on_new_bar(monkeyp
     await feed.scan_zone_shadow(client, ("ETH-USDT",))
     assert events[-1]["zones"][0]["min_distance_pct"] == 0.0
 
-    old_bar_ts = client.base_ts + 38 * 14_400_000
-    client.base_ts += 14_400_000
+    old_bar_ts = _forming_4h_open_ms(controlled_now_ms) - _FOUR_HOURS_MS
+    controlled_now_ms += _FOUR_HOURS_MS
+    client.now_ms = controlled_now_ms
     client.price = 120.0
     await feed.scan_zone_shadow(client, ("ETH-USDT",))
     summaries = [event for event in events if event["event"] == "zone_shadow_summary"]
