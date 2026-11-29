@@ -19,6 +19,7 @@ def render_gamadril_exit_animation(
     leverage: float,
     closed_at: float | None = None,
     virtual: bool = True,
+    exit_price_estimated: bool = False,
     animation_path: str | os.PathLike[str] | None = None,
 ) -> bytes:
     """Overlay exit metrics onto a prebuilt GIF; never generate effects per tick."""
@@ -82,7 +83,9 @@ def render_gamadril_exit_animation(
                 fill=pnl_color, font=font(42, True),
             )
             draw.text(
-                (76, 982), f"ENTRY {entry:.6g}    EXIT {exit_price:.6g}",
+                (76, 982),
+                f"ENTRY {entry:.6g}    "
+                f"{'EXIT≈' if exit_price_estimated else 'EXIT'} {exit_price:.6g}",
                 fill=(245, 247, 250, 255), font=font(27, True),
             )
             prefix = "(виртуальная сделка)  |  " if virtual else ""
