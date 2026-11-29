@@ -405,6 +405,17 @@ def _zone_trade_filter_decision(
     }
 
 
+def apply_zone_trade_filter(
+    row: dict[str, Any], *, symbol: str, price: float,
+) -> dict[str, Any] | None:
+    """Apply the same current 4h zone profile to any entry source (channel or TU)."""
+    cached = _ZONE_CACHE.get(symbol)
+    expected_bar_ts = int(cached[0]) if cached is not None else 0
+    return _apply_zone_trade_filter(
+        row, symbol=symbol, price=price, expected_bar_ts=expected_bar_ts,
+    )
+
+
 def _apply_zone_trade_filter(
     row: dict[str, Any], *, symbol: str, price: float, expected_bar_ts: int,
 ) -> dict[str, Any] | None:
@@ -536,7 +547,8 @@ async def scan_symbol(
             row = signal_to_row(sig, bar_ts=bar_ts)
             if zone_ctx is not None:
                 row["zone_shadow"] = zone_ctx
-            expected_zone_bar = int(_candle_value(candles[-2], "open_time") or 0)
+            cached_zone = _ZONE_CACHE.get(symbol)
+            expected_zone_bar = int(cached_zone[0]) if cached_zone is not None else 0
             return _apply_zone_trade_filter(
                 row, symbol=symbol, price=_candle_value(candles[-1], "close"),
                 expected_bar_ts=expected_zone_bar,
@@ -653,7 +665,8 @@ async def scan_symbol(
         "tf": src_tf,
         "zone_shadow": zone_ctx,
     }
-    expected_zone_bar = int(_candle_value(candles[-2], "open_time") or 0)
+    cached_zone = _ZONE_CACHE.get(symbol)
+            expected_zone_bar = int(cached_zone[0]) if cached_zone is not None else 0
     return _apply_zone_trade_filter(
         row, symbol=symbol, price=_candle_value(candles[-1], "close"),
         expected_bar_ts=expected_zone_bar,
