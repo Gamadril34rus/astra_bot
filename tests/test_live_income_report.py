@@ -716,6 +716,7 @@ def test_backfill_unqueued_exits_is_idempotent_and_repairs_stale_pending(tmp_pat
     assert by_signal["eth-stale"]["card_sent"] is False
     assert by_signal["sol-card-missing"]["since_ms"] == sol_open_ms - 60_000
     assert by_signal["sol-card-missing"]["closed_at"] == sol_open_ms / 1000.0 + 100
+    assert by_signal["sol-card-missing"]["recovery_backfill"] is True
     assert by_signal["sol-card-missing"]["card_sent"] is False
     assert by_signal["sol-card-missing"]["followup_sent"] is False
     assert "hype-already-delivered" not in by_signal
