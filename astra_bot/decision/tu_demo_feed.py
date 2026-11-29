@@ -94,7 +94,7 @@ def build_tu_candidate(
     fetched_at = _iso_timestamp(snapshot.get("fetched_at"))
     if fetched_at is None or fetched_at > now + 5 or now - fetched_at > MAX_SNAPSHOT_AGE_SEC:
         return None
-    if len(candles) < max(ATR_PERIOD + 2, SWING_LOOKBACK + 2):
+    if len(candles) < 2:
         return None
 
     tf_payload = snapshot.get("timeframes")
@@ -111,21 +111,44 @@ def build_tu_candidate(
     if not decision.accepted or decision.side not in {"long", "short"}:
         return None
 
-    # Last candle may still be forming. Decisions use only closed bars.
-    closed = candles[:-1]
-    last = closed[-1]
-    open_time = _value(last, "open_time", "time", "timestamp", "ts")
-    if open_time is None:
+    # BingX may include the currently forming candle, but it can also return
+    # only closed bars. Select the latest confirmed 15m candle by its timestamp
+    # instead of blindly discarding the final row.
+    now_ms = int(now * 1000)
+    forming_bar_open_ms = now_ms // (15 * 60 * 1000) * (15 * 60 * 1000)
+    expected_closed_open_ms = forming_bar_open_ms - 15 * 60 * 1000
+
+    def _open_time_ms(candle: Any) -> int | None:
+        raw = _value(candle, "open_time", "time", "timestamp", "ts")
+        if raw is None or raw <= 0:
+            return None
+        return int(raw * 1000 if raw < 1e10 else raw)
+
+    latest_open_ms = _open_time_ms(candles[-1])
+    if latest_open_ms == forming_bar_open_ms:
+        forming_candle_present = True
+        closed = candles[:-1]
+    elif latest_open_ms == expected_closed_open_ms:
+        forming_candle_present = False
+        closed = candles
+    else:
         return None
-    if open_time > 1e10:
-        open_time /= 1000.0
+
+    if len(closed) < max(ATR_PERIOD + 1, SWING_LOOKBACK):
+        return None
+    last = closed[-1]
+    closed_open_ms = _open_time_ms(last)
+    if closed_open_ms != expected_closed_open_ms:
+        return None
+    open_time = closed_open_ms / 1000.0
     close_time = open_time + 15 * 60
     if close_time > now + 5 or now - close_time >= MAX_CANDLE_AGE_SEC:
         return None
 
-    entry = _value(candles[-1], "close", "close_price", "c")
-    if entry is None or entry <= 0:
-        entry = _value(last, "close", "close_price", "c")
+    # Use the forming bar's latest close as the entry reference when present;
+    # otherwise the last confirmed close is the freshest available price.
+    entry_candle = candles[-1] if forming_candle_present else last
+    entry = _value(entry_candle, "close", "close_price", "c")
     if entry is None or entry <= 0:
         return None
 

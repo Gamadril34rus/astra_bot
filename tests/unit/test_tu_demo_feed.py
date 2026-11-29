@@ -13,8 +13,8 @@ def _votes(buy=8, neutral=1, sell=1):
 
 def _candles(now: float, *, count: int = 20):
     rows = []
-    # BingX returns the currently forming candle as the final row. Keep its
-    # open_time at `now`, so the preceding closed candle closes exactly now.
+    # The final row simulates a forming candle; the API may omit this row.
+    # Keep its open_time at `now`, so the preceding closed candle closes now.
     first = now - (count - 1) * 900
     for index in range(count):
         price = 100.0 + index * 0.01
@@ -82,10 +82,20 @@ def test_rejects_conflicting_or_weak_timeframe_votes():
     assert build_tu_candidate("BTC-USDT", weak, _candles(now), now=now) is None
 
 
+def test_accepts_latest_closed_candle_when_forming_bar_is_omitted():
+    now = 1_800_000_000.0
+    rows = _candles(now)[:-1]
+    row = build_tu_candidate("BTC-USDT", _snapshot(now), rows, now=now)
+
+    assert row is not None
+    assert row["retest_ts"] == int((now - 15 * 60) * 1000)
+    assert row["entry"] == rows[-1]["close"]
+
+
 def test_rejects_stale_or_insufficient_market_candles():
     now = 1_800_000_000.0
     rows = _candles(now)
-    assert build_tu_candidate("BTC-USDT", _snapshot(now), rows[:-1], now=now) is None
+    assert build_tu_candidate("BTC-USDT", _snapshot(now), rows[-15:], now=now) is None
     stale = [dict(row) for row in rows]
     stale[-2]["open_time"] = int((now - 3600) * 1000)
     assert build_tu_candidate("BTC-USDT", _snapshot(now), stale, now=now) is None
