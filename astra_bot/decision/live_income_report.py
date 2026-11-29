@@ -1227,10 +1227,26 @@ async def resolve_pending_dogon(
             since_ms = 0
         return (1 if item.get("recovery_backfill") else 0, since_ms)
 
-    items.sort(key=_pending_sort_key)
     batch_limit = max(1, int(max_items))
-    batch = items[:batch_limit]
-    remaining: list[dict[str, Any]] = list(items[len(batch):])
+    existing_items = sorted(
+        (item for item in items if not item.get("recovery_backfill")),
+        key=_pending_sort_key,
+    )
+    recovery_items = sorted(
+        (item for item in items if item.get("recovery_backfill")),
+        key=_pending_sort_key,
+    )
+    if existing_items and recovery_items and batch_limit > 1:
+        # Keep one slot for the live queue, but let historical recovery advance
+        # on every tick instead of starving behind unresolved legacy rows.
+        batch = existing_items[:1] + recovery_items[:batch_limit - 1]
+        remaining: list[dict[str, Any]] = (
+            existing_items[1:] + recovery_items[batch_limit - 1:]
+        )
+    else:
+        ordered_items = existing_items + recovery_items
+        batch = ordered_items[:batch_limit]
+        remaining = list(ordered_items[len(batch):])
     sent = 0
     position_history_cache: dict[str, list[dict[str, Any]]] = {}
     position_history_start_by_symbol: dict[str, int] = {}
