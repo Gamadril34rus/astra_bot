@@ -686,15 +686,12 @@ def backfill_unqueued_exit_rows(
     *,
     trades_path: Path = TRADES_PATH,
     pending_path: Path = PENDING_PATH,
-    flags_path: Path = Path("models/zeus_live_tg_flags.json"),
     entry_events_by_key: dict[tuple[str, str], list[dict[str, Any]]] | None = None,
     now: float | None = None,
     max_age_days: int = 30,
     recovery_since_ms: int = EXIT_CARD_RECOVERY_START_MS,
 ) -> dict[str, int]:
     """Requeue undelivered exits since the known card gap, using exact entry context."""
-    from astra_bot.decision.live_tg_flags import already_sent
-
     now_ts = float(now if now is not None else time.time())
     now_ms = int(now_ts * 1000)
     entry_events = (
@@ -769,12 +766,6 @@ def backfill_unqueued_exit_rows(
         trade_ids = row.get("trade_ids")
         if not isinstance(trade_ids, list):
             trade_ids = []
-        flag_sent = (
-            already_sent(symbol, "exit", signal_id, flags_path)
-            if len(entry_events_for_row) <= 1
-            else False
-        )
-
         match_index = None
         for index, existing in enumerate(pending):
             if (
@@ -841,7 +832,7 @@ def backfill_unqueued_exit_rows(
                 existing["card_sent"] = True
                 item_changed = True
             if (
-                (row.get("tg_followup_sent") or flag_sent)
+                row.get("tg_followup_sent")
                 and not existing.get("followup_sent")
             ):
                 existing["followup_sent"] = True
@@ -867,7 +858,7 @@ def backfill_unqueued_exit_rows(
                 "exit_price": exit_price,
                 "ts": now_ts,
                 "card_sent": bool(row.get("tg_card_sent")),
-                "followup_sent": bool(row.get("tg_followup_sent") or flag_sent),
+                "followup_sent": bool(row.get("tg_followup_sent")),
             }
         )
         stats["added"] += 1
