@@ -126,7 +126,7 @@ def select_entry_event(
     entry: Any = None,
     qty: Any = None,
 ) -> dict[str, Any] | None:
-    """Select one immutable entry event by price/size; ambiguity stays unresolved."""
+    """Select one ledger or sourced-recovery entry by price/size; never guess on ambiguity."""
     candidates = list(events or [])
     if not candidates:
         return None
@@ -847,6 +847,8 @@ def backfill_unqueued_exit_rows(
                 ("leverage", entry_event.get("leverage")),
                 ("stop", entry_event.get("stop")),
                 ("target", entry_event.get("target")),
+                ("entry_source", entry_event.get("entry_source")),
+                ("source_commit", entry_event.get("source_commit")),
             ):
                 if key == "trade_ids":
                     should_fill = bool(value) and not existing.get(key)
@@ -892,6 +894,8 @@ def backfill_unqueued_exit_rows(
                 "leverage": entry_event.get("leverage"),
                 "stop": entry_event.get("stop"),
                 "target": entry_event.get("target"),
+                "entry_source": entry_event.get("entry_source"),
+                "source_commit": entry_event.get("source_commit"),
                 "trade_ids": trade_ids,
                 "exit_price": exit_price,
                 "closed_at": row.get("ts") or now_ts,
