@@ -1551,6 +1551,8 @@ class LiveBroker:
                             trade_row["runner_leg"] = round(runner_leg, 4)
                     except (TypeError, ValueError, ZeroDivisionError):
                         pass
+                trade_row["tg_card_sent"] = bool(card_sent)
+                trade_row["tg_followup_sent"] = bool(followup_sent)
                 append_live_trade(trade_row)
                 trade_row_written = True
             except Exception as tex:

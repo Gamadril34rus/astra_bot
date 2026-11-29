@@ -428,6 +428,14 @@ async def test_sync_closed_plans_uses_position_history_when_fills_and_income_are
     assert pending_items[0]["followup_sent"] is True
     assert pending_items[0]["exit_price"] == 99.5
 
+    trade_rows = [
+        json.loads(line)
+        for line in (tmp_path / "models" / "zeus_live_trades.jsonl").read_text().splitlines()
+    ]
+    exit_row = next(row for row in trade_rows if row.get("event") == "exit")
+    assert exit_row["tg_card_sent"] is False
+    assert exit_row["tg_followup_sent"] is True
+
     from astra_bot.decision.live_income_report import resolve_pending_dogon
 
     delivered = await resolve_pending_dogon(
@@ -455,6 +463,8 @@ async def test_sync_closed_plans_uses_position_history_when_fills_and_income_are
     assert exit_row["fees"] == -0.1
     assert exit_row["funding_fee"] == -0.1
     assert exit_row["exit"] == 99.5
+    assert exit_row["tg_card_sent"] is True
+    assert exit_row["tg_followup_sent"] is True
 
 
 async def test_sync_closed_plans_uses_entry_ledger_time_when_plan_timestamp_is_stale(
