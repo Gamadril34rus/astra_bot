@@ -14,7 +14,7 @@ from typing import Any
 logger = logging.getLogger(__name__)
 
 PENDING_PATH = Path("models/zeus_live_tg_pending.json")
-# Owner-reported exit-card delivery gap began at 2026-11-14 07:06 UTC.
+# Last known successful card was 2026-11-14 07:06 MSK; recovery starts 07:07 MSK / 04:07 UTC.
 EXIT_CARD_RECOVERY_START_MS = 1_794_629_220_000
 FUNDING_STATE_PATH = Path("models/zeus_funding_tg_state.json")
 FUNDING_DUST = 0.10  # |funding| below this is silent
