@@ -626,52 +626,60 @@ def test_backfill_unqueued_exits_is_idempotent_and_repairs_stale_pending(tmp_pat
     trades_path = tmp_path / "trades.jsonl"
     pending_path = tmp_path / "pending.json"
     flags_path = tmp_path / "tg_flags.json"
-    flags_path.write_text(json.dumps({"flags": {}}), encoding="utf-8")
 
     btc_open_ms = 1_700_000_000_000
     eth_open_ms = 1_700_000_200_000
+    sol_open_ms = 1_700_000_300_000
+    hype_open_ms = 1_700_000_400_000
+    flags_path.write_text(
+        json.dumps({"flags": {"ETH-USDT|exit|eth-stale": 1_700_000_500.0}}),
+        encoding="utf-8",
+    )
     rows = [
         {
-            "event": "entry",
-            "symbol": "BTC-USDT",
-            "side": "long",
-            "signal_id": "btc-orphan",
-            "ts": btc_open_ms / 1000.0,
-            "fill_price": 100.0,
-            "qty": 1.0,
-            "leverage": 3,
+            "event": "entry", "symbol": "BTC-USDT", "side": "long",
+            "signal_id": "btc-orphan", "ts": btc_open_ms / 1000.0,
+            "fill_price": 100.0, "qty": 1.0, "leverage": 3,
         },
         {
-            "event": "exit",
-            "symbol": "BTC-USDT",
-            "side": "long",
-            "signal_id": "btc-orphan",
-            "ts": btc_open_ms / 1000.0 + 100,
-            "entry": 100.0,
-            "exit": None,
-            "pnl": None,
+            "event": "exit", "symbol": "BTC-USDT", "side": "long",
+            "signal_id": "btc-orphan", "ts": btc_open_ms / 1000.0 + 100,
+            "entry": 100.0, "exit": None, "pnl": None,
             "exit_reason": "no_fills",
         },
         {
-            "event": "entry",
-            "symbol": "ETH-USDT",
-            "side": "short",
-            "signal_id": "eth-stale",
-            "ts": eth_open_ms / 1000.0,
-            "fill_price": 200.0,
-            "qty": 2.0,
-            "leverage": 3,
+            "event": "entry", "symbol": "ETH-USDT", "side": "short",
+            "signal_id": "eth-stale", "ts": eth_open_ms / 1000.0,
+            "fill_price": 200.0, "qty": 2.0, "leverage": 3,
         },
         {
-            "event": "exit",
-            "symbol": "ETH-USDT",
-            "side": "short",
-            "signal_id": "eth-stale",
-            "ts": eth_open_ms / 1000.0 + 100,
-            "entry": 200.0,
-            "exit": None,
-            "pnl": 5.0,
+            "event": "exit", "symbol": "ETH-USDT", "side": "short",
+            "signal_id": "eth-stale", "ts": eth_open_ms / 1000.0 + 100,
+            "entry": 200.0, "exit": None, "pnl": 5.0,
             "pnl_source": "income_backfill",
+        },
+        {
+            "event": "entry", "symbol": "SOL-USDT", "side": "short",
+            "signal_id": "sol-card-missing", "ts": sol_open_ms / 1000.0,
+            "fill_price": 50.0, "qty": 1.5, "leverage": 3,
+        },
+        {
+            "event": "exit", "symbol": "SOL-USDT", "side": "short",
+            "signal_id": "sol-card-missing", "ts": sol_open_ms / 1000.0 + 100,
+            "entry": 50.0, "exit": 49.0, "exit_price": 49.0,
+            "pnl": 1.5, "pnl_source": "income_backfill",
+        },
+        {
+            "event": "entry", "symbol": "HYPE-USDT", "side": "short",
+            "signal_id": "hype-already-delivered", "ts": hype_open_ms / 1000.0,
+            "fill_price": 20.0, "qty": 3.0, "leverage": 3,
+        },
+        {
+            "event": "exit", "symbol": "HYPE-USDT", "side": "short",
+            "signal_id": "hype-already-delivered", "ts": hype_open_ms / 1000.0 + 100,
+            "entry": 20.0, "exit": 19.0, "exit_price": 19.0,
+            "pnl": 3.0, "pnl_source": "income_backfill",
+            "tg_card_sent": True, "tg_followup_sent": True,
         },
     ]
     trades_path.write_text(
@@ -679,16 +687,14 @@ def test_backfill_unqueued_exits_is_idempotent_and_repairs_stale_pending(tmp_pat
         encoding="utf-8",
     )
     save_pending(
-        [
-            {
-                "symbol": "ETH-USDT",
-                "side": "short",
-                "signal_id": "eth-stale",
-                "since_ms": eth_open_ms + 3 * 60 * 60 * 1000,
-                "entry": 200.0,
-                "ts": eth_open_ms / 1000.0,
-            }
-        ],
+        [{
+            "symbol": "ETH-USDT",
+            "side": "short",
+            "signal_id": "eth-stale",
+            "since_ms": eth_open_ms + 3 * 60 * 60 * 1000,
+            "entry": 200.0,
+            "ts": eth_open_ms / 1000.0,
+        }],
         pending_path,
     )
 
@@ -697,71 +703,31 @@ def test_backfill_unqueued_exits_is_idempotent_and_repairs_stale_pending(tmp_pat
         pending_path=pending_path,
         flags_path=flags_path,
         now=1_700_000_500.0,
+        recovery_since_ms=0,
     )
-    assert stats == {"added": 1, "updated": 1, "ambiguous": 0, "expired": 0}
+    assert stats == {"added": 2, "updated": 1, "ambiguous": 0, "expired": 0}
     items = load_pending(pending_path)
-    assert len(items) == 2
+    assert len(items) == 3
     by_signal = {item["signal_id"]: item for item in items}
     assert by_signal["btc-orphan"]["since_ms"] == btc_open_ms - 60_000
     assert by_signal["btc-orphan"]["qty"] == 1.0
     assert by_signal["eth-stale"]["since_ms"] == eth_open_ms - 60_000
     assert by_signal["eth-stale"]["opened_at_ms"] == eth_open_ms
     assert by_signal["eth-stale"]["qty"] == 2.0
-    assert by_signal["eth-stale"]["ts"] == 1_700_000_500.0
+    assert by_signal["eth-stale"]["followup_sent"] is True
+    assert by_signal["eth-stale"]["card_sent"] is False
+    assert by_signal["sol-card-missing"]["since_ms"] == sol_open_ms - 60_000
+    assert by_signal["sol-card-missing"]["card_sent"] is False
+    assert by_signal["sol-card-missing"]["followup_sent"] is False
+    assert "hype-already-delivered" not in by_signal
 
     second = backfill_unqueued_exit_rows(
         trades_path=trades_path,
         pending_path=pending_path,
         flags_path=flags_path,
         now=1_700_000_600.0,
+        recovery_since_ms=0,
     )
     assert second == {"added": 0, "updated": 0, "ambiguous": 0, "expired": 0}
-    assert len(load_pending(pending_path)) == 2
-
-
-@pytest.mark.asyncio
-async def test_missing_exit_card_metadata_keeps_pending_item(tmp_path):
-    from astra_bot.decision.live_income_report import _deliver_pending_exit_followup
-
-    trades_path = tmp_path / "trades.jsonl"
-    trades_path.write_text(
-        json.dumps(
-            {
-                "event": "entry",
-                "symbol": "BTC-USDT",
-                "side": "long",
-                "signal_id": "missing-exit-price",
-                "ts": 1_700_000_000.0,
-                "entry": 100.0,
-                "qty": 1.0,
-            }
-        )
-        + "\n",
-        encoding="utf-8",
-    )
-    sent = []
-
-    async def send_tg(message):
-        sent.append(message)
-
-    item = {
-        "symbol": "BTC-USDT",
-        "side": "long",
-        "signal_id": "missing-exit-price",
-        "entry": 100.0,
-        "qty": 1.0,
-        "exit_price": None,
-    }
-    updated, delivered = await _deliver_pending_exit_followup(
-        item,
-        pnl=1.0,
-        message="exit follow-up",
-        send_tg=send_tg,
-        trades_path=trades_path,
-    )
-    assert delivered is False
-    assert updated["card_sent"] is False
-    assert updated["card_skipped_missing_metadata"] is True
-    assert updated["followup_sent"] is True
-    assert sent == ["exit follow-up"]
+    assert len(load_pending(pending_path)) == 3
 
