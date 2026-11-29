@@ -1068,5 +1068,7 @@ def test_versioned_position_snapshots_recover_orphan_sol_exit_metadata(tmp_path)
         "1795676566.7084367",
     }
     assert all(item["leverage"] == 6 for item in pending)
+    assert all(item["entry_source"] == "versioned_position_snapshot" for item in pending)
+    assert all(item["source_commit"] for item in pending)
     assert all(item["exit_price"] is not None for item in pending)
 
