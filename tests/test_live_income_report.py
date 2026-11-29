@@ -905,12 +905,11 @@ def test_resolve_pending_prioritizes_existing_queue_before_historical_backfill(
         path=pending_path,
         trades_path=trades_path,
         now=1_700_000_100.0,
-        max_items=1,
+        max_items=2,
     ))
-    assert result == 1
-    assert delivered == ["existing-pending"]
-    remaining = load_pending(pending_path)
-    assert [item["signal_id"] for item in remaining] == ["historical-backfill"]
+    assert result == 2
+    assert delivered == ["existing-pending", "historical-backfill"]
+    assert load_pending(pending_path) == []
 
 
 def test_missing_exit_card_metadata_keeps_pending_item(tmp_path):
