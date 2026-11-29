@@ -2648,7 +2648,7 @@
 {"event":"order_cancel","symbol":"BTC-USDT","order_id":"2121590728768970752","type":"STOP","reason":"already_exists_retry","path":"move_stop","ts":1794661957.7261946}
 {"event":"order_cancel","symbol":"BTC-USDT","order_id":"2121592139082719232","type":"STOP","reason":"already_exists_retry","path":"move_stop","ts":1794662280.4871426}
 {"event":"order_cancel","symbol":"BTC-USDT","order_id":"2121593492811112448","type":"STOP","reason":"already_exists_retry","path":"move_stop","ts":1794662546.797714}
-{"event":"exit","symbol":"HYPE-USDT","side":"short","entry":69.183,"exit":null,"exit_reason":"no_fills","pnl":-46.085551,"signal_id":"zeus_multi_top_breakdown|HYPE-USDT|short|1794614400000","ts":1794662804.1148627,"pnl_source":"income_backfill","backfill_ts":1795181840.3413806}
+{"event":"exit","symbol":"HYPE-USDT","side":"short","entry":69.183,"exit":null,"exit_reason":"no_fills","pnl":-46.085551,"signal_id":"zeus_multi_top_breakdown|HYPE-USDT|short|1794614400000","ts":1794662804.1148627,"pnl_source":"income_backfill","backfill_ts":1795181840.3413806,"tg_card_sent":true,"tg_card_sent_ts":1795942370.1879327,"tg_followup_sent":true,"tg_followup_sent_ts":1795942370.187934}
 {"event":"order_cancel","symbol":"BTC-USDT","order_id":"2121594609695547392","type":"STOP","reason":"already_exists_retry","path":"move_stop","ts":1794662814.7250478}
 {"event":"protect_place","ts":1794662822.5594945,"symbol":"HYPE-USDT","kind":"stop","stop_price":"75.46062","qty":"107.66288463","close_position":true,"order_id":"2121595765259853824"}
 {"event":"protect_place","ts":1794662822.8332584,"symbol":"HYPE-USDT","kind":"tp","stop_price":"63.6765590","qty":"32.29886538","reduce_only":false,"order_id":"2121595766404898816"}
