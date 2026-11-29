@@ -5,7 +5,6 @@ from types import SimpleNamespace
 import pytest
 from astra_bot.decision import live_arm_feed as feed
 
-
 _FOUR_HOURS_MS = 14_400_000
 
 
