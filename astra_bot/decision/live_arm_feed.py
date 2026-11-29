@@ -207,21 +207,30 @@ async def scan_zone_shadow(client: Any, symbols: list[str] | tuple[str, ...] = F
             zone_candles = await fetch_candles(client, symbol, timeframe="4h", limit=600)
             if len(zone_candles) < 2:
                 raise ValueError("not_enough_4h_candles")
-            closed = zone_candles[-2]
-            raw_closed_ts = int(_candle_value(closed, "open_time") or 0)
-            if raw_closed_ts <= 0:
-                raise ValueError("closed_4h_candle_missing_open_time")
-            # BingX returns candle timestamps in milliseconds. Normalize seconds
-            # too, so alternate adapters cannot silently poison the zone cache.
-            closed_ts = (
-                raw_closed_ts * 1000
-                if raw_closed_ts < 10_000_000_000
-                else raw_closed_ts
-            )
-            expected_closed_ts = (
-                int(time.time() * 1000) // 14_400_000 * 14_400_000
-                - 14_400_000
-            )
+            now_ms = int(time.time() * 1000)
+            forming_bar_open_ts = now_ms // 14_400_000 * 14_400_000
+            expected_closed_ts = forming_bar_open_ts - 14_400_000
+
+            def _timestamp_ms(candle: Any) -> int:
+                raw_ts = int(_candle_value(candle, "open_time") or 0)
+                if raw_ts <= 0:
+                    raise ValueError("4h_candle_missing_open_time")
+                # BingX returns candle timestamps in milliseconds. Normalize
+                # seconds too, for adapters that expose epoch seconds.
+                return raw_ts * 1000 if raw_ts < 10_000_000_000 else raw_ts
+
+            latest_ts = _timestamp_ms(zone_candles[-1])
+            if latest_ts == forming_bar_open_ts:
+                forming_candle_present = True
+                closed = zone_candles[-2]
+            elif latest_ts == expected_closed_ts:
+                # The API is allowed to omit the currently forming candle.
+                forming_candle_present = False
+                closed = zone_candles[-1]
+            else:
+                raise ValueError("latest_4h_candle_stale_or_unexpected")
+
+            closed_ts = _timestamp_ms(closed)
             if closed_ts != expected_closed_ts:
                 raise ValueError("closed_4h_candle_stale_or_unexpected")
             closed_price = _candle_value(closed, "close")
@@ -230,7 +239,10 @@ async def scan_zone_shadow(client: Any, symbols: list[str] | tuple[str, ...] = F
             cached = _ZONE_CACHE.get(symbol)
             if cached is None or cached[0] != closed_ts:
                 shadow_zones, shadow_meta = build_volume_zones_with_fallback(
-                    list(zone_candles), price=closed_price, fallback_lookback=120,
+                    list(zone_candles),
+                    price=closed_price,
+                    fallback_lookback=120,
+                    forming_candle_present=forming_candle_present,
                 )
                 # Recent-window fallbacks are observational only until at least
                 # 100 unique candidates have been measured. Keep the live filter
