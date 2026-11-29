@@ -694,7 +694,6 @@ def test_backfill_unqueued_exits_is_idempotent_and_repairs_stale_pending(tmp_pat
     stats = backfill_unqueued_exit_rows(
         trades_path=trades_path,
         pending_path=pending_path,
-        flags_path=flags_path,
         now=1_700_000_500.0,
         recovery_since_ms=0,
     )
