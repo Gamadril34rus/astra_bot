@@ -18,7 +18,7 @@
       "be_earned": true,
       "tp_frac": "0.3",
       "peak_high": "1661.0",
-      "peak_low": "1626.83",
+      "peak_low": "1625.42",
       "current_regime": "WEAK_BEAR_TREND",
       "tp1": "1630.009411278060960",
       "migrate_stop_v1": true,
@@ -76,7 +76,26 @@
       "peak_high": "62.230",
       "be_earned": true,
       "current_regime": "RANGE"
+    },
+    "SOL-USDT|short": {
+      "symbol": "SOL-USDT",
+      "side": "short",
+      "qty": "610.24421942",
+      "stop": "70.99671000000001",
+      "tp": "69.2339304999999955",
+      "entry": "69.686",
+      "leverage": 6,
+      "pending_verify": false,
+      "signal_id": "zeus_multi_top_breakdown|SOL-USDT|short|1795939200000",
+      "ts": 1795942979.8006635,
+      "be_moved": false,
+      "initial_stop": "70.99671000000001",
+      "tp_frac": "0.3",
+      "opened_at_ms": 1795942979800,
+      "plan_qty": "610.24421942",
+      "qty_ratio": 1.0,
+      "tp1": "69.2339304999999955"
     }
   },
-  "ts": 1795942371.3987675
+  "ts": 1795942979.8006823
 }
