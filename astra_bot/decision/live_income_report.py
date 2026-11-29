@@ -837,16 +837,21 @@ def backfill_unqueued_exit_rows(
                 if should_fill:
                     existing[key] = value
                     item_changed = True
-            if row.get("tg_card_sent") and not existing.get("card_sent"):
+            if "card_sent" not in existing:
+                existing["card_sent"] = bool(row.get("tg_card_sent"))
+                item_changed = True
+            elif row.get("tg_card_sent") is True and not existing.get("card_sent"):
                 existing["card_sent"] = True
                 item_changed = True
-            if (
+            if "followup_sent" not in existing:
+                existing["followup_sent"] = bool(
+                    row.get("tg_followup_sent") is True or flag_sent
+                )
+                item_changed = True
+            elif (
                 row.get("tg_followup_sent") is True
                 and not existing.get("followup_sent")
             ):
-                existing["followup_sent"] = True
-                item_changed = True
-            elif "followup_sent" not in existing and flag_sent:
                 existing["followup_sent"] = True
                 item_changed = True
             if item_changed:
