@@ -186,6 +186,7 @@ async def test_zone_shadow_flag_off_does_not_fetch(monkeypatch):
 
     assert await feed.scan_zone_shadow(NoFetchClient(), ("BTC-USDT",)) == {}
 
+
 @pytest.mark.asyncio
 async def test_zone_shadow_accepts_latest_closed_candle_without_forming_bar(
     monkeypatch, tmp_path
