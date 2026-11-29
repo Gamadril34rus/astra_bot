@@ -56,41 +56,65 @@ def _float_or_none(value: Any) -> float | None:
 
 def load_entry_events(
     path: Path | None = None,
+    *,
+    recovered_path: Path | None = None,
 ) -> dict[tuple[str, str], list[dict[str, Any]]]:
-    """Load execution timestamps and sizing from immutable entry ledger events."""
-    path = path or TRADES_PATH
+    """Load immutable entry events plus explicitly sourced snapshot-recovery rows."""
+    ledger_path = path or TRADES_PATH
+    if recovered_path is None and ledger_path == TRADES_PATH:
+        recovered_path = RECOVERED_ENTRY_PATH
+    sources = [ledger_path]
+    if recovered_path is not None and recovered_path != ledger_path:
+        sources.append(recovered_path)
+
     result: dict[tuple[str, str], list[dict[str, Any]]] = {}
-    if not path.exists():
-        return result
-    try:
-        for line in path.read_text(encoding="utf-8").splitlines():
-            if not line.strip():
-                continue
-            try:
-                row = json.loads(line)
-            except json.JSONDecodeError:
-                continue
-            if str(row.get("event") or "") != "entry":
-                continue
-            symbol = str(row.get("symbol") or "")
-            signal_id = str(row.get("signal_id") or "")
-            if not symbol or not signal_id:
-                continue
-            opened_ms = _row_time_ms({"time": row.get("ts")})
-            if opened_ms is None:
-                opened_ms = _row_time_ms({"time": row.get("opened_at_ms")})
-            if opened_ms is None:
-                continue
-            event = {
-                "open_ms": opened_ms,
-                "entry": _float_or_none(
-                    row.get("fill_price") or row.get("entry") or row.get("plan_entry")
-                ),
-                "qty": _float_or_none(row.get("qty")),
-            }
-            result.setdefault((symbol, signal_id), []).append(event)
-    except Exception as exc:
-        logger.warning("entry event lookup: %s", type(exc).__name__)
+    for source_path in sources:
+        if not source_path.exists():
+            continue
+        try:
+            for line in source_path.read_text(encoding="utf-8").splitlines():
+                if not line.strip():
+                    continue
+                try:
+                    row = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                if str(row.get("event") or "") != "entry":
+                    continue
+                # Recovery rows are accepted only from the dedicated sidecar and
+                # must identify the exact versioned source used to reconstruct them.
+                if source_path == recovered_path and (
+                    row.get("entry_source") != "versioned_position_snapshot"
+                    or not str(row.get("source_commit") or "").strip()
+                ):
+                    logger.warning("skip unproven recovered entry row in %s", source_path)
+                    continue
+                symbol = str(row.get("symbol") or "")
+                signal_id = str(row.get("signal_id") or "")
+                if not symbol or not signal_id:
+                    continue
+                opened_ms = _row_time_ms({"time": row.get("ts")})
+                if opened_ms is None:
+                    opened_ms = _row_time_ms({"time": row.get("opened_at_ms")})
+                if opened_ms is None:
+                    continue
+                event = {
+                    "open_ms": opened_ms,
+                    "entry": _float_or_none(
+                        row.get("fill_price") or row.get("entry") or row.get("plan_entry")
+                    ),
+                    "qty": _float_or_none(row.get("qty")),
+                    "leverage": _float_or_none(row.get("leverage") or row.get("lev")),
+                    "stop": _float_or_none(row.get("stop") or row.get("initial_stop")),
+                    "target": _float_or_none(row.get("target") or row.get("tp")),
+                    "initial_stop": _float_or_none(row.get("initial_stop") or row.get("stop")),
+                    "entry_source": row.get("entry_source"),
+                    "source_commit": row.get("source_commit"),
+                }
+                result.setdefault((symbol, signal_id), []).append(event)
+        except Exception as exc:
+            logger.warning("entry event lookup %s: %s", source_path, type(exc).__name__)
+
     for events in result.values():
         events.sort(key=lambda event: int(event["open_ms"]))
     return result
@@ -450,6 +474,7 @@ async def fetch_income_with_retries(
 # ---- dogon (catch-up) for incomplete income rockets ----
 
 TRADES_PATH = Path("models/zeus_live_trades.jsonl")
+RECOVERED_ENTRY_PATH = Path("models/zeus_live_entry_recovery.jsonl")
 DOGON_CONFIRM_FRAC = 0.5
 DOGON_TTL_SEC = 24 * 3600
 SANITY_FRAC = 0.10
@@ -819,6 +844,9 @@ def backfill_unqueued_exit_rows(
                 ("reason", reason),
                 ("trade_ids", trade_ids),
                 ("closed_at", row.get("ts")),
+                ("leverage", entry_event.get("leverage")),
+                ("stop", entry_event.get("stop")),
+                ("target", entry_event.get("target")),
             ):
                 if key == "trade_ids":
                     should_fill = bool(value) and not existing.get(key)
@@ -861,6 +889,9 @@ def backfill_unqueued_exit_rows(
                 "reason": reason,
                 "entry": entry_price,
                 "qty": qty,
+                "leverage": entry_event.get("leverage"),
+                "stop": entry_event.get("stop"),
+                "target": entry_event.get("target"),
                 "trade_ids": trade_ids,
                 "exit_price": exit_price,
                 "closed_at": row.get("ts") or now_ts,
