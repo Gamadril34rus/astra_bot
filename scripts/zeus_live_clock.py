@@ -3112,7 +3112,27 @@ async def _one_tick_with_client(client, *, dry: bool = False) -> int:
         except Exception:
             seen = set()
         await produce_pending(client, FEED_SYMBOLS, seen_ids=seen)
-        rows = load_pending_rows()
+        channel_rows = load_pending_rows()
+        rows = channel_rows
+        try:
+            from astra_bot.decision.tu_demo_feed import produce_tu_pending
+            from astra_bot.decision.live_arm_feed import write_pending
+
+            tu_rows = await produce_tu_pending(client, FEED_SYMBOLS)
+            if tu_rows:
+                tu_symbols = {str(row.get("symbol") or "") for row in tu_rows}
+                # TU has priority for a symbol when its own 30m/1h consensus
+                # is confirmed. Keep the channel candidate for other symbols.
+                rows = tu_rows + [
+                    row for row in channel_rows
+                    if str(row.get("symbol") or "") not in tu_symbols
+                ]
+                write_pending(rows)
+            logger.info("TU DEMO candidates=%d", len(tu_rows))
+        except Exception as tu_exc:
+            # A TU adapter failure must not interrupt existing position care
+            # or the established channel strategy.
+            logger.warning("TU DEMO feed failed closed: %s", type(tu_exc).__name__)
 
         try:
             entered, skipped = await run_arm_entries(
