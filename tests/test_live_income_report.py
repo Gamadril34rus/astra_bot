@@ -722,3 +722,50 @@ def test_backfill_unqueued_exits_is_idempotent_and_repairs_stale_pending(tmp_pat
     assert second == {"added": 0, "updated": 0, "ambiguous": 0, "expired": 0}
     assert len(load_pending(pending_path)) == 3
 
+def test_backfill_respects_reported_exit_card_outage_cutoff(tmp_path):
+    from astra_bot.decision.live_income_report import backfill_unqueued_exit_rows, load_pending
+
+    trades_path = tmp_path / "trades.jsonl"
+    pending_path = tmp_path / "pending.json"
+    pre_entry_ms = 1_794_614_000_000
+    pre_exit_ms = 1_794_614_340_000
+    post_entry_ms = 1_794_639_000_000
+    post_exit_ms = 1_794_640_020_000
+    rows = [
+        {
+            "event": "entry", "symbol": "BTC-USDT", "side": "long",
+            "signal_id": "before-outage", "ts": pre_entry_ms / 1000.0,
+            "entry": 100.0, "qty": 1.0, "leverage": 3,
+        },
+        {
+            "event": "exit", "symbol": "BTC-USDT", "side": "long",
+            "signal_id": "before-outage", "ts": pre_exit_ms / 1000.0,
+            "entry": 100.0, "exit": 101.0, "exit_price": 101.0,
+            "pnl": 1.0, "pnl_source": "income_backfill",
+        },
+        {
+            "event": "entry", "symbol": "ETH-USDT", "side": "short",
+            "signal_id": "after-outage", "ts": post_entry_ms / 1000.0,
+            "entry": 200.0, "qty": 1.0, "leverage": 3,
+        },
+        {
+            "event": "exit", "symbol": "ETH-USDT", "side": "short",
+            "signal_id": "after-outage", "ts": post_exit_ms / 1000.0,
+            "entry": 200.0, "exit": 199.0, "exit_price": 199.0,
+            "pnl": 1.0, "pnl_source": "income_backfill",
+        },
+    ]
+    trades_path.write_text(
+        "\n".join(json.dumps(row) for row in rows) + "\n",
+        encoding="utf-8",
+    )
+
+    stats = backfill_unqueued_exit_rows(
+        trades_path=trades_path,
+        pending_path=pending_path,
+        now=1_795_939_200.0,
+    )
+    assert stats == {"added": 1, "updated": 0, "ambiguous": 0, "expired": 0}
+    items = load_pending(pending_path)
+    assert [item["signal_id"] for item in items] == ["after-outage"]
+
