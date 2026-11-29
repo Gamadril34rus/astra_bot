@@ -3116,9 +3116,28 @@ async def _one_tick_with_client(client, *, dry: bool = False) -> int:
         rows = channel_rows
         try:
             from astra_bot.decision.tu_demo_feed import produce_tu_pending
-            from astra_bot.decision.live_arm_feed import write_pending
+            from astra_bot.decision.live_arm_feed import (
+                apply_zone_trade_filter,
+                write_pending,
+            )
 
             tu_rows = await produce_tu_pending(client, FEED_SYMBOLS)
+            if tu_rows:
+                # TU must pass the same fail-closed 4h volume-zone gate as
+                # channel candidates before it can reach the VST arm executor.
+                zone_rows = []
+                for tu_row in tu_rows:
+                    symbol = str(tu_row.get("symbol") or "")
+                    try:
+                        price = float(tu_row.get("entry") or 0)
+                    except (TypeError, ValueError, OverflowError):
+                        price = 0.0
+                    filtered = apply_zone_trade_filter(
+                        tu_row, symbol=symbol, price=price,
+                    )
+                    if filtered is not None:
+                        zone_rows.append(filtered)
+                tu_rows = zone_rows
             if tu_rows:
                 tu_symbols = {str(row.get("symbol") or "") for row in tu_rows}
                 # TU has priority for a symbol when its own 30m/1h consensus
