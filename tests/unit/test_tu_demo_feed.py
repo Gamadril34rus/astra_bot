@@ -13,7 +13,9 @@ def _votes(buy=8, neutral=1, sell=1):
 
 def _candles(now: float, *, count: int = 20):
     rows = []
-    first = now - count * 900
+    # BingX returns the currently forming candle as the final row. Keep its
+    # open_time at `now`, so the preceding closed candle closes exactly now.
+    first = now - (count - 1) * 900
     for index in range(count):
         price = 100.0 + index * 0.01
         rows.append({
