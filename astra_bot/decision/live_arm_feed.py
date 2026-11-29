@@ -187,9 +187,17 @@ async def scan_zone_shadow(client: Any, symbols: list[str] | tuple[str, ...] = F
             zone_context,
         )
         if not is_enabled():
+            for symbol in symbols:
+                _ZONE_CACHE.pop(symbol, None)
+                _ZONE_SHADOW_CACHE.pop(symbol, None)
+                _ZONE_PROFILE_META.pop(symbol, None)
             return {}
     except Exception as exc:
         logger.warning("zone shadow unavailable: %s", type(exc).__name__)
+        for symbol in symbols:
+            _ZONE_CACHE.pop(symbol, None)
+            _ZONE_SHADOW_CACHE.pop(symbol, None)
+            _ZONE_PROFILE_META.pop(symbol, None)
         return {}
     from astra_bot.decision.live_arm_wiring import append_journal
     approach_state = _load_zone_approach_state()
@@ -318,6 +326,11 @@ async def scan_zone_shadow(client: Any, symbols: list[str] | tuple[str, ...] = F
             except Exception as exc:
                 logger.warning("zone shadow journal failed %s: %s", symbol, type(exc).__name__)
         except Exception as exc:
+            # Never let a previous tick's profile authorize entries after this
+            # symbol's current 4h refresh failed. The shared gate is fail-closed.
+            _ZONE_CACHE.pop(symbol, None)
+            _ZONE_SHADOW_CACHE.pop(symbol, None)
+            _ZONE_PROFILE_META.pop(symbol, None)
             logger.warning("zone shadow failed %s: %s", symbol, type(exc).__name__)
             try:
                 append_journal({"event": "zone_shadow_error", "symbol": symbol, "error": type(exc).__name__, "ts": time.time()})
