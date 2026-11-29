@@ -370,12 +370,16 @@ def structural_stop_candidate(
     )
 
 
+# Owner strategy constraint: no live VST position may remain open beyond 9h.
+# Keep this live-exit limit independent from the paper ExitManager's 48h default.
+LIVE_MAX_HOLD_SECONDS = 9 * 3600
+
+
 def max_hold_hit(opened_at_ms: int | None, now_ms: int | None = None) -> bool:
-    cfg = ExitManagerConfig()
     if not opened_at_ms:
         return False
     now = int(now_ms if now_ms is not None else time.time() * 1000)
-    return (now - int(opened_at_ms)) >= int(cfg.max_hold_seconds) * 1000
+    return (now - int(opened_at_ms)) >= LIVE_MAX_HOLD_SECONDS * 1000
 
 
 def would_vol_expansion(bars: list[Any]) -> bool:
