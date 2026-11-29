@@ -1154,7 +1154,6 @@ async def resolve_pending_dogon(
     *,
     path: Path = PENDING_PATH,
     trades_path: Path = TRADES_PATH,
-    flags_path: Path = Path("models/zeus_live_tg_flags.json"),
     now: float | None = None,
     max_items: int = 5,
 ) -> int:
@@ -1164,7 +1163,6 @@ async def resolve_pending_dogon(
     backfill_unqueued_exit_rows(
         trades_path=trades_path,
         pending_path=path,
-        flags_path=flags_path,
         entry_events_by_key=entry_events_by_key,
         now=now_ts,
     )
