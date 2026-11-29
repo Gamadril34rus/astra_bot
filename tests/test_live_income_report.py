@@ -955,3 +955,118 @@ def test_missing_exit_card_metadata_keeps_pending_item(tmp_path):
     assert updated["followup_sent"] is True
     assert sent == ["exit follow-up"]
 
+def test_versioned_position_snapshots_recover_orphan_sol_exit_metadata(tmp_path):
+    from astra_bot.decision.live_income_report import (
+        backfill_unqueued_exit_rows,
+        load_entry_events,
+        load_pending,
+        select_entry_event,
+    )
+
+    trades_path = tmp_path / "trades.jsonl"
+    recovered_path = tmp_path / "entry_recovery.jsonl"
+    pending_path = tmp_path / "pending.json"
+    flags_path = tmp_path / "flags.json"
+    flags_path.write_text(json.dumps({"flags": {}}), encoding="utf-8")
+
+    rows = [
+        {
+            "event": "exit",
+            "symbol": "SOL-USDT",
+            "side": "short",
+            "signal_id": "1794887555.219242",
+            "entry": 67.882,
+            "qty": 236.58977665,
+            "exit": 71.173,
+            "exit_price": 71.173,
+            "pnl": -750.4709,
+            "pnl_source": "position_history",
+            "ts": 1794888717.7760649,
+        },
+        {
+            "event": "exit",
+            "symbol": "SOL-USDT",
+            "side": "short",
+            "signal_id": "1795676566.7084367",
+            "entry": 70.668,
+            "qty": 707.53382011,
+            "exit": 71.247,
+            "exit_price": 71.247,
+            "pnl": -475.6819,
+            "pnl_source": "position_history",
+            "ts": 1795683407.3289301,
+        },
+    ]
+    recovered = [
+        {
+            "event": "entry",
+            "symbol": "SOL-USDT",
+            "side": "short",
+            "signal_id": "1794887555.219242",
+            "ts": 1794887555.219242,
+            "opened_at_ms": 1794887555219,
+            "entry": 67.882,
+            "qty": "236.58977665",
+            "leverage": 6,
+            "stop": 71.37783997959183,
+            "initial_stop": 71.37783997959183,
+            "tp": 62.638240030612255,
+            "entry_source": "versioned_position_snapshot",
+            "source_commit": "df7edbda3861a42c87fc279ccb873ff8e21df97a",
+        },
+        {
+            "event": "entry",
+            "symbol": "SOL-USDT",
+            "side": "short",
+            "signal_id": "1795676566.7084367",
+            "ts": 1795676566.7084367,
+            "opened_at_ms": 1795676566708,
+            "entry": 70.668,
+            "qty": "707.53382011",
+            "leverage": 6,
+            "stop": 71.37468000000001,
+            "initial_stop": 71.37468000000001,
+            "tp": 69.607979999999985,
+            "entry_source": "versioned_position_snapshot",
+            "source_commit": "fe6f5d95fc896bfabf7de92fc76fb5f27f18046e",
+        },
+    ]
+    trades_path.write_text(
+        "\\n".join(json.dumps(row) for row in rows) + "\\n",
+        encoding="utf-8",
+    )
+    recovered_path.write_text(
+        "\\n".join(json.dumps(row) for row in recovered) + "\\n",
+        encoding="utf-8",
+    )
+
+    events = load_entry_events(trades_path, recovered_path=recovered_path)
+    for exit_row in rows:
+        event = select_entry_event(
+            events[("SOL-USDT", exit_row["signal_id"])],
+            entry=exit_row["entry"],
+            qty=exit_row["qty"],
+        )
+        assert event is not None
+        assert event["leverage"] == 6
+        assert event["stop"] is not None
+        assert event["target"] is not None
+
+    stats = backfill_unqueued_exit_rows(
+        trades_path=trades_path,
+        pending_path=pending_path,
+        flags_path=flags_path,
+        entry_events_by_key=events,
+        now=1_795_942_400.0,
+        recovery_since_ms=1_794_629_220_000,
+    )
+    assert stats == {"added": 2, "updated": 0, "ambiguous": 0, "expired": 0}
+    pending = load_pending(pending_path)
+    assert len(pending) == 2
+    assert {item["signal_id"] for item in pending} == {
+        "1794887555.219242",
+        "1795676566.7084367",
+    }
+    assert all(item["leverage"] == 6 for item in pending)
+    assert all(item["exit_price"] is not None for item in pending)
+
