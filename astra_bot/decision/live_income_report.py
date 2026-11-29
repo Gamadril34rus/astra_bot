@@ -53,9 +53,10 @@ def _float_or_none(value: Any) -> float | None:
 
 
 def load_entry_events(
-    path: Path = TRADES_PATH,
+    path: Path | None = None,
 ) -> dict[tuple[str, str], list[dict[str, Any]]]:
     """Load execution timestamps and sizing from immutable entry ledger events."""
+    path = path or TRADES_PATH
     result: dict[tuple[str, str], list[dict[str, Any]]] = {}
     if not path.exists():
         return result
