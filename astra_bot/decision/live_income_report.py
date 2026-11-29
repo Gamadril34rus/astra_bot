@@ -1135,8 +1135,12 @@ async def _send_pending_exit_card(
             )
             return None
         from astra_bot.decision.trade_viz import derive_exit_price, notify_exit_stats_card
-        exit_price = float(details.get("exit_price") or 0.0) or derive_exit_price(
-            side=side, entry=entry, pnl=float(pnl), qty=qty,
+        recorded_exit_price = float(details.get("exit_price") or 0.0)
+        exit_price_estimated = recorded_exit_price <= 0
+        exit_price = (
+            derive_exit_price(side=side, entry=entry, pnl=float(pnl), qty=qty)
+            if exit_price_estimated
+            else recorded_exit_price
         )
         if exit_price <= 0:
             raise ValueError("derived_exit_price_not_positive")
@@ -1144,6 +1148,7 @@ async def _send_pending_exit_card(
             symbol=symbol, side=side, entry=entry, exit_price=exit_price,
             pnl=float(pnl), qty=qty, leverage=leverage,
             closed_at=closed_at, virtual=True,
+            exit_price_estimated=exit_price_estimated,
         ))
     except Exception as exc:
         logger.warning(
