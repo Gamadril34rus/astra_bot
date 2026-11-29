@@ -1,6 +1,25 @@
 {
   "items": [
     {
+      "symbol": "ETH-USDT",
+      "side": "short",
+      "signal_id": "zeus_channel_boundary|ETH-USDT|short|1795406400000",
+      "since_ms": 1795420915128,
+      "reason": "стоп",
+      "entry": 1718.74,
+      "qty": 29.04190747,
+      "leverage": 6,
+      "stop": "1738.8665",
+      "target": "1709.59845",
+      "closed_at": 1795442803.7262237,
+      "trade_ids": [],
+      "ts": 1795942361.4856021,
+      "last_notice_ts": 1795875752.70617,
+      "opened_at_ms": 1795420975128,
+      "card_sent": false,
+      "followup_sent": false
+    },
+    {
       "symbol": "BTC-USDT",
       "side": "short",
       "signal_id": "zeus_multi_top_breakdown|BTC-USDT|short|1795788000000",
@@ -56,26 +75,7 @@
       "opened_at_ms": 1795794159989,
       "card_sent": false,
       "followup_sent": false
-    },
-    {
-      "symbol": "ETH-USDT",
-      "side": "short",
-      "signal_id": "zeus_channel_boundary|ETH-USDT|short|1795406400000",
-      "since_ms": 1795420915128,
-      "reason": "стоп",
-      "entry": 1718.74,
-      "qty": 29.04190747,
-      "leverage": 6,
-      "stop": "1738.8665",
-      "target": "1709.59845",
-      "closed_at": 1795442803.7262237,
-      "trade_ids": [],
-      "ts": 1795942361.4856021,
-      "last_notice_ts": 1795875752.70617,
-      "opened_at_ms": 1795420975128,
-      "card_sent": false,
-      "followup_sent": false
     }
   ],
-  "ts": 1795962780.4226718
+  "ts": 1795963366.2349465
 }
