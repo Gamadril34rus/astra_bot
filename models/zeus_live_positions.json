@@ -26,7 +26,26 @@
       "migrate_stop_v1": true,
       "current_regime": "WEAK_BEAR_TREND",
       "peak_high": "1661.0"
+    },
+    "BTC-USDT|short": {
+      "symbol": "BTC-USDT",
+      "side": "short",
+      "qty": "0.50763486",
+      "stop": "60892.88743131374",
+      "tp": "58762.7106559088170",
+      "entry": "59433.9",
+      "leverage": 6,
+      "pending_verify": false,
+      "signal_id": "zeus_channel_boundary|BTC-USDT|short|1795910400000",
+      "ts": 1795935802.8820992,
+      "be_moved": false,
+      "initial_stop": "60892.88743131374",
+      "tp_frac": "0.3",
+      "opened_at_ms": 1795935802882,
+      "plan_qty": "0.50763486",
+      "qty_ratio": 1.0,
+      "tp1": "58762.7106559088170"
     }
   },
-  "ts": 1795935171.6957545
+  "ts": 1795935802.8821123
 }
