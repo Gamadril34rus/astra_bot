@@ -828,6 +828,7 @@ def backfill_unqueued_exit_rows(
                 ("exit_price", exit_price),
                 ("reason", reason),
                 ("trade_ids", trade_ids),
+                ("closed_at", row.get("ts")),
             ):
                 if key == "trade_ids":
                     should_fill = bool(value) and not existing.get(key)
@@ -867,6 +868,7 @@ def backfill_unqueued_exit_rows(
                 "qty": qty,
                 "trade_ids": trade_ids,
                 "exit_price": exit_price,
+                "closed_at": row.get("ts") or now_ts,
                 "ts": now_ts,
                 "card_sent": bool(row.get("tg_card_sent")),
                 "followup_sent": (
