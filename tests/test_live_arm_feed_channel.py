@@ -8,8 +8,8 @@ from decimal import Decimal
 from astra_bot.core.models import TradeDirection
 from astra_bot.decision.live_arm_feed import (
     FEED_SYMBOLS,
-    scan_zone_shadow,
     STRATEGY_NAME,
+    scan_zone_shadow,
     make_signal_id,
     paper_channel_config,
     produce_pending,
@@ -383,7 +383,7 @@ def test_zone_scan_failure_invalidates_previous_cache(monkeypatch):
     feed._ZONE_CACHE[symbol] = (1, [{"lower": 99.0, "upper": 101.0}])
     feed._ZONE_SHADOW_CACHE[symbol] = (1, [{"lower": 99.0, "upper": 101.0}])
     feed._ZONE_PROFILE_META[symbol] = {"source": "cached"}
-    monkeypatch.setattr(feed, "_load_zone_approach_state", lambda: {})
+    monkeypatch.setattr(feed, "_load_zone_approach_state", dict)
     monkeypatch.setattr(feed, "_save_zone_approach_state", lambda _state: None)
     monkeypatch.setattr(wiring, "append_journal", lambda _event: None)
 
