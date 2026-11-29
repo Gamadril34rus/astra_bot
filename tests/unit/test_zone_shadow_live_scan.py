@@ -202,6 +202,11 @@ async def test_zone_shadow_accepts_latest_closed_candle_without_forming_bar(
     monkeypatch.setattr(feed, "_ZONE_PROFILE_META", {})
     monkeypatch.setattr(feed, "_ZONE_APPROACH_PATH", tmp_path / "approach.json")
     monkeypatch.setattr(live_arm_wiring, "append_journal", events.append)
+    now_ms = int(feed.time.time() * 1000)
+    expected_closed = (
+        now_ms // _FOUR_HOURS_MS * _FOUR_HOURS_MS - _FOUR_HOURS_MS
+    )
+    monkeypatch.setattr(feed.time, "time", lambda: now_ms / 1000)
 
     def fake_build(candles, *, price, fallback_lookback, forming_candle_present):
         observed["last_open_time"] = candles[-1].open_time
@@ -221,10 +226,6 @@ async def test_zone_shadow_accepts_latest_closed_candle_without_forming_bar(
 
     class ClosedOnlyClient:
         async def get_candles(self, symbol, timeframe, *, limit):
-            expected_closed = (
-                int(feed.time.time() * 1000) // _FOUR_HOURS_MS * _FOUR_HOURS_MS
-                - _FOUR_HOURS_MS
-            )
             first_open = expected_closed - 39 * _FOUR_HOURS_MS
             return [
                 SimpleNamespace(
@@ -238,11 +239,6 @@ async def test_zone_shadow_accepts_latest_closed_candle_without_forming_bar(
             ]
 
     result = await feed.scan_zone_shadow(ClosedOnlyClient(), ("ETH-USDT",))
-    expected_closed = (
-        int(feed.time.time() * 1000) // _FOUR_HOURS_MS * _FOUR_HOURS_MS
-        - _FOUR_HOURS_MS
-    )
-
     assert result["ETH-USDT"]["in_zone"] is True
     assert observed == {
         "last_open_time": expected_closed,
