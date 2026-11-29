@@ -3831,3 +3831,4 @@
 {"event":"order_cancel","symbol":"BTC-USDT","order_id":"2126708539161927680","type":"STOP","reason":"already_exists_retry","path":"move_stop","ts":1795899800.827674,"environment":"VST"}
 {"event":"exit","symbol":"BTC-USDT","side":"short","entry":59289.1,"exit":null,"exit_reason":"no_fills","qty":0.17570216,"leverage":6,"stop":"61406.8575529124","target":"58335.239101189420","pnl":-360.626449,"signal_id":"zeus_channel_boundary|BTC-USDT|short|1795852800000","ts":1795910648.225427,"environment":"VST","pnl_source":"income_backfill","backfill_ts":1795910721.3872008}
 {"event": "order_cancel", "symbol": "ETH-USDT", "order_id": "2126784018812329984", "type": "STOP", "reason": "already_exists_retry", "path": "move_stop", "ts": 1795910735.037615, "environment": "VST"}
+{"event": "order_cancel", "symbol": "ETH-USDT", "order_id": "2126829891315392512", "type": "STOP", "reason": "already_exists_retry", "path": "move_stop", "ts": 1795925069.6935923, "environment": "VST"}
