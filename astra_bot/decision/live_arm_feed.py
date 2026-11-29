@@ -666,7 +666,7 @@ async def scan_symbol(
         "zone_shadow": zone_ctx,
     }
     cached_zone = _ZONE_CACHE.get(symbol)
-            expected_zone_bar = int(cached_zone[0]) if cached_zone is not None else 0
+    expected_zone_bar = int(cached_zone[0]) if cached_zone is not None else 0
     return _apply_zone_trade_filter(
         row, symbol=symbol, price=_candle_value(candles[-1], "close"),
         expected_bar_ts=expected_zone_bar,
