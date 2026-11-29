@@ -925,7 +925,7 @@ def test_missing_exit_card_metadata_keeps_pending_item(tmp_path):
             "ts": 1_700_000_000.0,
             "entry": 100.0,
             "qty": 1.0,
-        }) + "\\n",
+        }) + "\n",
         encoding="utf-8",
     )
     sent = []
@@ -1032,11 +1032,11 @@ def test_versioned_position_snapshots_recover_orphan_sol_exit_metadata(tmp_path,
         },
     ]
     trades_path.write_text(
-        "\n".join(json.dumps(row) for row in rows) + "\\n",
+        "\n".join(json.dumps(row) for row in rows) + "\n",
         encoding="utf-8",
     )
     recovered_path.write_text(
-        "\n".join(json.dumps(row) for row in recovered) + "\\n",
+        "\n".join(json.dumps(row) for row in recovered) + "\n",
         encoding="utf-8",
     )
 
