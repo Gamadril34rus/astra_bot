@@ -1074,3 +1074,48 @@ def test_versioned_position_snapshots_recover_orphan_sol_exit_metadata(tmp_path,
     assert all(item["source_commit"] for item in pending)
     assert all(item["exit_price"] is not None for item in pending)
 
+def test_pending_exit_card_marks_derived_close_price_as_estimated(tmp_path, monkeypatch):
+    from astra_bot.decision import live_income_report, trade_viz
+
+    trades_path = tmp_path / "trades.jsonl"
+    trades_path.write_text("", encoding="utf-8")
+    captured = []
+
+    async def fake_notify(**kwargs):
+        captured.append(kwargs)
+        return True
+
+    monkeypatch.setattr(trade_viz, "notify_exit_stats_card", fake_notify)
+    monkeypatch.setattr(
+        trade_viz,
+        "derive_exit_price",
+        lambda **kwargs: 99.0,
+    )
+    base = {
+        "symbol": "BTC-USDT",
+        "side": "short",
+        "signal_id": "estimated-exit",
+        "entry": 100.0,
+        "qty": 1.0,
+        "leverage": 3.0,
+        "closed_at": 1_700_000_100.0,
+    }
+
+    estimated = asyncio.run(live_income_report._send_pending_exit_card(
+        dict(base, exit_price=None),
+        -1.0,
+        trades_path=trades_path,
+    ))
+    exact = asyncio.run(live_income_report._send_pending_exit_card(
+        dict(base, exit_price=101.25),
+        -1.0,
+        trades_path=trades_path,
+    ))
+
+    assert estimated is True
+    assert exact is True
+    assert captured[0]["exit_price"] == 99.0
+    assert captured[0]["exit_price_estimated"] is True
+    assert captured[1]["exit_price"] == 101.25
+    assert captured[1]["exit_price_estimated"] is False
+
