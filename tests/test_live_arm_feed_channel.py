@@ -342,3 +342,32 @@ def test_zone_trade_filter_blocks_when_compact_audit_stream_fails(monkeypatch):
     )
     assert result is None
     assert row["zone_trade_filter"]["reason"] == "zone_filter_journal_failed"
+
+
+def test_shared_zone_filter_uses_current_4h_cache_anchor(monkeypatch):
+    import astra_bot.decision.live_arm_feed as feed
+
+    events = []
+    monkeypatch.setenv("ZONE_TRADE_FILTER", "1")
+    monkeypatch.setattr(
+        feed, "_ZONE_CACHE",
+        {"BTC-USDT": (1_800_000_000, [{"lower": 122.0, "upper": 124.0}])},
+    )
+    monkeypatch.setattr(
+        "astra_bot.decision.live_arm_wiring.append_journal",
+        lambda event: events.append(event),
+    )
+    monkeypatch.setattr(
+        feed, "_append_zone_trade_filter_event",
+        lambda event: events.append(event),
+    )
+    row = {
+        "signal_id": "tu-zone-test", "side": "long", "entry": 100.0,
+        "stop": 95.0, "tp": 120.0, "strategy": "tu_technical_consensus",
+    }
+    result = feed.apply_zone_trade_filter(
+        row, symbol="BTC-USDT", price=100.0,
+    )
+    assert result is row
+    assert row["zone_trade_filter"]["accepted"] is True
+    assert events[0]["zone_bar_ts"] == 1_800_000_000
