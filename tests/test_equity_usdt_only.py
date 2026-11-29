@@ -51,8 +51,8 @@ def test_foreign_does_not_inflate_day_limit() -> None:
         )
         assert foreign_eq == Decimal("0")
         assert usdt_eq == Decimal("100")
-        # foreign equity 0 → check returns None (no division halt when equity<=0)
-        assert check_day_week_limits(foreign_eq, path=p) is None
+        # Foreign assets do not count as USDT-M equity; unavailable equity fails closed.
+        assert check_day_week_limits(foreign_eq, path=p) == "equity_unavailable"
         reason = check_day_week_limits(usdt_eq, path=p)
         assert reason is not None
         assert "day_loss" in reason
