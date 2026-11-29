@@ -8,6 +8,7 @@ from decimal import Decimal
 from astra_bot.core.models import TradeDirection
 from astra_bot.decision.live_arm_feed import (
     FEED_SYMBOLS,
+    scan_zone_shadow,
     STRATEGY_NAME,
     make_signal_id,
     paper_channel_config,
@@ -371,3 +372,31 @@ def test_shared_zone_filter_uses_current_4h_cache_anchor(monkeypatch):
     assert result is row
     assert row["zone_trade_filter"]["accepted"] is True
     assert events[0]["zone_bar_ts"] == 1_800_000_000
+
+
+
+def test_zone_scan_failure_invalidates_previous_cache(monkeypatch):
+    import astra_bot.decision.live_arm_feed as feed
+    import astra_bot.decision.live_arm_wiring as wiring
+
+    symbol = "BTC-USDT"
+    feed._ZONE_CACHE[symbol] = (1, [{"lower": 99.0, "upper": 101.0}])
+    feed._ZONE_SHADOW_CACHE[symbol] = (1, [{"lower": 99.0, "upper": 101.0}])
+    feed._ZONE_PROFILE_META[symbol] = {"source": "cached"}
+    monkeypatch.setattr(feed, "_load_zone_approach_state", lambda: {})
+    monkeypatch.setattr(feed, "_save_zone_approach_state", lambda _state: None)
+    monkeypatch.setattr(wiring, "append_journal", lambda _event: None)
+
+    async def fail_fetch(*_args, **_kwargs):
+        raise RuntimeError("market data unavailable")
+
+    monkeypatch.setattr(feed, "fetch_candles", fail_fetch)
+
+    class FakeClient:
+        pass
+
+    asyncio.run(scan_zone_shadow(FakeClient(), [symbol]))
+
+    assert symbol not in feed._ZONE_CACHE
+    assert symbol not in feed._ZONE_SHADOW_CACHE
+    assert symbol not in feed._ZONE_PROFILE_META
