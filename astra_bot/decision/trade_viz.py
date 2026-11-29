@@ -275,7 +275,8 @@ def _apply_exit_card_scrim(background):
 def render_exit_stats_card(
     *, symbol: str, side: str, entry: float, exit_price: float, pnl: float,
     qty: float, leverage: float, closed_at: float | None = None,
-    virtual: bool = True, art_path: str | os.PathLike[str] | None = None,
+    virtual: bool = True, exit_price_estimated: bool = False,
+    art_path: str | os.PathLike[str] | None = None,
 ) -> bytes:
     """Render a Pillow PNG exit card; optional artwork never blocks fallback rendering."""
     from PIL import Image, ImageDraw, ImageFont, ImageOps
@@ -343,7 +344,8 @@ def render_exit_stats_card(
 
     draw.text((92, 930), "Цена входа", fill="#FFFFFF", font=font(30))
     draw.text((520, 920), f"{entry:.6g}", fill="#FFFFFF", font=font(38, True))
-    draw.text((92, 1035), "Цена закрытия", fill="#FFFFFF", font=font(30))
+    exit_label = "Цена закрытия ≈" if exit_price_estimated else "Цена закрытия"
+    draw.text((92, 1035), exit_label, fill="#FFFFFF", font=font(30))
     draw.text((520, 1025), f"{exit_price:.6g}", fill="#FFFFFF", font=font(38, True))
     draw.text((92, height - 125), stamp_text, fill="#9CA3AF", font=font(24))
     buffer = io.BytesIO()
@@ -354,7 +356,7 @@ def render_exit_stats_card(
 async def notify_exit_stats_card(
     *, symbol: str, side: str, entry: float, exit_price: float, pnl: float,
     qty: float, leverage: float, closed_at: float | None = None,
-    virtual: bool = True,
+    virtual: bool = True, exit_price_estimated: bool = False,
 ) -> bool:
     """Send the owner full-bleed PNG card first; GIF is a delivery fallback."""
     try:
@@ -371,6 +373,7 @@ async def notify_exit_stats_card(
             "symbol": symbol, "side": side, "entry": entry,
             "exit_price": exit_price, "pnl": pnl, "qty": qty,
             "leverage": leverage, "closed_at": closed_at, "virtual": virtual,
+            "exit_price_estimated": exit_price_estimated,
         }
         asyncio = __import__("asyncio")
         async with aiohttp.ClientSession() as session:
