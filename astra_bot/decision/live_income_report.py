@@ -686,12 +686,15 @@ def backfill_unqueued_exit_rows(
     *,
     trades_path: Path = TRADES_PATH,
     pending_path: Path = PENDING_PATH,
+    flags_path: Path = Path("models/zeus_live_tg_flags.json"),
     entry_events_by_key: dict[tuple[str, str], list[dict[str, Any]]] | None = None,
     now: float | None = None,
     max_age_days: int = 30,
     recovery_since_ms: int = EXIT_CARD_RECOVERY_START_MS,
 ) -> dict[str, int]:
     """Requeue undelivered exits since the known card gap, using exact entry context."""
+    from astra_bot.decision.live_tg_flags import already_sent
+
     now_ts = float(now if now is not None else time.time())
     now_ms = int(now_ts * 1000)
     entry_events = (
@@ -738,6 +741,11 @@ def backfill_unqueued_exit_rows(
             stats["ambiguous"] += 1
             continue
         entry_open_ms = int(entry_event["open_ms"])
+        flag_sent = (
+            already_sent(symbol, "exit", signal_id, flags_path)
+            if len(entry_events_for_row) <= 1
+            else False
+        )
         try:
             exit_ts_ms = int(float(row.get("ts") or 0) * 1000)
         except (TypeError, ValueError, OverflowError):
@@ -832,9 +840,12 @@ def backfill_unqueued_exit_rows(
                 existing["card_sent"] = True
                 item_changed = True
             if (
-                row.get("tg_followup_sent")
+                row.get("tg_followup_sent") is True
                 and not existing.get("followup_sent")
             ):
+                existing["followup_sent"] = True
+                item_changed = True
+            elif "followup_sent" not in existing and flag_sent:
                 existing["followup_sent"] = True
                 item_changed = True
             if item_changed:
@@ -858,7 +869,11 @@ def backfill_unqueued_exit_rows(
                 "exit_price": exit_price,
                 "ts": now_ts,
                 "card_sent": bool(row.get("tg_card_sent")),
-                "followup_sent": bool(row.get("tg_followup_sent")),
+                "followup_sent": (
+                    bool(row.get("tg_followup_sent"))
+                    if "tg_followup_sent" in row
+                    else bool(flag_sent)
+                ),
             }
         )
         stats["added"] += 1
@@ -1154,6 +1169,7 @@ async def resolve_pending_dogon(
     *,
     path: Path = PENDING_PATH,
     trades_path: Path = TRADES_PATH,
+    flags_path: Path = Path("models/zeus_live_tg_flags.json"),
     now: float | None = None,
     max_items: int = 5,
 ) -> int:
@@ -1163,6 +1179,7 @@ async def resolve_pending_dogon(
     backfill_unqueued_exit_rows(
         trades_path=trades_path,
         pending_path=path,
+        flags_path=flags_path,
         entry_events_by_key=entry_events_by_key,
         now=now_ts,
     )
