@@ -776,3 +776,58 @@ def test_backfill_respects_reported_exit_card_outage_cutoff(tmp_path):
     items = load_pending(pending_path)
     assert [item["signal_id"] for item in items] == ["after-outage"]
 
+def test_backfill_preserves_explicit_failed_followup_despite_claim_flag(tmp_path):
+    from astra_bot.decision.live_income_report import backfill_unqueued_exit_rows, load_pending, save_pending
+
+    trades_path = tmp_path / "trades.jsonl"
+    pending_path = tmp_path / "pending.json"
+    flags_path = tmp_path / "tg_flags.json"
+    open_ms = 1_700_000_000_000
+    flags_path.write_text(
+        json.dumps({"flags": {"BTC-USDT|exit|retry-text": 1_700_000_500.0}}),
+        encoding="utf-8",
+    )
+    trades_path.write_text(
+        "\n".join(
+            json.dumps(row)
+            for row in [
+                {
+                    "event": "entry", "symbol": "BTC-USDT", "side": "long",
+                    "signal_id": "retry-text", "ts": open_ms / 1000.0,
+                    "entry": 100.0, "qty": 1.0,
+                },
+                {
+                    "event": "exit", "symbol": "BTC-USDT", "side": "long",
+                    "signal_id": "retry-text", "ts": open_ms / 1000.0 + 100,
+                    "entry": 100.0, "exit": 101.0, "exit_price": 101.0,
+                    "pnl": 1.0,
+                },
+            ]
+        ) + "\n",
+        encoding="utf-8",
+    )
+    save_pending(
+        [{
+            "symbol": "BTC-USDT",
+            "side": "long",
+            "signal_id": "retry-text",
+            "since_ms": open_ms - 60_000,
+            "entry": 100.0,
+            "qty": 1.0,
+            "card_sent": False,
+            "followup_sent": False,
+        }],
+        pending_path,
+    )
+
+    backfill_unqueued_exit_rows(
+        trades_path=trades_path,
+        pending_path=pending_path,
+        flags_path=flags_path,
+        now=1_700_000_500.0,
+        recovery_since_ms=0,
+    )
+    item = load_pending(pending_path)[0]
+    assert item["card_sent"] is False
+    assert item["followup_sent"] is False
+
