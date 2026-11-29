@@ -150,7 +150,23 @@ async def _poll_symbol(context: Any, symbol: str) -> tuple[str, dict[str, Timefr
         )
         return normalized, snapshot, None
     except Exception as exc:
-        return normalized, None, f"{type(exc).__name__}: {exc}"[:300]
+        diagnostic = ""
+        try:
+            title = await page.title()
+            body = await page.locator("body").inner_text(timeout=2000)
+            compact_body = " ".join(str(body).split())[:350]
+            diagnostic = (
+                f" | page_title={str(title)[:100]!r}"
+                f" | page_url={str(page.url)[:180]!r}"
+                f" | body={compact_body!r}"
+            )
+        except Exception as diagnostic_exc:
+            diagnostic = f" | page_diagnostic={type(diagnostic_exc).__name__}"
+        return (
+            normalized,
+            None,
+            f"{type(exc).__name__}: {exc}{diagnostic}"[:900],
+        )
     finally:
         await page.close()
 

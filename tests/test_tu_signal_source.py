@@ -153,3 +153,40 @@ async def test_poll_tu_universe_runs_symbol_pages_concurrently(monkeypatch):
     assert errors == {}
     assert max_active == len(TU_SLUGS)
     assert context.route_handler is not None
+
+
+@pytest.mark.asyncio
+async def test_symbol_failure_includes_page_diagnostics(monkeypatch):
+    class Body:
+        async def inner_text(self, timeout=None):
+            return "Access denied. Verify you are human."
+
+    class Page:
+        url = "https://tradersunion.com/currencies/forecast/btc-usd/signals/"
+
+        def set_default_timeout(self, _timeout):
+            pass
+
+        async def title(self):
+            return "Security check"
+
+        def locator(self, _selector):
+            return Body()
+
+        async def close(self):
+            pass
+
+    class Context:
+        async def new_page(self):
+            return Page()
+
+    async def fail_fetch(_page, _symbol):
+        raise TimeoutError("widget root not visible")
+
+    monkeypatch.setattr(source, "fetch_symbol_votes", fail_fetch)
+    symbol, snapshot, error = await source._poll_symbol(Context(), "BTC-USDT")
+
+    assert symbol == "BTC-USDT"
+    assert snapshot is None
+    assert "page_title='Security check'" in error
+    assert "Access denied" in error
