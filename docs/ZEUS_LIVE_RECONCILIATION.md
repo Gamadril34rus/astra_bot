@@ -72,9 +72,15 @@ income_backfill unresolved означает, что найденные начи�
 pending-выходы обрабатываются раньше исторического recovery backlog. В одном live
 tick обрабатывается не более пяти pending-выходов.
 
-Снимок аудита на 2026-11-29 08:42 UTC: после cutoff найдено 137 exit-событий;
-135 однозначно сопоставляются с immutable entry. Две старые SOL-записи не имеют
-соответствующего entry-события и автоматически не восстанавливаются.
+Снимок аудита на 2026-11-29 08:42 UTC: после cutoff найдено 137 exit-событий.
+135 напрямую сопоставляются с immutable entry в основном журнале. Две SOL-записи
+без entry-события восстановлены отдельно из версионированных VST position snapshots:
+commit df7edbda (17.11 04:02:33 UTC) и commit fe6f5d95 (26.11 08:52:30 UTC).
+Для обеих совпали symbol, side, entry price, quantity и opened_at_ms; исходный
+signal_id восстановлен из совпадающего timestamp плана. Строки хранятся в
+models/zeus_live_entry_recovery.jsonl с source_commit и entry_source. Эти snapshots
+используются только как доказательство параметров входа: PnL и exit price не
+вычисляются по ним и остаются из подтверждённого BingX Position History.
 
 Статусы card_sent и followup_sent независимы и сохраняются также в exit-событии
 журнала как tg_card_sent и tg_followup_sent. Старый dedup claim используется
