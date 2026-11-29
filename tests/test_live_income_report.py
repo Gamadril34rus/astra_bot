@@ -738,7 +738,7 @@ def test_backfill_respects_reported_exit_card_outage_cutoff(tmp_path):
     flags_path = tmp_path / "flags.json"
     flags_path.write_text(json.dumps({"flags": {}}), encoding="utf-8")
     pre_entry_ms = 1_794_629_000_000
-    pre_exit_ms = 1_794_629_076_600
+    pre_exit_ms = 1_794_629_210_766
     post_entry_ms = 1_794_629_150_000
     post_exit_ms = 1_794_629_280_000
     rows = [
