@@ -311,7 +311,7 @@ def write_week_loss_reset(ts: float | None = None, path: Path | None = None) -> 
 
 
 def check_day_week_limits(
-    equity: Decimal,
+    equity: Decimal | None,
     path: Path = TRADES_PATH,
     now: datetime | None = None,
 ) -> str | None:
@@ -321,8 +321,8 @@ def check_day_week_limits(
     week window so pre-reset exits do not count toward the 6% week limit.
     Day window unchanged unless reset_at is newer than day start.
     """
-    if equity <= 0:
-        return None
+    if equity is None or equity <= 0:
+        return "equity_unavailable"
     reset_at = load_week_loss_reset()
     day_since = utc_day_start_ts(now)
     week_since = utc_week_start_ts(now)
