@@ -2,7 +2,7 @@
 """Poll Traders Union 30m/1h technical votes and persist changed snapshots.
 
 This script is read-only with respect to exchanges: it does not create,
-modify, or cancel orders. It is designed to run on the existing 5-minute
+modify, or cancel orders. It is designed to run on the existing 10-minute
 external clock; unchanged snapshots are not re-emitted as new signals.
 """
 from __future__ import annotations
