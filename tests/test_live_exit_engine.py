@@ -1,8 +1,8 @@
 from decimal import Decimal
 
 from astra_bot.decision.exit_controller import _atr
+from astra_bot.decision.exit_plan import ADVERSE_REGIMES as PAPER_ADVERSE
 from astra_bot.decision.exit_plan import (
-    ADVERSE_REGIMES as PAPER_ADVERSE,
     clamp_take_rr,
     structural_tighten,
     trailing_target,
@@ -114,9 +114,6 @@ def test_regime_exit_same_field_inactive():
 
 
 def test_regime_exit_fires_when_current_adverse_differs():
-    from astra_bot.decision.live_exit_engine import would_regime_exit
-    from astra_bot.decision.exit_plan import ADVERSE_REGIMES
-    from astra_bot.decision.live_exit_engine import would_regime_exit
     adverse = next(iter(ADVERSE_REGIMES.get("long", set()) or {"PANIC"}))
     assert would_regime_exit("long", "TREND_UP", adverse) is True
     assert would_regime_exit("long", None, adverse) is True
@@ -124,8 +121,6 @@ def test_regime_exit_fires_when_current_adverse_differs():
 
 
 # --- Owner 28.10 anti-scratch BE gate ---
-from astra_bot.decision.live_exit_engine import be_gate_mfe_allows, ratchet_e_stop_candidate
-
 
 def test_be_gate_mfe_threshold() -> None:
     assert be_gate_mfe_allows(0.0) is False
