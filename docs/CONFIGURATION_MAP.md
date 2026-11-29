@@ -41,7 +41,7 @@
 
 ## Важные фактические значения live-workflow
 
-На 05.11.2026 `zeus-live-clock.yml` содержит:
+На 29.11.2026 `zeus-live-clock.yml` содержит:
 
 - `ENVIRONMENT=live`, но запуск дополнительно защищён secret `ZEUS_LIVE`.
 - Workflow явно задаёт `ZEUS_VST=1` и `ZEUS_MAINNET=0`; `LiveBingXClient` подтверждает VST endpoint по фактическому base URL.
