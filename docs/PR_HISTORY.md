@@ -391,7 +391,7 @@ PR #352 явно имеет вердикт NOT PASSED; PR #354 содержит 
 | [#423](https://github.com/Gamadril34rus/astra_bot/pull/423) | **Closed / superseded** | Documentation correction was ported to clean, current-master PR #443. |
 | [#426](https://github.com/Gamadril34rus/astra_bot/pull/426) | **Closed / superseded** | Channel rejection telemetry was ported to clean PR #439. |
 | [#402](https://github.com/Gamadril34rus/astra_bot/pull/402) | **Closed / superseded** | Relevant exit-entry reconciliation behavior was extracted, tested and merged through #437; do not merge the stale broad branch. |
-| [#446](https://github.com/Gamadril34rus/astra_bot/pull/446) | **Open / CI** | Documents the current TU Cloudflare block, empty latest snapshot, 10-minute external dispatch cadence and why the separate Free Crypto Signals product is not an equivalent substitute. Documentation only. |
+| [#446](https://github.com/Gamadril34rus/astra_bot/pull/446) | **Merged** | Documents the current TU Cloudflare block, empty latest snapshot, 10-minute external dispatch cadence and why the separate Free Crypto Signals product is not an equivalent substitute. Documentation only. |
 | [#447](https://github.com/Gamadril34rus/astra_bot/pull/447) | **Open / CI** | Derives exit MFE in R from persisted peak_high/peak_low when explicit MFE telemetry is absent. Observability only; no trading behavior changes. |
 
 ### Operating notes
