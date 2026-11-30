@@ -50,30 +50,6 @@
       "migrate_stop_v1": true,
       "current_regime": "WEAK_BEAR_TREND"
     },
-    "SOL-USDT|long": {
-      "symbol": "SOL-USDT",
-      "side": "long",
-      "qty": "498.62",
-      "stop": "70.5009825",
-      "tp": "71.510895",
-      "entry": "70.299",
-      "leverage": 6,
-      "pending_verify": false,
-      "signal_id": "zeus_channel_boundary|SOL-USDT|long|1796025600000",
-      "ts": 1796053349.34432,
-      "be_moved": true,
-      "initial_stop": "69.49107",
-      "opened_at_ms": 1796052801689,
-      "tp_parity_v1": true,
-      "be_earned": true,
-      "tp_frac": "0.3",
-      "peak_high": "70.943",
-      "tp1": "70.684351",
-      "current_regime": "RANGE",
-      "initial_stop_v1": true,
-      "early_tp1": true,
-      "early_tp_repair_v1": true
-    },
     "BTC-USDT|short": {
       "symbol": "BTC-USDT",
       "side": "short",
@@ -100,5 +76,5 @@
       "current_regime": "WEAK_BEAR_TREND"
     }
   },
-  "ts": 1796058757.14865
+  "ts": 1796059386.9901006
 }
