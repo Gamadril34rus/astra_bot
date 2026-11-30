@@ -29,7 +29,7 @@
       "symbol": "ETH-USDT",
       "side": "short",
       "qty": "9.62920053",
-      "stop": "1690.4042857142856",
+      "stop": "1689.7842857142855",
       "tp": "1563.07155",
       "entry": "1617.48",
       "leverage": 6,
@@ -46,7 +46,7 @@
       "initial_stop_v1": true,
       "tp_parity_v1": true,
       "early_tp1": true,
-      "peak_low": "1633.74",
+      "peak_low": "1633.12",
       "migrate_stop_v1": true,
       "current_regime": "WEAK_BEAR_TREND"
     },
@@ -91,8 +91,14 @@
       "opened_at_ms": 1796056379858,
       "plan_qty": "0.38935758",
       "qty_ratio": 1.0,
-      "tp1": "57480.08934"
+      "tp1": "57480.08934",
+      "initial_stop_v1": true,
+      "tp_parity_v1": true,
+      "early_tp1": true,
+      "peak_low": "58809.4",
+      "be_earned": true,
+      "current_regime": "WEAK_BEAR_TREND"
     }
   },
-  "ts": 1796056379.8587265
+  "ts": 1796056976.2568243
 }
