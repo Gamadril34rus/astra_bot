@@ -3995,3 +3995,6 @@
 {"event": "order_cancel", "symbol": "BTC-USDT", "order_id": "2127486106777247744", "type": "STOP", "reason": "already_exists_retry", "path": "move_stop", "ts": 1796069536.4971595, "environment": "VST"}
 {"event": "order_cancel", "symbol": "ETH-USDT", "order_id": "2127488547660849152", "type": "STOP", "reason": "already_exists_retry", "path": "move_stop", "ts": 1796069570.7850852, "environment": "VST"}
 {"event": "leverage_reconcile", "symbol": "BTC-USDT", "side": "short", "old_leverage": 5, "exchange_leverage": 6, "source": "bingx_position", "signal_id": "zeus_multi_top_breakdown|BTC-USDT|short|1796050800000", "ts": 1796070137.7354217, "environment": "VST"}
+{"event": "qty_reconcile", "symbol": "SOL-USDT", "side": "long", "old_qty": 710.20709638, "new_qty": 497.14, "rel_diff": 0.300007, "signal_id": "zeus_channel_boundary|SOL-USDT|long|1796040000000", "ts": 1796071940.5153975, "environment": "VST"}
+{"event": "order_cancel", "symbol": "SOL-USDT", "order_id": "2127470968200323072", "type": "STOP", "reason": "already_exists_retry", "path": "move_stop", "ts": 1796071951.2842987, "environment": "VST"}
+{"event": "partial_fill", "symbol": "SOL-USDT", "side": "long", "qty": "362.20709638", "exch_qty": "348.00", "plan_qty": "710.20709638", "price": null, "ts": 1796071952.0508804, "source": "be_catchup_qty_gap"}
