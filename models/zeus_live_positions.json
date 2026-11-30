@@ -1,31 +1,5 @@
 {
   "positions": {
-    "INJ-USDT|short": {
-      "symbol": "INJ-USDT",
-      "side": "short",
-      "qty": "1759.19061927",
-      "stop": "6.010142857142857",
-      "tp": "5.60401473080357355",
-      "entry": "5.838",
-      "leverage": 6,
-      "pending_verify": false,
-      "signal_id": "zeus_channel_boundary|INJ-USDT|short|1796025600000",
-      "ts": 1796040198.8750312,
-      "be_moved": false,
-      "initial_stop": "6.260609580357139",
-      "tp_frac": "0.3",
-      "opened_at_ms": 1796040198875,
-      "plan_qty": "1759.19061927",
-      "qty_ratio": 1.0,
-      "tp1": "5.60401473080357355",
-      "initial_stop_v1": true,
-      "tp_parity_v1": true,
-      "early_tp1": true,
-      "peak_low": "5.681",
-      "be_earned": true,
-      "current_regime": "RANGE",
-      "peak_high": "5.942"
-    },
     "ETH-USDT|short": {
       "symbol": "ETH-USDT",
       "side": "short",
@@ -78,7 +52,26 @@
       "initial_stop_v1": true,
       "early_tp1": true,
       "early_tp_repair_v1": true
+    },
+    "INJ-USDT|short": {
+      "symbol": "INJ-USDT",
+      "side": "short",
+      "qty": "2323.12409594",
+      "stop": "6.208828212797616",
+      "tp": "5.74072730424107280",
+      "entry": "5.887",
+      "leverage": 6,
+      "pending_verify": false,
+      "signal_id": "zeus_channel_boundary|INJ-USDT|short|1796054400000",
+      "ts": 1796073778.832708,
+      "be_moved": false,
+      "initial_stop": "6.208828212797616",
+      "tp_frac": "0.3",
+      "opened_at_ms": 1796073778832,
+      "plan_qty": "2323.12409594",
+      "qty_ratio": 1.0,
+      "tp1": "5.74072730424107280"
     }
   },
-  "ts": 1796073171.2411304
+  "ts": 1796073778.8327217
 }
