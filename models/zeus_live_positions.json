@@ -3,9 +3,9 @@
     "INJ-USDT|short": {
       "symbol": "INJ-USDT",
       "side": "short",
-      "qty": "2993.000",
+      "qty": 2095.0,
       "stop": "6.0449490",
-      "tp": "5.9222755",
+      "tp": "5.666115",
       "entry": "6.051",
       "leverage": 6,
       "pending_verify": false,
@@ -23,7 +23,9 @@
       "initial_stop_v1": true,
       "early_tp1": true,
       "early_tp_repair_v1": true,
-      "peak_high": "6.116"
+      "peak_high": "6.116",
+      "runner_tp_rr": 1.5,
+      "runner_tp_healed_v1": true
     },
     "ETH-USDT|short": {
       "symbol": "ETH-USDT",
@@ -42,7 +44,7 @@
       "tp_parity_v1": true,
       "be_earned": true,
       "tp_frac": "0.3",
-      "peak_low": "1658.17",
+      "peak_low": "1656.62",
       "current_regime": "WEAK_BEAR_TREND",
       "tp1": "1659.75978",
       "migrate_stop_v1": true,
@@ -51,5 +53,5 @@
       "early_tp_repair_v1": true
     }
   },
-  "ts": 1796028166.3401332
+  "ts": 1796028764.7671902
 }
