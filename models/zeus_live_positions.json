@@ -29,7 +29,7 @@
       "symbol": "ETH-USDT",
       "side": "short",
       "qty": "9.62920053",
-      "stop": "1684.7442857142855",
+      "stop": "1681.0242857142855",
       "tp": "1563.07155",
       "entry": "1617.48",
       "leverage": 6,
@@ -46,15 +46,16 @@
       "initial_stop_v1": true,
       "tp_parity_v1": true,
       "early_tp1": true,
-      "peak_low": "1628.08",
+      "peak_low": "1624.36",
       "migrate_stop_v1": true,
-      "current_regime": "WEAK_BEAR_TREND"
+      "current_regime": "WEAK_BEAR_TREND",
+      "be_earned": true
     },
     "BTC-USDT|short": {
       "symbol": "BTC-USDT",
       "side": "short",
       "qty": "0.38935758",
-      "stop": "60657.399999999994",
+      "stop": "60546.899999999994",
       "tp": "57480.08934",
       "entry": "58817.7",
       "leverage": 6,
@@ -71,7 +72,7 @@
       "initial_stop_v1": true,
       "tp_parity_v1": true,
       "early_tp1": true,
-      "peak_low": "58275.1",
+      "peak_low": "58164.6",
       "be_earned": true,
       "current_regime": "WEAK_BEAR_TREND"
     },
@@ -101,5 +102,5 @@
       "current_regime": "RANGE"
     }
   },
-  "ts": 1796065986.1804092
+  "ts": 1796066574.8408434
 }
