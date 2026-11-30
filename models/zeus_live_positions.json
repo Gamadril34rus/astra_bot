@@ -84,7 +84,7 @@
       "stop": "70.490",
       "tp": "71.678030",
       "entry": "70.490",
-      "leverage": 5,
+      "leverage": 6,
       "pending_verify": false,
       "signal_id": "zeus_channel_boundary|SOL-USDT|long|1796040000000",
       "ts": 1796071952.049159,
@@ -98,8 +98,11 @@
       "current_regime": "RANGE",
       "plan_qty": "710.20709638",
       "qty_ratio": 0.48999792000642134,
-      "tp1": "70.7892110"
+      "tp1": "70.7892110",
+      "initial_stop_v1": true,
+      "early_tp1": true,
+      "early_tp_repair_v1": true
     }
   },
-  "ts": 1796071972.5575306
+  "ts": 1796072589.5734751
 }
