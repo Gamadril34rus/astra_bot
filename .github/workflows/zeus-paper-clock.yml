@@ -4,6 +4,9 @@ name: Zeus paper-clock
 # Live / settings.yaml not touched.
 
 on:
+  schedule:
+    # Every 30 min, paper research only (no live).
+    - cron: '*/30 * * * *'
   workflow_dispatch:
 
 concurrency:
