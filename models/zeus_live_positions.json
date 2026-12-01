@@ -1,26 +1,5 @@
 {
   "positions": {
-    "INJ-USDT|short": {
-      "symbol": "INJ-USDT",
-      "side": "short",
-      "qty": "4128.000",
-      "stop": "6.2437500",
-      "tp": "6.1471599999999985",
-      "entry": "6.250",
-      "leverage": 5,
-      "pending_verify": false,
-      "signal_id": "zeus_channel_boundary|INJ-USDT|short|1796068800000",
-      "ts": 1796094167.018199,
-      "be_moved": true,
-      "initial_stop": "6.318560000000001",
-      "opened_at_ms": 1796093575804,
-      "tp_parity_v1": true,
-      "be_earned": true,
-      "tp_frac": "0.3",
-      "peak_low": "6.218",
-      "tp1": "6.22159199999999945",
-      "current_regime": "RANGE"
-    },
     "HYPE-USDT|long": {
       "symbol": "HYPE-USDT",
       "side": "long",
@@ -38,8 +17,14 @@
       "opened_at_ms": 1796094185404,
       "plan_qty": "59.36576347",
       "qty_ratio": 1.0,
-      "tp1": "72.70314140"
+      "tp1": "72.70314140",
+      "initial_stop_v1": true,
+      "tp_parity_v1": true,
+      "early_tp1": true,
+      "peak_high": "69.178",
+      "be_earned": true,
+      "current_regime": "RANGE"
     }
   },
-  "ts": 1796094185.4045463
+  "ts": 1796094780.0663416
 }
