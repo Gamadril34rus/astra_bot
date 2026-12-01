@@ -4060,3 +4060,5 @@
 {"event": "qty_reconcile", "symbol": "INJ-USDT", "side": "short", "old_qty": 7993.6051159, "new_qty": 5595.0, "rel_diff": 0.300065, "signal_id": "zeus_channel_boundary|INJ-USDT|short|1796083200000", "ts": 1796112746.2361023, "environment": "VST"}
 {"event": "order_cancel", "symbol": "INJ-USDT", "order_id": "2127669634865389568", "type": "STOP", "reason": "already_exists_retry", "path": "move_stop", "ts": 1796113340.4802341, "environment": "VST"}
 {"event": "order_cancel", "symbol": "ETH-USDT", "order_id": "2127675021693902848", "type": "STOP", "reason": "already_exists_retry", "path": "move_stop", "ts": 1796113373.9892879, "environment": "VST"}
+{"event": "leverage_reconcile", "symbol": "INJ-USDT", "side": "short", "old_leverage": 5, "exchange_leverage": 6, "source": "bingx_position", "signal_id": "zeus_channel_boundary|INJ-USDT|short|1796083200000", "ts": 1796113957.254374, "environment": "VST"}
+{"event": "order_cancel", "symbol": "INJ-USDT", "order_id": "2127679679523020800", "type": "STOP", "reason": "already_exists_retry", "path": "move_stop", "ts": 1796113960.6027627, "environment": "VST"}
