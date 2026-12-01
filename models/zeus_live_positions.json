@@ -68,8 +68,33 @@
       "opened_at_ms": 1796166777795,
       "plan_qty": "201.71224439",
       "qty_ratio": 1.0,
-      "tp1": "71.72770560"
+      "tp1": "71.72770560",
+      "initial_stop_v1": true,
+      "tp_parity_v1": true,
+      "early_tp1": true,
+      "peak_low": "72.448",
+      "be_earned": true,
+      "current_regime": "RANGE"
+    },
+    "BTC-USDT|short": {
+      "symbol": "BTC-USDT",
+      "side": "short",
+      "qty": "0.18064124",
+      "stop": "61592.238600000004",
+      "tp": "58650.27762999999820",
+      "entry": "59557.8",
+      "leverage": 6,
+      "pending_verify": false,
+      "signal_id": "zeus_multi_top_breakdown|BTC-USDT|short|1796162400000",
+      "ts": 1796167383.434918,
+      "be_moved": false,
+      "initial_stop": "61592.238600000004",
+      "tp_frac": "0.3",
+      "opened_at_ms": 1796167383434,
+      "plan_qty": "0.18064124",
+      "qty_ratio": 1.0,
+      "tp1": "58650.27762999999820"
     }
   },
-  "ts": 1796166777.7952492
+  "ts": 1796167383.4349425
 }
