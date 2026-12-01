@@ -7,7 +7,7 @@
       "stop": "69.0459770",
       "tp": "72.6076855915178222",
       "entry": "68.977",
-      "leverage": 5,
+      "leverage": 6,
       "pending_verify": false,
       "signal_id": "zeus_channel_boundary|HYPE-USDT|long|1796083200000",
       "ts": 1796133783.6107328,
@@ -20,7 +20,10 @@
       "peak_high": "71.788",
       "peak_low": "68.513",
       "current_regime": "RANGE",
-      "tp1": "72.6076855915178222"
+      "tp1": "72.6076855915178222",
+      "initial_stop_v1": true,
+      "early_tp1": true,
+      "early_tp_repair_v1": true
     },
     "ETH-USDT|long": {
       "symbol": "ETH-USDT",
@@ -47,31 +50,7 @@
       "be_earned": true,
       "migrate_stop_v1": true,
       "current_regime": "RANGE"
-    },
-    "INJ-USDT|short": {
-      "symbol": "INJ-USDT",
-      "side": "short",
-      "qty": "5597.000",
-      "stop": "6.2286175",
-      "tp": "6.141705",
-      "entry": "6.246",
-      "leverage": 6,
-      "pending_verify": false,
-      "signal_id": "zeus_channel_boundary|INJ-USDT|short|1796112000000",
-      "ts": 1796131951.1173246,
-      "be_moved": true,
-      "initial_stop": "6.31553",
-      "opened_at_ms": 1796127190608,
-      "tp_parity_v1": true,
-      "be_earned": true,
-      "tp_frac": "0.3",
-      "peak_low": "6.178",
-      "current_regime": "RANGE",
-      "tp1": "6.2186085",
-      "initial_stop_v1": true,
-      "early_tp1": true,
-      "early_tp_repair_v1": true
     }
   },
-  "ts": 1796133790.5317307
+  "ts": 1796134400.708907
 }
