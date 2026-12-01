@@ -4,7 +4,7 @@
       "symbol": "HYPE-USDT",
       "side": "long",
       "qty": "140.9785743",
-      "stop": "63.690734869260254",
+      "stop": "64.77199999999999",
       "tp": "72.6076855915178222",
       "entry": "68.977",
       "leverage": 6,
@@ -17,8 +17,13 @@
       "opened_at_ms": 1796108592893,
       "plan_qty": "140.97857430",
       "qty_ratio": 1.0,
-      "tp1": "72.6076855915178222"
+      "tp1": "72.6076855915178222",
+      "initial_stop_v1": true,
+      "tp_parity_v1": true,
+      "early_tp1": true,
+      "peak_high": "68.847",
+      "current_regime": "RANGE"
     }
   },
-  "ts": 1796108592.8931913
+  "ts": 1796109158.0694532
 }
