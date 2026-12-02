@@ -1,32 +1,5 @@
 {
   "positions": {
-    "INJ-USDT|short": {
-      "symbol": "INJ-USDT",
-      "side": "short",
-      "qty": 1.0,
-      "stop": "6.159680",
-      "tp": "6.126020",
-      "entry": "6.227",
-      "leverage": 6,
-      "pending_verify": false,
-      "signal_id": "zeus_channel_boundary|INJ-USDT|short|1796227200000",
-      "ts": 1796245364.2115927,
-      "be_moved": true,
-      "initial_stop": "6.29432",
-      "opened_at_ms": 1796244778278,
-      "tp_parity_v1": true,
-      "be_earned": true,
-      "tp_frac": "0.3",
-      "peak_low": "6.098",
-      "plan_qty": "8023.10654685",
-      "qty_ratio": 0.0001246400000000768,
-      "tp1": "6.2039560",
-      "current_regime": "RANGE",
-      "initial_stop_v1": true,
-      "early_tp1": true,
-      "early_tp_repair_v1": true,
-      "runner_tp_healed_v1": true
-    },
     "BTC-USDT|short": {
       "symbol": "BTC-USDT",
       "side": "short",
@@ -53,5 +26,5 @@
       "current_regime": "WEAK_BEAR_TREND"
     }
   },
-  "ts": 1796249547.5151303
+  "ts": 1796250186.3540814
 }
