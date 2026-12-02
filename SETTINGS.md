@@ -27,7 +27,7 @@
 | Trail policy | `live_exit_engine.py` | `atr` | `ZEUS_LIVE_TRAIL_POLICY=atr` |
 | ATR trailing | `live_exit_engine.py`, `exit_plan.py` | 2 × ATR(14), 4h с fallback на 1h | 2 × ATR(14) |
 | MAE_CUT | `live_exit_engine.py`, `exit_plan.py` | 0.9R; leverage trigger scale 0.75 | 0.9R × scale 0.75 |
-| MAX_HOLD | `live_exit_engine.py` | 48 часов | 48 часов |
+| MAX_HOLD | `live_exit_engine.py` | ExitManager: 48 часов; live VST `LIVE_MAX_HOLD_SECONDS`: 9 часов | Live VST: 9 часов при `ZEUS_LIVE_EXIT_ENGINE=on`; фактическое закрытие зависит от частоты live-tick |
 | VOL_EXPANSION | `exit_plan.py` / exit manager | ratio 2.0 | 2.0 |
 | D1 structural tighten | `exit_plan.py` | buffer_pct 0.003; только подтягивание | 0.003; только подтягивание |
 | Zone shadow | `zone_shadow.py` | `ZONE_SHADOW=0` (выключен) | `ZONE_SHADOW=1` |
