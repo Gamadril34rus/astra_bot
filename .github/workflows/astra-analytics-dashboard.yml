@@ -44,7 +44,7 @@ jobs:
         run: python scripts/astra_analytics_dashboard.py
 
       - name: Open or refresh a report-only pull request
-        uses: peter-evans/create-pull-request@v8.1.1
+        uses: peter-evans/create-pull-request@v8.1.3
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           base: master
