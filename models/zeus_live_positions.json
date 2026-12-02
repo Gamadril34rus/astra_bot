@@ -3,9 +3,9 @@
     "BTC-USDT|short": {
       "symbol": "BTC-USDT",
       "side": "short",
-      "qty": "0.68768126",
+      "qty": "0.33691000",
       "stop": "60317.9952",
-      "tp": "58811.742160",
+      "tp": "57700.00720",
       "entry": "59270.8",
       "leverage": 6,
       "pending_verify": false,
@@ -16,33 +16,39 @@
       "tp_frac": "0.3",
       "opened_at_ms": 1796248997081,
       "plan_qty": "0.68768126",
-      "qty_ratio": 1.0,
+      "qty_ratio": 0.699888201112242,
       "tp1": "58811.742160",
       "initial_stop_v1": true,
       "tp_parity_v1": true,
       "early_tp1": true,
-      "peak_low": "59035.2",
+      "peak_low": "58809.0",
       "be_earned": true,
-      "current_regime": "WEAK_BEAR_TREND"
+      "current_regime": "WEAK_BEAR_TREND",
+      "runner_tp_rr": 1.5,
+      "runner_tp_healed_v1": true,
+      "early_scaled": true,
+      "early_tp_repair_v1": true
     },
     "HYPE-USDT|short": {
       "symbol": "HYPE-USDT",
       "side": "short",
-      "qty": "256.53676443",
-      "stop": "68.094918",
+      "qty": "256.5367",
+      "stop": "65.2676670",
       "tp": "64.05098690",
       "entry": "65.333",
-      "leverage": 6,
+      "leverage": 5,
       "pending_verify": false,
       "signal_id": "zeus_multi_top_breakdown|HYPE-USDT|short|1796248800000",
-      "ts": 1796253176.6495228,
-      "be_moved": false,
+      "ts": 1796253757.4817626,
+      "be_moved": true,
       "initial_stop": "68.094918",
-      "tp_frac": "0.3",
       "opened_at_ms": 1796253176649,
-      "plan_qty": "256.53676443",
-      "qty_ratio": 1.0,
-      "tp1": "64.05098690"
+      "tp_parity_v1": true,
+      "be_earned": true,
+      "tp_frac": "0.3",
+      "peak_low": "64.411",
+      "tp1": "64.05098690",
+      "current_regime": "RANGE"
     },
     "ETH-USDT|long": {
       "symbol": "ETH-USDT",
@@ -61,8 +67,14 @@
       "opened_at_ms": 1796253183473,
       "plan_qty": "30.28394224",
       "qty_ratio": 1.0,
-      "tp1": "1658.469680000000090"
+      "tp1": "1658.469680000000090",
+      "initial_stop_v1": true,
+      "tp_parity_v1": true,
+      "early_tp1": true,
+      "peak_high": "1639.74",
+      "migrate_stop_v1": true,
+      "current_regime": "RANGE"
     }
   },
-  "ts": 1796253183.4730794
+  "ts": 1796253763.8180327
 }
