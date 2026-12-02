@@ -14,7 +14,7 @@
 
 | Контур | Что делает | Текущий режим |
 |---|---|---|
-| **Live VST / демо** | Исполняет live-loop на демо-счёте BingX, сопровождает демо-позиции и собирает телеметрию. | Тик примерно раз в **10 минут** через внешний cron-job.org, который вызывает `workflow_dispatch`. GitHub `on.schedule` снят; в YAML оставлен ручной вход. |
+| **Live VST / демо** | Исполняет live-loop на демо-счёте BingX, сопровождает демо-позиции и собирает телеметрию. | По последним GitHub Actions видно `workflow_dispatch` примерно раз в **10 минут**. Источник dispatch в GitHub не раскрывается; в YAML нет `on.schedule`, оставлен ручной вход. |
 | **Real / реальный счёт** | Контур реального счёта. | **ЗАМОК.** Включение и любой переход к реальным операциям — только отдельным прямым словом владельца. COPY_ZEUS архив отключён. |
 
 `ZEUS_LIVE` — защитный флаг live-workflow: при значении, отличном от `1`, live-адаптер не запускается. `ZEUS_VST=1` и `ZEUS_MAINNET=0` жёстко заданы в YAML live-workflow; `ZEUS_ARM` и API-ключи передаются через GitHub Actions secrets. Секреты не хранятся в исходниках и не должны выводиться в логи.
@@ -111,12 +111,12 @@ COPY_ZEUS не копирует сделки. Сбор read-only данных о
 
 ## Workflows GitHub Actions
 
-Все рабочие контуры вызываются через `workflow_dispatch`, если не указано иное. Удалённый `on.schedule` не следует путать с внешним cron-job.org: внешний сервис только отправляет dispatch-событие.
+Все рабочие контуры вызываются через `workflow_dispatch`, если не указано иное. Для `zeus-live-clock` GitHub показывает dispatch-события, но не раскрывает, какой внешний планировщик их отправляет. В самом workflow `on.schedule` отсутствует.
 
 | Workflow | Триггер по YAML | Назначение |
 |---|---|---|
-| `zeus-live-clock.yml` | workflow_dispatch | Live VST clock, Telegram-команды, защита и сохранение live-state; внешний cron-job.org вызывает примерно раз в 5 минут. |
-| `copy-zeus-archive.yml` | workflow_dispatch, job disabled | Архив COPY_ZEUS остановлен из-за BingX API 100410; внешнее расписание cron-job.org нужно отключить отдельно. |
+| `zeus-live-clock.yml` | workflow_dispatch | Live VST clock, Telegram-команды, защита и сохранение live-state; наблюдаемый интервал dispatch около 10 минут, источник диспетчера не подтверждён. |
+| `copy-zeus-archive.yml` | workflow_dispatch, job disabled | Архив COPY_ZEUS остановлен из-за BingX API 100410; состояние внешнего диспетчера из репозитория проверить нельзя. |
 | `copy-zeus-probe.yml` | workflow_dispatch | Ручной read-only probe с выбором `vst` / `real` и безопасным отчётом-артефактом. |
 | `quality-gates.yml` | pull_request и push в master | Полные PR-ворота: pytest, Ruff изменённых Python-файлов, import smoke, state-size, Gitleaks. |
 | `market-aware-smoke.yml` | push в master и workflow_dispatch | Компиляция и smoke-import market-aware модулей. |
@@ -134,7 +134,7 @@ COPY_ZEUS не копирует сделки. Сбор read-only данных о
 | **Исполнитель (Грок)** | Изучает задачу, выполняет согласованные изменения в отдельной ветке, готовит минимальный diff, тесты и PR; сообщает файлы, SHA и результаты gates. |
 | **ИИ-аналитик (ChatGPT)** | Анализ архитектуры и журналов, аудит, документация и PR по поручению владельца; не runtime-бот, ключами/риском/ON/REAL не управляет, merge не решает. |
 | **Арена** | Независимо проверяет технический diff, API-поведение, тесты и соответствие заданным границам; даёт вердикт по готовности. |
-| **Внешняя автоматика (cron-job.org)** | Вызывает `zeus-live-clock.yml` примерно раз в 5 минут и `copy-zeus-archive.yml` каждые 30 минут на минутах 07/37. Это внешний dispatch-планировщик; GitHub schedule у этих workflow отсутствует. |
+| **Внешний dispatch-планировщик** | История GitHub показывает `zeus-live-clock.yml` примерно раз в 10 минут; источник dispatch GitHub не раскрывает. Job `copy-zeus-archive.yml` отключён; внешнее расписание для него из репозитория не проверяется. |
 | **Владелец** | Единолично разрешает merge, ON/ENV-переключения, изменения риска, управление cron-job.org и любые действия с реальным счётом; хранит Actions Secrets. |
 
 ## Документация
