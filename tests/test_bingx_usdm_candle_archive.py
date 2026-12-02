@@ -81,6 +81,8 @@ def test_csv_roundtrip(tmp_path: Path) -> None:
     _write_rows(path, rows)
     assert _read_rows(path) == rows
 
+
+
 def test_row_from_candle_keeps_missing_optional_fields_unknown() -> None:
     from decimal import Decimal
     from types import SimpleNamespace
@@ -125,8 +127,6 @@ def test_merge_rejects_conflicting_known_quote_volume() -> None:
 
     with pytest.raises(ValueError, match="immutable candle conflict"):
         _merge_rows({60_000: existing}, {60_000: incoming})
-
-
 
 def test_coverage_counts_missing_intervals() -> None:
     rows = {0: _row(0), 15 * 60_000: _row(15 * 60_000), 45 * 60_000: _row(45 * 60_000)}
