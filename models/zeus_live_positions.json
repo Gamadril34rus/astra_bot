@@ -7,7 +7,7 @@
       "stop": "72.2351630",
       "tp": "73.340485",
       "entry": "72.163",
-      "leverage": 5,
+      "leverage": 6,
       "pending_verify": false,
       "signal_id": "zeus_channel_boundary|SOL-USDT|long|1796212800000",
       "ts": 1796239341.7446868,
@@ -17,10 +17,13 @@
       "tp_parity_v1": true,
       "be_earned": true,
       "tp_frac": "0.3",
-      "peak_high": "72.526",
+      "peak_high": "72.541",
       "current_regime": "RANGE",
-      "tp1": "72.603693"
+      "tp1": "72.603693",
+      "initial_stop_v1": true,
+      "early_tp1": true,
+      "early_tp_repair_v1": true
     }
   },
-  "ts": 1796239353.4209278
+  "ts": 1796239978.393557
 }
