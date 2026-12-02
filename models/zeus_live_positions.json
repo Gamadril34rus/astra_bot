@@ -1,29 +1,5 @@
 {
   "positions": {
-    "SOL-USDT|long": {
-      "symbol": "SOL-USDT",
-      "side": "long",
-      "qty": "485.44",
-      "stop": "72.2351630",
-      "tp": "73.340485",
-      "entry": "72.163",
-      "leverage": 6,
-      "pending_verify": false,
-      "signal_id": "zeus_channel_boundary|SOL-USDT|long|1796212800000",
-      "ts": 1796239341.7446868,
-      "be_moved": true,
-      "initial_stop": "71.37801",
-      "opened_at_ms": 1796231582797,
-      "tp_parity_v1": true,
-      "be_earned": true,
-      "tp_frac": "0.3",
-      "peak_high": "72.732",
-      "current_regime": "RANGE",
-      "tp1": "72.603693",
-      "initial_stop_v1": true,
-      "early_tp1": true,
-      "early_tp_repair_v1": true
-    },
     "INJ-USDT|short": {
       "symbol": "INJ-USDT",
       "side": "short",
@@ -31,7 +7,7 @@
       "stop": "6.193340",
       "tp": "6.126020",
       "entry": "6.227",
-      "leverage": 5,
+      "leverage": 6,
       "pending_verify": false,
       "signal_id": "zeus_channel_boundary|INJ-USDT|short|1796227200000",
       "ts": 1796245364.2115927,
@@ -45,8 +21,11 @@
       "plan_qty": "8023.10654685",
       "qty_ratio": 0.4900844800003019,
       "tp1": "6.2039560",
-      "current_regime": "RANGE"
+      "current_regime": "RANGE",
+      "initial_stop_v1": true,
+      "early_tp1": true,
+      "early_tp_repair_v1": true
     }
   },
-  "ts": 1796245394.0204072
+  "ts": 1796245985.896357
 }
