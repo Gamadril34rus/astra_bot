@@ -100,7 +100,6 @@ def test_day_loss_deduplicates_repeated_exit(tmp_path: Path) -> None:
     assert check_day_week_limits(Decimal("100"), path=p) is None
 
 
-
 def test_vst_environment_cannot_ignore_persisted_performance_halt(
     monkeypatch, tmp_path: Path
 ) -> None:
