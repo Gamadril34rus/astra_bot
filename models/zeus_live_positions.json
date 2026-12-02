@@ -3,31 +3,25 @@
     "BTC-USDT|short": {
       "symbol": "BTC-USDT",
       "side": "short",
-      "qty": "0.33691000",
-      "stop": "60317.9952",
+      "qty": "0.3370",
+      "stop": "59270.8",
       "tp": "57700.00720",
       "entry": "59270.8",
-      "leverage": 6,
+      "leverage": 5,
       "pending_verify": false,
       "signal_id": "zeus_multi_top_breakdown|BTC-USDT|short|1796245200000",
-      "ts": 1796248997.0816317,
-      "be_moved": false,
+      "ts": 1796254359.5407276,
+      "be_moved": true,
       "initial_stop": "60317.9952",
-      "tp_frac": "0.3",
       "opened_at_ms": 1796248997081,
-      "plan_qty": "0.68768126",
-      "qty_ratio": 0.699888201112242,
-      "tp1": "58811.742160",
-      "initial_stop_v1": true,
       "tp_parity_v1": true,
-      "early_tp1": true,
-      "peak_low": "58809.0",
       "be_earned": true,
+      "tp_frac": "0.3",
+      "peak_low": "58809.0",
       "current_regime": "WEAK_BEAR_TREND",
-      "runner_tp_rr": 1.5,
-      "runner_tp_healed_v1": true,
-      "early_scaled": true,
-      "early_tp_repair_v1": true
+      "plan_qty": "0.68768126",
+      "qty_ratio": 0.490052615364275,
+      "tp1": "58811.742160"
     },
     "HYPE-USDT|short": {
       "symbol": "HYPE-USDT",
@@ -36,7 +30,7 @@
       "stop": "65.2676670",
       "tp": "64.05098690",
       "entry": "65.333",
-      "leverage": 5,
+      "leverage": 6,
       "pending_verify": false,
       "signal_id": "zeus_multi_top_breakdown|HYPE-USDT|short|1796248800000",
       "ts": 1796253757.4817626,
@@ -48,7 +42,10 @@
       "tp_frac": "0.3",
       "peak_low": "64.411",
       "tp1": "64.05098690",
-      "current_regime": "RANGE"
+      "current_regime": "RANGE",
+      "initial_stop_v1": true,
+      "early_tp1": true,
+      "early_tp_repair_v1": true
     },
     "ETH-USDT|long": {
       "symbol": "ETH-USDT",
@@ -71,10 +68,10 @@
       "initial_stop_v1": true,
       "tp_parity_v1": true,
       "early_tp1": true,
-      "peak_high": "1639.74",
+      "peak_high": "1646.80",
       "migrate_stop_v1": true,
       "current_regime": "RANGE"
     }
   },
-  "ts": 1796253763.8180327
+  "ts": 1796254376.0906565
 }
