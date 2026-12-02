@@ -8,8 +8,8 @@ from decimal import Decimal
 from astra_bot.core.models import TradeDirection
 from astra_bot.decision.live_arm_feed import (
     FEED_SYMBOLS,
-    _allow_multi_top_1h_fallback,
     STRATEGY_NAME,
+    _allow_multi_top_1h_fallback,
     make_signal_id,
     paper_channel_config,
     produce_pending,
