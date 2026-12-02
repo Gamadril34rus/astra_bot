@@ -146,6 +146,7 @@ def test_vst_environment_cannot_skip_day_week_and_pf_checks(
     assert pf_reason is not None and "PF=0.000 n=5" in pf_reason
     assert load_kill_halted(state) == pf_reason
 
+
 def test_exit_dedupe_uses_latest_pnl_but_first_close_timestamp(tmp_path: Path) -> None:
     from astra_bot.decision.live_risk import _dedupe_exit_rows
 
