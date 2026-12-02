@@ -54,28 +54,26 @@
     "INJ-USDT|long": {
       "symbol": "INJ-USDT",
       "side": "long",
-      "qty": "5566.063554812224418427854645",
-      "stop": "5.91723",
-      "tp": "6.0098735",
+      "qty": "2611.000",
+      "stop": "5.983",
+      "tp": "6.081655",
       "entry": "5.983",
-      "leverage": 6,
+      "leverage": 5,
       "pending_verify": false,
       "signal_id": "zeus_channel_boundary|INJ-USDT|long|1796155200000",
-      "ts": 1796181184.1482515,
-      "be_moved": false,
+      "ts": 1796185344.3660414,
+      "be_moved": true,
       "initial_stop": "5.91723",
-      "tp_frac": "0.3",
       "opened_at_ms": 1796181184148,
-      "plan_qty": "6124.81177848",
-      "qty_ratio": 1.0,
-      "tp1": "6.0098735",
-      "initial_stop_v1": true,
       "tp_parity_v1": true,
-      "early_tp1": true,
-      "peak_high": "6.003",
       "be_earned": true,
-      "current_regime": "RANGE"
+      "tp_frac": "0.3",
+      "peak_high": "6.025",
+      "current_regime": "RANGE",
+      "plan_qty": "6124.81177848",
+      "qty_ratio": 0.4262988144670748,
+      "tp1": "6.0098735"
     }
   },
-  "ts": 1796184746.2223861
+  "ts": 1796185372.737488
 }
