@@ -136,3 +136,77 @@ def test_multi_bottom_breakout_long():
     assert sig is not None
     assert sig.side == "long"
     assert sig.entry > sig.stop
+
+
+
+def _hourly_bars(start_ts: int, count: int = 16):
+    return [
+        {
+            "open_time": start_ts + i * 3_600_000,
+            "high": 100.5,
+            "low": 99.5,
+            "close": 100.0,
+        }
+        for i in range(count)
+    ]
+
+
+def test_short_breakout_requires_closed_hourly_retest():
+    from astra_bot.strategies.zeus_multi_top_breakdown import confirm_breakout_retest
+
+    start = 1_700_000_000_000
+    bars = _hourly_bars(start)
+    bars[-1].update(high=100.1, low=98.9, close=99.6)
+    confirmed = confirm_breakout_retest(
+        bars,
+        side="short",
+        neckline=100.0,
+        breakout_close_time_ms=start + 15 * 3_600_000,
+        entry_price=99.6,
+    )
+    assert confirmed is not None
+    assert confirmed["bar_ts"] == start + 15 * 3_600_000
+
+
+def test_long_breakout_requires_closed_hourly_retest():
+    from astra_bot.strategies.zeus_multi_top_breakdown import confirm_breakout_retest
+
+    start = 1_700_000_000_000
+    bars = _hourly_bars(start)
+    bars[-1].update(high=101.1, low=99.9, close=100.4)
+    confirmed = confirm_breakout_retest(
+        bars,
+        side="long",
+        neckline=100.0,
+        breakout_close_time_ms=start + 15 * 3_600_000,
+        entry_price=100.4,
+    )
+    assert confirmed is not None
+
+
+def test_retest_rejects_chase_or_pre_breakout_candle():
+    from astra_bot.strategies.zeus_multi_top_breakdown import confirm_breakout_retest
+
+    start = 1_700_000_000_000
+    bars = _hourly_bars(start)
+    bars[-1].update(high=100.1, low=98.9, close=99.6)
+    too_early = confirm_breakout_retest(
+        bars, side="short", neckline=100.0,
+        breakout_close_time_ms=start + 16 * 3_600_000,
+        entry_price=99.6,
+    )
+    too_far = confirm_breakout_retest(
+        bars, side="short", neckline=100.0,
+        breakout_close_time_ms=start + 15 * 3_600_000,
+        entry_price=98.5,
+    )
+    no_touch = _hourly_bars(start)
+    no_touch[-1].update(high=99.5, low=98.9, close=99.2)
+    missed = confirm_breakout_retest(
+        no_touch, side="short", neckline=100.0,
+        breakout_close_time_ms=start + 15 * 3_600_000,
+        entry_price=99.2,
+    )
+    assert too_early is None
+    assert too_far is None
+    assert missed is None
