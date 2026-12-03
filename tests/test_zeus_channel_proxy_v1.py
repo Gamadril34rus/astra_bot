@@ -78,6 +78,6 @@ def test_alternating_touch_detector_does_not_count_repeated_same_side_wicks():
         lower_slope=0.0, lower_intercept=90.0,
         tolerance=1.0, radius=2,
     )
-    assert upper == 3
+    assert upper == 1
     assert lower == 0
-    assert len(seq) == 3
+    assert len(seq) == 1
