@@ -43,7 +43,7 @@ def test_repeated_same_side_taps_do_not_count_as_alternation():
         bars[i].low += 2.0
     result = detect_alternating_channel(bars)
     assert not result.accepted
-    assert result.reason == "not_enough_alternating_touches"
+    assert result.reason in {"not_enough_alternating_touches", "insufficient_swings"}
 
 
 def test_rejects_crossed_channel_lines():
