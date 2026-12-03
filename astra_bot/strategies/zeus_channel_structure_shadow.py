@@ -77,7 +77,7 @@ def diagnose_body_channel(
     out: dict[str, Any] = {
         "detector": "body_channel_alternating_v1",
         "has_channel": False,
-        "would_signal": False,
+        "candidate_at_boundary": False,
         "reject_reason": "insufficient_data",
         "touch_sequence": [],
     }
@@ -203,6 +203,6 @@ def diagnose_body_channel(
     else:
         out["reject_reason"] = "middle_or_ambiguous_channel"
         return out
-    out["would_signal"] = True
+    out["candidate_at_boundary"] = True
     out["reject_reason"] = ""
     return out
