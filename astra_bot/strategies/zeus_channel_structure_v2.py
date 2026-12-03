@@ -116,12 +116,26 @@ def detect_alternating_body_channel(
             for offset in range(index - pivot_radius, index + pivot_radius + 1)
             if offset != index
         ]
-        neighbor_highs = [body_highs[offset] for offset in neighbors]
-        neighbor_lows = [body_lows[offset] for offset in neighbors]
+        left = range(index - pivot_radius, index)
+        right = range(index + 1, index + pivot_radius + 1)
+        left_highs = [body_highs[offset] for offset in left]
+        right_highs = [body_highs[offset] for offset in right]
+        left_lows = [body_lows[offset] for offset in left]
+        right_lows = [body_lows[offset] for offset in right]
         high = body_highs[index]
         low = body_lows[index]
-        is_high = high >= max(neighbor_highs) and high > min(neighbor_highs)
-        is_low = low <= min(neighbor_lows) and low < max(neighbor_lows)
+        is_high = (
+            high >= max(left_highs)
+            and high >= max(right_highs)
+            and high > min(left_highs)
+            and high > min(right_highs)
+        )
+        is_low = (
+            low <= min(left_lows)
+            and low <= min(right_lows)
+            and low < max(left_lows)
+            and low < max(right_lows)
+        )
         if is_high == is_low:
             continue
         touch = ChannelTouch(index, "H" if is_high else "L", high if is_high else low)
