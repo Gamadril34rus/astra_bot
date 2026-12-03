@@ -309,3 +309,49 @@ async def test_silent_scan_logs_channel_reject_and_fallback_reason(
     assert "reject=few_touches" in caplog.text
     assert "arm feed fallback diagnostic" in caplog.text
     assert "multi_top_4h=none multi_top_1h=none" in caplog.text
+
+
+
+@pytest.mark.asyncio
+async def test_4h_setup_without_first_retest_does_not_fall_back_to_1h(monkeypatch):
+    monkeypatch.setenv("ZEUS_MULTI_TOP_1H_FALLBACK", "1")
+    h, l, close = _series_two_flat_tops()
+    bars_4h = _candles_from_hlc(h, l, close, step_ms=14_400_000)
+    forming_4h = SimpleNamespace(
+        open=96.1, high=96.2, low=95.8, close=96.0,
+        open_time=bars_4h[-1].open_time + 14_400_000,
+    )
+    bars_4h.append(forming_4h)
+    breakout_close_ms = bars_4h[-2].open_time + 14_400_000
+
+    bars_1h = _candles_from_hlc(h, l, close, step_ms=3_600_000)
+    shift = breakout_close_ms - bars_1h[-1].open_time - 3_600_000
+    for bar in bars_1h:
+        bar.open_time += shift
+    # The 1h structure itself has broken down, but the first post-4h-close
+    # candle continues lower instead of retesting the neckline.
+    continuation = SimpleNamespace(
+        open=94.5, high=95.0, low=92.5, close=93.0,
+        open_time=breakout_close_ms,
+    )
+    forming_1h = SimpleNamespace(
+        open=93.0, high=93.4, low=92.7, close=93.1,
+        open_time=breakout_close_ms + 3_600_000,
+    )
+    bars_1h.extend([continuation, forming_1h])
+
+    async def fake_candles(client, symbol, *, timeframe="4h", limit=120):
+        return bars_4h if timeframe == "4h" else bars_1h
+
+    class Silent:
+        async def evaluate(self, symbol, series, current_price=None):
+            return None
+
+        def diagnose(self, series, current_price=None):
+            return {"would_signal": False}
+
+    monkeypatch.setattr("astra_bot.decision.live_arm_feed.fetch_candles", fake_candles)
+    monkeypatch.setattr("astra_bot.decision.live_arm_feed._channel_strategy", lambda: Silent())
+
+    row = await scan_symbol(MagicMock(), "BTC-USDT", strategy=Silent())
+    assert row is None
