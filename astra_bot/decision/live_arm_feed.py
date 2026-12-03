@@ -60,6 +60,9 @@ def paper_channel_config() -> ZeusChannelBoundaryConfig:
     return ZeusChannelBoundaryConfig(
         enabled=True,
         lookback=48,
+        min_touches=3,
+        require_alternating_touches=True,
+        touch_pivot_radius=2,
         min_width_pct=0.01,
         max_width_pct=0.12,
         near_boundary_width_frac=0.20,
