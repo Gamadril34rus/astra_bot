@@ -17,7 +17,7 @@
       "tp_parity_v1": true,
       "be_earned": true,
       "tp_frac": "0.3",
-      "peak_low": "62.386",
+      "peak_low": "62.102",
       "tp1": "64.05098690",
       "current_regime": "RANGE",
       "initial_stop_v1": true,
@@ -54,9 +54,9 @@
     "BTC-USDT|short": {
       "symbol": "BTC-USDT",
       "side": "short",
-      "qty": "0.3172",
+      "qty": 0.222,
       "stop": "59267.17350",
-      "tp": "58078.01876999999780",
+      "tp": "55927.8920999999940",
       "entry": "59326.5",
       "leverage": 6,
       "pending_verify": false,
@@ -68,13 +68,15 @@
       "tp_parity_v1": true,
       "be_earned": true,
       "tp_frac": "0.3",
-      "peak_low": "58099.4",
+      "peak_low": "57774.3",
       "current_regime": "WEAK_BEAR_TREND",
       "tp1": "58078.01876999999780",
       "initial_stop_v1": true,
       "early_tp1": true,
-      "early_tp_repair_v1": true
+      "early_tp_repair_v1": true,
+      "runner_tp_rr": 1.5,
+      "runner_tp_healed_v1": true
     }
   },
-  "ts": 1796275353.9762516
+  "ts": 1796275987.5949585
 }
