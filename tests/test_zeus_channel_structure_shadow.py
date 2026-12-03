@@ -24,7 +24,12 @@ def _bars():
                 close=cl,
             )
         )
-    return rows, 96.0 + 0.02 * 47 + 0.2
+    lower_last = 96.0 + 0.02 * 47
+    rows[-1].open = lower_last + 0.1
+    rows[-1].close = lower_last + 0.3
+    rows[-1].high = rows[-1].close + 0.1
+    rows[-1].low = rows[-1].open - 0.1
+    return rows, lower_last + 0.3
 
 
 def test_body_channel_accepts_asymmetric_slopes_and_alternating_touches():
@@ -76,6 +81,11 @@ def test_body_channel_does_not_treat_a_large_breakout_as_a_boundary_bounce():
 
 def test_body_channel_allows_a_small_boundary_overshoot():
     bars, _ = _bars()
+    upper = 104.0 + 0.04 * 47
+    bars[-1].open = upper - 0.1
+    bars[-1].close = upper - 0.3
+    bars[-1].high = bars[-1].open + 0.1
+    bars[-1].low = bars[-1].close - 0.1
     probe = diagnose_body_channel(bars, current_price=101.0)
     price = probe["upper"] + probe["tolerance"] * 0.5
     result = diagnose_body_channel(bars, current_price=price)
