@@ -7,10 +7,10 @@ from decimal import Decimal
 
 from astra_bot.core.models import TradeDirection
 from astra_bot.decision.live_arm_feed import (
-    _allow_multi_top_1h_fallback,
-    _closed_1h_ema_bias,
     FEED_SYMBOLS,
     STRATEGY_NAME,
+    _allow_multi_top_1h_fallback,
+    _closed_1h_ema_bias,
     make_signal_id,
     paper_channel_config,
     produce_pending,
