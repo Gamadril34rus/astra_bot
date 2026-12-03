@@ -63,3 +63,21 @@ def test_body_channel_rejects_non_alternating_one_sided_structure():
         "insufficient_body_pivots",
         "insufficient_alternating_touches",
     }
+
+
+
+def test_body_channel_does_not_treat_a_large_breakout_as_a_boundary_bounce():
+    bars, _ = _bars()
+    result = diagnose_body_channel(bars, current_price=130.0)
+    assert result["has_channel"] is True
+    assert result["would_signal"] is False
+    assert result["reject_reason"] == "middle_or_ambiguous_channel"
+
+
+def test_body_channel_allows_a_small_boundary_overshoot():
+    bars, _ = _bars()
+    probe = diagnose_body_channel(bars, current_price=101.0)
+    price = probe["upper"] + probe["tolerance"] * 0.5
+    result = diagnose_body_channel(bars, current_price=price)
+    assert result["would_signal"] is True
+    assert result["direction"] == "short"
