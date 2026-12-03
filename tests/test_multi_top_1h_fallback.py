@@ -114,16 +114,19 @@ async def test_scan_prefers_4h_when_present(monkeypatch):
     bars.append(forming)
 
     breakout_close_ms = bars[-2].open_time + 14_400_000
-    first_1h_open = breakout_close_ms - 15 * 3_600_000
+    first_1h_open = breakout_close_ms - 31 * 3_600_000
     bars_1h = [
         SimpleNamespace(
-            open=96.0, high=97.0, low=95.0, close=96.0,
+            open=98.0 - 1.8 * i / 31,
+            high=98.5 - 1.8 * i / 31,
+            low=97.5 - 1.8 * i / 31,
+            close=98.0 - 1.8 * i / 31,
             open_time=first_1h_open + i * 3_600_000,
         )
-        for i in range(16)
+        for i in range(32)
     ]
     bars_1h[-1] = SimpleNamespace(
-        open=96.1, high=96.6, low=95.8, close=96.2,
+        open=96.3, high=96.6, low=95.8, close=96.2,
         open_time=breakout_close_ms,
     )
     forming_1h = SimpleNamespace(
