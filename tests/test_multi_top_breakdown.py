@@ -4,6 +4,8 @@ from __future__ import annotations
 from astra_bot.strategies.zeus_multi_top_breakdown import (
     detect_multi_bottom_breakout,
     detect_multi_top_breakdown,
+    _swing_highs,
+    _swing_lows,
 )
 
 
@@ -136,3 +138,16 @@ def test_multi_bottom_breakout_long():
     assert sig is not None
     assert sig.side == "long"
     assert sig.entry > sig.stop
+
+
+
+def test_equal_high_plateau_is_one_swing_pivot():
+    highs = [95.0] * 20
+    highs[9:13] = [100.0] * 4
+    assert _swing_highs(highs, radius=2) == [12]
+
+
+def test_equal_low_plateau_is_one_swing_pivot():
+    lows = [105.0] * 20
+    lows[9:13] = [100.0] * 4
+    assert _swing_lows(lows, radius=2) == [12]
