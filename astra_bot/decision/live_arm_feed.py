@@ -610,7 +610,7 @@ async def scan_symbol(
         body_diag = diagnose_body_channel(
             closed_series, current_price=live_price,
         )
-        if body_diag.get("would_signal"):
+        if body_diag.get("candidate_at_boundary"):
             htf_context: dict[str, Any] = {
                 "bias": "unavailable", "ema20": None, "ema50": None,
                 "close": None,
