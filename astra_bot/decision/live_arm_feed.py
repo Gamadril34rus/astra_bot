@@ -709,7 +709,7 @@ async def scan_symbol(
                         entry_price=_candle_value(c1h[-1], "close"),
                     )
                     if br is not None:
-                        src_tf = "1h_opt_in"
+                        src_tf = "1h"
                         bar_ts = int(getattr(closed_1h[-1], "open_time", 0) or bar_ts)
         except Exception as exc:
             logger.warning("arm feed: %s breakdown 1h fallback failed: %s", symbol, type(exc).__name__)
