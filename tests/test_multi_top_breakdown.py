@@ -210,3 +210,21 @@ def test_retest_rejects_chase_or_pre_breakout_candle():
     assert too_early is None
     assert too_far is None
     assert missed is None
+
+
+
+def test_retest_gate_rejects_second_retest():
+    from astra_bot.strategies.zeus_multi_top_breakdown import confirm_breakout_retest
+
+    start = 1_700_000_000_000
+    bars = _hourly_bars(start, count=17)
+    bars[-2].update(high=100.1, low=98.9, close=99.6)
+    bars[-1].update(high=100.1, low=98.9, close=99.6)
+    result = confirm_breakout_retest(
+        bars,
+        side="short",
+        neckline=100.0,
+        breakout_close_time_ms=start + 15 * 3_600_000,
+        entry_price=99.6,
+    )
+    assert result is None
