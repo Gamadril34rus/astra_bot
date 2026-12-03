@@ -17,7 +17,14 @@
       "opened_at_ms": 1796299404244,
       "plan_qty": "4.86460962",
       "qty_ratio": 1.0,
-      "tp1": "1441.219853617985465"
+      "tp1": "1441.219853617985465",
+      "initial_stop_v1": true,
+      "tp_parity_v1": true,
+      "early_tp1": true,
+      "peak_low": "1515.01",
+      "be_earned": true,
+      "migrate_stop_v1": true,
+      "current_regime": "RANGE"
     },
     "INJ-USDT|short": {
       "symbol": "INJ-USDT",
@@ -36,8 +43,14 @@
       "opened_at_ms": 1796299411109,
       "plan_qty": "2247.19787770",
       "qty_ratio": 1.0,
-      "tp1": "5.68593757658375835"
+      "tp1": "5.68593757658375835",
+      "initial_stop_v1": true,
+      "tp_parity_v1": true,
+      "early_tp1": true,
+      "peak_low": "5.783",
+      "be_earned": true,
+      "current_regime": "RANGE"
     }
   },
-  "ts": 1796299411.1099617
+  "ts": 1796299971.6328077
 }
