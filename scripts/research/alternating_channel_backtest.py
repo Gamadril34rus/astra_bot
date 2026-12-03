@@ -154,7 +154,13 @@ def _simulate(
         side == "short" and not target < entry < stop
     ):
         return None
-    end_index = min(len(candles), entry_index + 36)
+    entry_time = int(candles[entry_index]["time"])
+    end_index = entry_index
+    while (
+        end_index < len(candles)
+        and int(candles[end_index]["time"]) < entry_time + MAX_HOLD_MS
+    ):
+        end_index += 1
     if entry_index >= end_index:
         return None
     exit_price, exit_time, reason = None, None, "max_hold"
@@ -164,10 +170,10 @@ def _simulate(
         else:
             stop_hit, target_hit = bar["high"] >= stop, bar["low"] <= target
         if stop_hit:
-            exit_price, exit_time, reason = stop, int(bar["time"]), "stop"
+            exit_price, exit_time, reason = stop, int(bar["time"] + INTERVALS["15m"]), "stop"
             break
         if target_hit:
-            exit_price, exit_time, reason = target, int(bar["time"]), "target"
+            exit_price, exit_time, reason = target, int(bar["time"] + INTERVALS["15m"]), "target"
             break
     if exit_price is None:
         last = candles[end_index - 1]
@@ -299,6 +305,7 @@ def replay_symbol(
     )
     trades = {name: [] for name in variants}
     seen = {name: set() for name in variants}
+    available_after = {name: 0 for name in variants}
     last_structure_ts = None
     structure: dict[str, Any] | None = None
     detected_count = 0
@@ -351,7 +358,7 @@ def replay_symbol(
             if candidate is None:
                 continue
             side, entry, stop, target = candidate
-            if structure_ts in seen[name]:
+            if structure_ts in seen[name] or timestamp < available_after[name]:
                 continue
             aligned = bias == side
             allowed = True
@@ -372,6 +379,7 @@ def replay_symbol(
             trade.update({"symbol": symbol, "variant": name, "bias_1h": bias, "ema_spread_1h_pct": spread * 100})
             trades[name].append(trade)
             seen[name].add(structure_ts)
+            available_after[name] = int(trade["exit_time"])
     return trades, detected_count
 
 
