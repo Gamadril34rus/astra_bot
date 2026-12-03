@@ -39,6 +39,7 @@ def _allow_multi_top_1h_fallback() -> bool:
     value = (os.getenv("ZEUS_MULTI_TOP_1H_FALLBACK") or "0").strip().lower()
     return value in {"1", "true", "yes", "on"}
 
+
 # Universe v3 (owner 31.10 shadow): majors only until alts prove net+.
 # Evidence: shadow 7d channel core +33%, alts drag; replay 48; hours thin/alts toxic.
 # HYPE+INJ per owner AUDIT 800; INJ only when open_n <= MAX_OPEN-2.
