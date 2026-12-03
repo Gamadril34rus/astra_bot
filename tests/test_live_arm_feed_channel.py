@@ -16,6 +16,7 @@ from astra_bot.decision.live_arm_feed import (
     signal_to_row,
     write_pending,
     _allow_multi_top_1h_fallback,
+    _closed_1h_ema_bias,
 )
 from astra_bot.decision.live_arm_wiring import is_fresh, load_pending_rows
 from astra_bot.strategies.base import Signal, SignalType
@@ -411,3 +412,12 @@ def test_multi_top_1h_fallback_is_opt_in(monkeypatch):
     assert _allow_multi_top_1h_fallback() is True
     monkeypatch.setenv("ZEUS_MULTI_TOP_1H_FALLBACK", "off")
     assert _allow_multi_top_1h_fallback() is False
+
+
+
+def test_closed_1h_ema_bias_uses_independent_series():
+    rising = [100.0 + i for i in range(60)]
+    falling = [160.0 - i for i in range(60)]
+    assert _closed_1h_ema_bias(rising)["bias"] == "up"
+    assert _closed_1h_ema_bias(falling)["bias"] == "down"
+    assert _closed_1h_ema_bias(rising[:20])["bias"] == "insufficient_data"
