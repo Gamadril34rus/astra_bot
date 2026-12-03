@@ -325,20 +325,15 @@ async def test_4h_setup_without_first_retest_does_not_fall_back_to_1h(monkeypatc
     breakout_close_ms = bars_4h[-2].open_time + 14_400_000
 
     bars_1h = _candles_from_hlc(h, l, close, step_ms=3_600_000)
-    shift = breakout_close_ms - bars_1h[-1].open_time - 3_600_000
+    shift = breakout_close_ms - bars_1h[-1].open_time
     for bar in bars_1h:
         bar.open_time += shift
-    # The 1h structure itself has broken down, but the first post-4h-close
-    # candle continues lower instead of retesting the neckline.
-    continuation = SimpleNamespace(
-        open=94.5, high=95.0, low=92.5, close=93.0,
-        open_time=breakout_close_ms,
-    )
+    # The last closed 1h bar is a breakdown candle, not a neckline retest.
     forming_1h = SimpleNamespace(
-        open=93.0, high=93.4, low=92.7, close=93.1,
+        open=94.5, high=95.0, low=92.5, close=93.1,
         open_time=breakout_close_ms + 3_600_000,
     )
-    bars_1h.extend([continuation, forming_1h])
+    bars_1h.append(forming_1h)
 
     async def fake_candles(client, symbol, *, timeframe="4h", limit=120):
         return bars_4h if timeframe == "4h" else bars_1h
