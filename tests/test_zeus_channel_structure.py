@@ -59,3 +59,12 @@ def test_small_wick_probe_counts_when_close_returns_inside():
     )
     assert result.accepted
     assert result.upper_probes >= 1
+
+
+def test_robust_boundary_fit_resists_one_extreme_swing():
+    bars = _alternating_asymmetric_channel()
+    bars[20].high += 2.0
+    result = detect_alternating_channel(bars)
+    assert result.accepted
+    assert abs(result.upper_slope - 0.05) < 1e-6
+    assert abs(result.lower_slope + 0.03) < 1e-6
