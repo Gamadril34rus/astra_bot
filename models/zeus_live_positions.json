@@ -30,7 +30,7 @@
       "symbol": "SOL-USDT",
       "side": "short",
       "qty": "118.70695378",
-      "stop": "73.68541824128398",
+      "stop": "70.05571428571429",
       "tp": "63.233107231101214",
       "entry": "67.516",
       "leverage": 6,
@@ -43,13 +43,19 @@
       "opened_at_ms": 1796281388855,
       "plan_qty": "118.70695378",
       "qty_ratio": 1.0,
-      "tp1": "63.233107231101214"
+      "tp1": "63.233107231101214",
+      "initial_stop_v1": true,
+      "tp_parity_v1": true,
+      "early_tp1": true,
+      "peak_low": "67.054",
+      "be_earned": true,
+      "current_regime": "RANGE"
     },
     "HYPE-USDT|short": {
       "symbol": "HYPE-USDT",
       "side": "short",
       "qty": "100.39546065",
-      "stop": "69.55304587436225",
+      "stop": "66.25314285714286",
       "tp": "57.192267887946425",
       "entry": "62.186",
       "leverage": 6,
@@ -62,7 +68,13 @@
       "opened_at_ms": 1796281394996,
       "plan_qty": "100.39546065",
       "qty_ratio": 1.0,
-      "tp1": "57.192267887946425"
+      "tp1": "57.192267887946425",
+      "initial_stop_v1": true,
+      "tp_parity_v1": true,
+      "early_tp1": true,
+      "peak_low": "61.865",
+      "be_earned": true,
+      "current_regime": "RANGE"
     },
     "INJ-USDT|long": {
       "symbol": "INJ-USDT",
@@ -81,8 +93,14 @@
       "opened_at_ms": 1796281401328,
       "plan_qty": "8435.97098025",
       "qty_ratio": 1.0,
-      "tp1": "5.968489"
+      "tp1": "5.968489",
+      "initial_stop_v1": true,
+      "tp_parity_v1": true,
+      "early_tp1": true,
+      "peak_high": "5.920",
+      "be_earned": true,
+      "current_regime": "RANGE"
     }
   },
-  "ts": 1796281401.3282566
+  "ts": 1796281984.2711341
 }
