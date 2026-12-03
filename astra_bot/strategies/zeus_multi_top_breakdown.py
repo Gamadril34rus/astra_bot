@@ -207,7 +207,7 @@ def confirm_breakout_retest(
     retest_floor_pct: float = 0.002,
     retest_atr_mult: float = 0.15,
     max_chase_atr: float = 0.75,
-) -> dict[str, float | int] | None:
+) -> dict[str, float | int | str] | None:
     """Confirm a closed 1h retest after a 4h neckline break.
 
     The caller must pass CLOSED 1h candles only. A short retest must wick
