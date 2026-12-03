@@ -34,6 +34,7 @@ jobs:
       - name: Replay 60 days of BingX USDT-M data
         env:
           PYTHONUNBUFFERED: "1"
+          PYTHONPATH: ${{ github.workspace }}
         run: |
           python scripts/research/alternating_channel_backtest.py \
             --days 60 \
