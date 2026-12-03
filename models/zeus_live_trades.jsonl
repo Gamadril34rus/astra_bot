@@ -4240,3 +4240,4 @@
 {"event": "order_cancel", "symbol": "BTC-USDT", "order_id": "2128349253973139456", "type": "STOP", "reason": "already_exists_retry", "path": "move_stop", "ts": 1796273613.835462, "environment": "VST"}
 {"event": "order_cancel", "symbol": "HYPE-USDT", "order_id": "2128268629346181120", "type": "STOP", "reason": "already_exists_retry", "path": "move_stop", "ts": 1796274152.9931555, "environment": "VST"}
 {"event": "order_cancel", "symbol": "BTC-USDT", "order_id": "2128351914717962240", "type": "STOP", "reason": "already_exists_retry", "path": "move_stop", "ts": 1796274156.5567682, "environment": "VST"}
+{"event": "leverage_reconcile", "symbol": "BTC-USDT", "side": "short", "old_leverage": 5, "exchange_leverage": 6, "source": "bingx_position", "signal_id": "zeus_multi_top_breakdown|BTC-USDT|short|1796241600000", "ts": 1796274738.5256615, "environment": "VST"}

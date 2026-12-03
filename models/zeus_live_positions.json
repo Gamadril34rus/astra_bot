@@ -58,7 +58,7 @@
       "stop": "59267.17350",
       "tp": "58078.01876999999780",
       "entry": "59326.5",
-      "leverage": 5,
+      "leverage": 6,
       "pending_verify": false,
       "signal_id": "zeus_multi_top_breakdown|BTC-USDT|short|1796241600000",
       "ts": 1796274157.081937,
@@ -68,10 +68,13 @@
       "tp_parity_v1": true,
       "be_earned": true,
       "tp_frac": "0.3",
-      "peak_low": "58626.8",
+      "peak_low": "58623.2",
       "current_regime": "WEAK_BEAR_TREND",
-      "tp1": "58078.01876999999780"
+      "tp1": "58078.01876999999780",
+      "initial_stop_v1": true,
+      "early_tp1": true,
+      "early_tp_repair_v1": true
     }
   },
-  "ts": 1796274201.0434556
+  "ts": 1796274779.3483746
 }
