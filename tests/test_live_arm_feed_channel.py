@@ -7,6 +7,8 @@ from decimal import Decimal
 
 from astra_bot.core.models import TradeDirection
 from astra_bot.decision.live_arm_feed import (
+    _allow_multi_top_1h_fallback,
+    _closed_1h_ema_bias,
     FEED_SYMBOLS,
     STRATEGY_NAME,
     make_signal_id,
@@ -15,8 +17,6 @@ from astra_bot.decision.live_arm_feed import (
     scan_zone_shadow,
     signal_to_row,
     write_pending,
-    _allow_multi_top_1h_fallback,
-    _closed_1h_ema_bias,
 )
 from astra_bot.decision.live_arm_wiring import is_fresh, load_pending_rows
 from astra_bot.strategies.base import Signal, SignalType
