@@ -12,7 +12,7 @@ import json
 import os
 import time
 from collections import defaultdict
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -429,9 +429,9 @@ def run(days: int, symbols: tuple[str, ...], output: Path) -> dict[str, Any]:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--days", type=int, default=30)
+    parser.add_argument("--days", type=int, default=60)
     parser.add_argument("--symbols", nargs="+", default=list(DEFAULT_SYMBOLS))
-    parser.add_argument("--output", type=Path, default=Path("reports/research/alternating_channel_30d.json"))
+    parser.add_argument("--output", type=Path, default=Path("reports/research/alternating_channel_60d.json"))
     args = parser.parse_args()
     os.environ["ZEUS_RETEST_V1"] = "off"
     run(args.days, tuple(args.symbols), args.output)
