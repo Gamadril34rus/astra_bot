@@ -27,9 +27,11 @@ def _pivots(values: list[float], radius: int, upper: bool) -> list[int]:
     result = []
     for i in range(radius, len(values) - radius):
         part = values[i - radius : i + radius + 1]
-        if upper and values[i] == max(part) and values[i] > min(part):
-            result.append(i)
-        elif not upper and values[i] == min(part) and values[i] < max(part):
+        if (
+            upper and values[i] == max(part) and values[i] > min(part)
+        ) or (
+            not upper and values[i] == min(part) and values[i] < max(part)
+        ):
             result.append(i)
     return result
 
