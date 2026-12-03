@@ -218,7 +218,7 @@ def confirm_breakout_retest(
 
     if side not in {"long", "short"} or not math.isfinite(neckline) or neckline <= 0:
         return None
-    if not math.isfinite(entry_price) or entry_price <= 0 or len(candles) < 15:
+    if not math.isfinite(entry_price) or entry_price <= 0 or len(candles) < 22:
         return None
 
     def value(candle: Any, key: str) -> float:
@@ -240,7 +240,7 @@ def confirm_breakout_retest(
     highs = [value(c, "high") for c in candles]
     lows = [value(c, "low") for c in candles]
     closes = [value(c, "close") for c in candles]
-    if any(v <= 0 for v in highs[-15:] + lows[-15:] + closes[-15:]):
+    if any(v <= 0 for v in highs[-21:] + lows[-15:] + closes[-21:]):
         return None
 
     true_ranges = []
@@ -250,6 +250,21 @@ def confirm_breakout_retest(
         )
     atr = sum(true_ranges) / len(true_ranges) if true_ranges else 0.0
     if atr <= 0:
+        return None
+
+    def ema(values: list[float], period: int) -> float:
+        alpha = 2.0 / (period + 1.0)
+        result = values[0]
+        for item in values[1:]:
+            result = alpha * item + (1.0 - alpha) * result
+        return result
+
+    ema_fast = ema(closes[-21:], 8)
+    ema_slow = ema(closes[-21:], 21)
+    trend_bias = "up" if ema_fast > ema_slow else "down" if ema_fast < ema_slow else "flat"
+    if (side == "short" and trend_bias != "down") or (
+        side == "long" and trend_bias != "up"
+    ):
         return None
 
     tolerance = max(neckline * retest_floor_pct, atr * retest_atr_mult)
@@ -288,6 +303,9 @@ def confirm_breakout_retest(
         "tolerance": tolerance,
         "retest_extreme": extreme,
         "retest_close": close,
+        "ema_fast": ema_fast,
+        "ema_slow": ema_slow,
+        "trend_bias": trend_bias,
     }
 
 
