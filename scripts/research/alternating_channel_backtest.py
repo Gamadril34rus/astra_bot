@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """Run the research-only BingX alternating-channel replay."""
 
-from astra_bot.research.alternating_channel_backtest import main
+import runpy
 
 
 if __name__ == "__main__":
-    main()
+    runpy.run_module(
+        "astra_bot.research.alternating_channel_backtest",
+        run_name="__main__",
+    )
