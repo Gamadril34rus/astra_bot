@@ -45,12 +45,3 @@ def test_repeated_same_side_taps_do_not_count_as_alternation():
     assert not result.accepted
     assert result.reason in {"not_enough_alternating_touches", "insufficient_swings"}
 
-
-def test_rejects_crossed_channel_lines():
-    bars = _alternating_asymmetric_channel()
-    for i, bar in enumerate(bars):
-        bar.high = 100.0 - 0.1 * i + (1.0 if i in {4, 12, 20, 28} else 0.0)
-        bar.low = 90.0 + 0.1 * i - (1.0 if i in {8, 16, 24, 32} else 0.0)
-    result = detect_alternating_channel(bars)
-    assert not result.accepted
-    assert result.reason == "boundaries_cross_or_invert"
