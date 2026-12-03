@@ -38,63 +38,6 @@ def _linreg(ys: list[float]) -> tuple[float, float]:
     return b, a
 
 
-def _alternating_boundary_touches(
-    highs: list[float],
-    lows: list[float],
-    *,
-    upper_slope: float,
-    upper_intercept: float,
-    lower_slope: float,
-    lower_intercept: float,
-    tolerance: float,
-    radius: int = 2,
-) -> tuple[list[tuple[int, str, float]], int, int]:
-    """Return distinct pivot touches compressed into a strict upper/lower sequence.
-
-    A wick may miss the fitted rail by the configured tolerance. Repeated candles
-    touching the same side count as one swing, not several independent confirmations.
-    """
-    candidates: list[tuple[int, str, float]] = []
-    n = min(len(highs), len(lows))
-    if n < radius * 2 + 1 or tolerance < 0:
-        return [], 0, 0
-
-    for i in range(radius, n - radius):
-        h_window = highs[i - radius : i + radius + 1]
-        l_window = lows[i - radius : i + radius + 1]
-        upper_line = upper_intercept + upper_slope * i
-        lower_line = lower_intercept + lower_slope * i
-        at_upper = (
-            highs[i] >= max(h_window)
-            and highs[i] > min(h_window)
-            and abs(highs[i] - upper_line) <= tolerance
-        )
-        at_lower = (
-            lows[i] <= min(l_window)
-            and lows[i] < max(l_window)
-            and abs(lows[i] - lower_line) <= tolerance
-        )
-        options = []
-        if at_upper:
-            options.append((i, "upper", abs(highs[i] - upper_line)))
-        if at_lower:
-            options.append((i, "lower", abs(lows[i] - lower_line)))
-        if options:
-            candidates.append(min(options, key=lambda item: item[2]))
-
-    sequence: list[tuple[int, str, float]] = []
-    for candidate in candidates:
-        if sequence and sequence[-1][1] == candidate[1]:
-            if candidate[2] < sequence[-1][2]:
-                sequence[-1] = candidate
-            continue
-        sequence.append(candidate)
-
-    upper_count = sum(1 for _, side, _ in sequence if side == "upper")
-    lower_count = sum(1 for _, side, _ in sequence if side == "lower")
-    return sequence, upper_count, lower_count
-
-
 def _htf_bias(closes: list[float]) -> str:
     """Simple 4h bias from EMA8 vs EMA21 on channel window."""
     if len(closes) < 8:
@@ -136,8 +79,6 @@ class ZeusChannelBoundaryConfig(StrategyConfig):
     # Proxy v1 (owner 01.11): author silent on numbers — bot assumptions, labeled.
     lookback: int = 48  # bot_proxy; author: no fixed window
     min_touches: int = 3
-    require_alternating_touches: bool = False
-    touch_pivot_radius: int = 2
     parallel_tol: float = 0.25  # tighter vs ideal clone (author: clone line)
     use_parallel_clone: bool = True  # mean slope, dual intercepts
     min_width_pct: float = 0.012
@@ -257,40 +198,16 @@ class ZeusChannelBoundaryStrategy(BaseStrategy[ZeusChannelBoundaryConfig]):
             return out
 
         thr = mid * 0.008
-        raw_touch_hi = sum(
+        touch_hi = sum(
             1 for i, h in enumerate(highs) if abs(h - (int_h + slope_h * i)) <= thr
         )
-        raw_touch_lo = sum(
+        touch_lo = sum(
             1 for i, lo in enumerate(lows) if abs(lo - (int_l + slope_l * i)) <= thr
         )
-        if getattr(c, "require_alternating_touches", False):
-            touch_sequence, touch_hi, touch_lo = _alternating_boundary_touches(
-                highs,
-                lows,
-                upper_slope=slope_h,
-                upper_intercept=int_h,
-                lower_slope=slope_l,
-                lower_intercept=int_l,
-                tolerance=thr,
-                radius=int(getattr(c, "touch_pivot_radius", 2)),
-            )
-            out["alternating_touch_count"] = len(touch_sequence)
-            out["alternating_touches"] = [
-                {"bar": i, "side": side, "distance": round(distance, 8)}
-                for i, side, distance in touch_sequence
-            ]
-        else:
-            touch_hi, touch_lo = raw_touch_hi, raw_touch_lo
         out["touch_hi"] = touch_hi
         out["touch_lo"] = touch_lo
-        out["raw_touch_hi"] = raw_touch_hi
-        out["raw_touch_lo"] = raw_touch_lo
         if touch_hi < c.min_touches or touch_lo < c.min_touches:
-            out["reject_reason"] = (
-                "few_alternating_touches"
-                if getattr(c, "require_alternating_touches", False)
-                else "few_touches"
-            )
+            out["reject_reason"] = "few_touches"
             return out
 
         out["has_channel"] = True
