@@ -45,3 +45,17 @@ def test_repeated_same_side_taps_do_not_count_as_alternation():
     assert not result.accepted
     assert result.reason in {"not_enough_alternating_touches", "insufficient_swings"}
 
+
+
+def test_small_wick_probe_counts_when_close_returns_inside():
+    bars = _alternating_asymmetric_channel()
+    bars[20].high += 0.4
+    result = detect_alternating_channel(
+        bars,
+        tolerance_atr=0.001,
+        tolerance_price_pct=0.00001,
+        probe_atr_mult=0.5,
+        probe_price_pct=0.003,
+    )
+    assert result.accepted
+    assert result.upper_probes >= 1
