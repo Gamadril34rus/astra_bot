@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import pytest
-
 from astra_bot.strategies.zeus_channel_structure_v2 import (
     detect_alternating_body_channel,
 )
