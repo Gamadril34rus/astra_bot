@@ -30,7 +30,7 @@ both sides.
 
 This is a geometry detector, not a validated trading edge. Linear regression
 over all pivots can still be distorted by outliers or regime changes; a later
-iteration should compare robust fits and near-miss/probe handling. Synthetic
+iteration should compare robust fits and alternative near-miss tolerances. Synthetic
 unit tests prove only the detector's stated mechanics. Before any signal-path
 use, run a timestamp-safe BingX USDT-M candle replay with fees, funding,
 slippage, walk-forward splits and symbol/direction breakdown. No live setting
