@@ -144,6 +144,40 @@ def _channel_strategy() -> ZeusChannelBoundaryStrategy:
     return ZeusChannelBoundaryStrategy(paper_channel_config())
 
 
+def _journal_channel_structure_shadow(
+    symbol: str, candles: list[Any], bar_ts: int,
+) -> None:
+    """Record alternate channel geometry without affecting entry decisions."""
+    try:
+        from astra_bot.decision.live_arm_wiring import append_journal
+
+        structure = detect_alternating_channel(candles).as_dict()
+        append_journal(
+            {
+                "event": "channel_structure_shadow",
+                "symbol": symbol,
+                "bar_ts": int(bar_ts),
+                "timeframe": "4h",
+                **structure,
+                "ts": time.time(),
+            }
+        )
+    except Exception as exc:
+        logger.warning(
+            "arm feed: %s channel structure shadow failed: %s",
+            symbol,
+            type(exc).__name__,
+        )
+
+
+def _allow_multi_top_1h_fallback() -> bool:
+    """Keep the lower-timeframe multi-top fallback opt-in until validated."""
+    import os
+
+    value = (os.environ.get("ZEUS_MULTI_TOP_1H_FALLBACK") or "0").strip().lower()
+    return value in {"1", "true", "yes", "on"}
+
+
 def _candle_value(row: Any, key: str) -> float:
     aliases = {
         "open_time": ("open_time", "time", "timestamp", "ts"),
