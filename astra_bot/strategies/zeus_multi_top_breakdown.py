@@ -195,6 +195,89 @@ def detect_multi_bottom_breakout(
     return None
 
 
+
+def confirm_breakout_retest(
+    candles: Sequence[Any],
+    *,
+    side: str,
+    neckline: float,
+    breakout_close_time_ms: int,
+    entry_price: float,
+    min_break_pct: float = 0.001,
+    retest_floor_pct: float = 0.002,
+    retest_atr_mult: float = 0.15,
+    max_chase_atr: float = 0.75,
+) -> dict[str, float | int] | None:
+    """Confirm a closed 1h retest after a 4h neckline break.
+
+    The caller must pass CLOSED 1h candles only. A short retest must wick
+    back to the neckline and close below it; long is the symmetric case.
+    Entries too far from the neckline are rejected rather than chased.
+    """
+    import math
+
+    if side not in {"long", "short"} or not math.isfinite(neckline) or neckline <= 0:
+        return None
+    if not math.isfinite(entry_price) or entry_price <= 0 or len(candles) < 15:
+        return None
+
+    def value(candle: Any, key: str) -> float:
+        raw = candle.get(key) if isinstance(candle, dict) else getattr(candle, key, None)
+        try:
+            return float(raw)
+        except (TypeError, ValueError):
+            return 0.0
+
+    def timestamp_ms(candle: Any) -> int:
+        raw = int(value(candle, "open_time") or value(candle, "timestamp") or 0)
+        return raw * 1000 if 0 < raw < 10_000_000_000 else raw
+
+    last = candles[-1]
+    bar_ts = timestamp_ms(last)
+    if bar_ts < int(breakout_close_time_ms):
+        return None
+
+    highs = [value(c, "high") for c in candles]
+    lows = [value(c, "low") for c in candles]
+    closes = [value(c, "close") for c in candles]
+    if any(v <= 0 for v in highs[-15:] + lows[-15:] + closes[-15:]):
+        return None
+
+    true_ranges = []
+    for i in range(max(1, len(candles) - 14), len(candles)):
+        true_ranges.append(
+            max(highs[i] - lows[i], abs(highs[i] - closes[i - 1]), abs(lows[i] - closes[i - 1]))
+        )
+    atr = sum(true_ranges) / len(true_ranges) if true_ranges else 0.0
+    if atr <= 0:
+        return None
+
+    tolerance = max(neckline * retest_floor_pct, atr * retest_atr_mult)
+    max_chase = max(neckline * 0.004, atr * max_chase_atr)
+    hi, lo, close = highs[-1], lows[-1], closes[-1]
+
+    if side == "short":
+        touched = neckline - tolerance <= hi <= neckline + tolerance
+        rejected = close < neckline * (1.0 - min_break_pct * 0.25)
+        near_entry = entry_price < neckline and neckline - entry_price <= max_chase
+        extreme = hi
+    else:
+        touched = neckline - tolerance <= lo <= neckline + tolerance
+        rejected = close > neckline * (1.0 + min_break_pct * 0.25)
+        near_entry = entry_price > neckline and entry_price - neckline <= max_chase
+        extreme = lo
+
+    if not (touched and rejected and near_entry):
+        return None
+    return {
+        "bar_ts": bar_ts,
+        "atr": atr,
+        "tolerance": tolerance,
+        "retest_extreme": extreme,
+        "retest_close": close,
+    }
+
+
 def detect_breakdown_from_ohlc(
     highs: Sequence[float],
     lows: Sequence[float],
