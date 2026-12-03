@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import time
 from pathlib import Path
 from typing import Any
@@ -31,6 +32,35 @@ _ZONE_PROFILE_META: dict[str, dict[str, Any]] = {}
 TIMEFRAME = "4h"
 CANDLE_LIMIT = 120
 STRATEGY_NAME = "zeus_channel_boundary"
+
+
+def _allow_multi_top_1h_fallback() -> bool:
+    """Keep the lower-timeframe multi-top fallback opt-in until validated."""
+    value = (os.getenv("ZEUS_MULTI_TOP_1H_FALLBACK") or "0").strip().lower()
+    return value in {"1", "true", "yes", "on"}
+
+
+def _closed_1h_ema_bias(closes: list[float]) -> dict[str, Any]:
+    """Independent 1h context for shadow analysis; never gates live entries."""
+    if len(closes) < 50:
+        return {"bias": "insufficient_data", "ema20": None, "ema50": None}
+
+    def ema(values: list[float], period: int) -> float:
+        alpha = 2.0 / (period + 1)
+        result = values[0]
+        for value in values[1:]:
+            result = alpha * value + (1.0 - alpha) * result
+        return result
+
+    fast = ema(closes, 20)
+    slow = ema(closes, 50)
+    if fast > slow * 1.001 and closes[-1] > slow:
+        bias = "up"
+    elif fast < slow * 0.999 and closes[-1] < slow:
+        bias = "down"
+    else:
+        bias = "neutral"
+    return {"bias": bias, "ema20": fast, "ema50": slow}
 
 # Universe v3 (owner 31.10 shadow): majors only until alts prove net+.
 # Evidence: shadow 7d channel core +33%, alts drag; replay 48; hours thin/alts toxic.
@@ -571,6 +601,82 @@ async def scan_symbol(
     closed_series = series[:-1] if len(series) > 1 else series
     if len(closed_series) < 30 or live_price <= 0:
         return None
+    # Research-only 15m body-channel comparison with independent 1h context.
+    # It uses all available closed 15m candles and never creates a signal.
+    try:
+        from astra_bot.strategies.zeus_channel_structure_shadow import (
+            diagnose_body_channel,
+        )
+        candles_15m = await fetch_candles(
+            client, symbol, timeframe="15m", limit=1000,
+        )
+        closed_15m = (
+            candles_15m[:-1] if len(candles_15m) > 1 else candles_15m
+        )
+        price_15m = (
+            _candle_value(candles_15m[-1], "close")
+            if candles_15m else live_price
+        )
+        if len(closed_15m) >= 30 and price_15m > 0:
+            body_diag = diagnose_body_channel(
+                closed_15m,
+                current_price=price_15m,
+                lookback=len(closed_15m),
+            )
+            if body_diag.get("candidate_at_boundary"):
+                htf_context: dict[str, Any] = {
+                    "bias": "unavailable", "ema20": None, "ema50": None,
+                    "close": None,
+                }
+                try:
+                    one_hour = await fetch_candles(
+                        client, symbol, timeframe="1h", limit=80,
+                    )
+                    closed_1h = one_hour[:-1] if len(one_hour) > 1 else one_hour
+                    htf_closes = [
+                        _candle_value(bar, "close") for bar in closed_1h
+                    ]
+                    htf_closes = [value for value in htf_closes if value > 0]
+                    htf_context = _closed_1h_ema_bias(htf_closes)
+                    htf_context["close"] = htf_closes[-1] if htf_closes else None
+                except Exception as exc:
+                    logger.info(
+                        "arm feed: %s 1h shadow context unavailable: %s",
+                        symbol, type(exc).__name__,
+                    )
+                side = body_diag.get("direction")
+                countertrend = (
+                    side == "long" and htf_context["bias"] == "down"
+                ) or (
+                    side == "short" and htf_context["bias"] == "up"
+                )
+                from astra_bot.decision.live_arm_wiring import append_journal
+                append_journal({
+                    "event": "channel_body_alternating_15m_shadow",
+                    "symbol": symbol,
+                    "timeframe": "15m",
+                    "side": side,
+                    "bar_ts": int(
+                        getattr(closed_15m[-1], "open_time", 0) or 0
+                    ),
+                    "upper": body_diag.get("upper"),
+                    "lower": body_diag.get("lower"),
+                    "width_pct": body_diag.get("width_pct"),
+                    "upper_slope": body_diag.get("upper_slope"),
+                    "lower_slope": body_diag.get("lower_slope"),
+                    "touch_sequence": body_diag.get("touch_sequence"),
+                    "htf_1h_bias": htf_context["bias"],
+                    "htf_1h_ema20": htf_context["ema20"],
+                    "htf_1h_ema50": htf_context["ema50"],
+                    "htf_1h_close": htf_context["close"],
+                    "countertrend_vs_1h": countertrend,
+                    "ts": time.time(),
+                })
+    except Exception as exc:
+        logger.warning(
+            "arm feed: %s body-channel shadow failed: %s",
+            symbol, type(exc).__name__,
+        )
     bar_ts = int(getattr(closed_series[-1], "open_time", 0) or 0)
     if bar_ts <= 0:
         logger.warning("arm feed: %s closed bar/live price missing - skip", symbol)
@@ -661,7 +767,7 @@ async def scan_symbol(
             )
     except Exception as exc:
         logger.warning("arm feed: %s breakdown 4h failed: %s", symbol, type(exc).__name__)
-    if br is None:
+    if br is None and _allow_multi_top_1h_fallback():
         try:
             c1h = await fetch_candles(client, symbol, timeframe="1h", limit=120)
             if c1h and len(c1h) >= 30:
@@ -678,6 +784,11 @@ async def scan_symbol(
         except Exception as exc:
             logger.warning("arm feed: %s breakdown 1h failed: %s", symbol, type(exc).__name__)
     if br is None:
+        if not _allow_multi_top_1h_fallback():
+            logger.info(
+                "arm feed: %s multi-top 1h fallback disabled; awaiting 4h setup",
+                symbol,
+            )
         logger.info(
             "arm feed fallback diagnostic: symbol=%s channel_reject=%s "
             "multi_top_4h=none multi_top_1h=none",
