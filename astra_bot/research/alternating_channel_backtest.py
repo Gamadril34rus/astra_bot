@@ -129,6 +129,10 @@ def _hourly_bias(
     return ("up" if spread > 0 else "down" if spread < 0 else "neutral"), spread
 
 
+def _bias_aligned(bias: str, side: str) -> bool:
+    return (side == "long" and bias == "up") or (side == "short" and bias == "down")
+
+
 def _countertrend_confirmation(
     candles: list[dict[str, float]], index: int, side: str
 ) -> bool:
@@ -360,7 +364,7 @@ def replay_symbol(
             side, entry, stop, target = candidate
             if structure_ts in seen[name] or timestamp < available_after[name]:
                 continue
-            aligned = bias == side
+            aligned = _bias_aligned(bias, side)
             allowed = True
             if name in {"old_1h_aligned"}:
                 allowed = aligned
