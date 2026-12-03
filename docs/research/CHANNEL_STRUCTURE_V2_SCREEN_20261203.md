@@ -66,3 +66,27 @@ Test the same geometry with a genuine 15m execution tape and independent 1h
 context, then compare (a) boundary bounce, (b) first breakout retest only, and
 (c) no-trade when the nearest opposing volume zone leaves less than the planned
 net reward after costs. Freeze all thresholds before the next OOS run.
+
+## OOS result: first breakout retest + 1h alignment
+
+A separate variant was screened: a confirmed 4h close beyond the body-channel line,
+then the first 30m retest within 0.15 ATR, a directional reaction candle, and
+1h EMA20/EMA50 alignment. The setup expires after 12 half-hour bars or if price
+runs more than half a channel width away before the retest. Entry is the next
+30m open; stop is beyond the retest candle extreme with the 1% minimum; target
+is 2R; maximum hold is 9h. The same cost assumptions and stop-first intrabar
+rule apply.
+
+| Contract | Trades | Win rate | Gross sum | Net sum after cost |
+|---|---:|---:|---:|---:|
+| BTC-USDT | 9 | 33.3% | -2.32% | -3.58% |
+| ETH-USDT | 11 | 18.2% | -5.00% | -6.54% |
+| SOL-USDT | 21 | 38.1% | +3.04% | -1.16% |
+| HYPE-USDT | 29 | 41.4% | +9.90% | +4.10% |
+| INJ-USDT | 45 | 35.6% | +5.73% | -3.27% |
+| **Total** | **115** | **35.7%** | **+11.35%** | **-10.45%** |
+
+The six-touch retest variant generated only 22 OOS trades and a combined net
+sum of approximately -1.85%; that sample is too small to support an edge claim.
+The retest-only variant is less negative than the boundary-bounce screen, but
+still loses across the full universe after costs. Do not activate it.
