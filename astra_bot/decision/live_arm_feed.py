@@ -39,6 +39,29 @@ def _allow_multi_top_1h_fallback() -> bool:
     value = (os.getenv("ZEUS_MULTI_TOP_1H_FALLBACK") or "0").strip().lower()
     return value in {"1", "true", "yes", "on"}
 
+
+def _closed_1h_ema_bias(closes: list[float]) -> dict[str, Any]:
+    """Independent 1h context for shadow analysis; never gates live entries."""
+    if len(closes) < 50:
+        return {"bias": "insufficient_data", "ema20": None, "ema50": None}
+
+    def ema(values: list[float], period: int) -> float:
+        alpha = 2.0 / (period + 1)
+        result = values[0]
+        for value in values[1:]:
+            result = alpha * value + (1.0 - alpha) * result
+        return result
+
+    fast = ema(closes, 20)
+    slow = ema(closes, 50)
+    if fast > slow * 1.001 and closes[-1] > slow:
+        bias = "up"
+    elif fast < slow * 0.999 and closes[-1] < slow:
+        bias = "down"
+    else:
+        bias = "neutral"
+    return {"bias": bias, "ema20": fast, "ema50": slow}
+
 # Universe v3 (owner 31.10 shadow): majors only until alts prove net+.
 # Evidence: shadow 7d channel core +33%, alts drag; replay 48; hours thin/alts toxic.
 # HYPE+INJ per owner AUDIT 800; INJ only when open_n <= MAX_OPEN-2.
@@ -588,11 +611,37 @@ async def scan_symbol(
             closed_series, current_price=live_price,
         )
         if body_diag.get("would_signal"):
+            htf_context: dict[str, Any] = {
+                "bias": "unavailable", "ema20": None, "ema50": None,
+                "close": None,
+            }
+            try:
+                one_hour = await fetch_candles(
+                    client, symbol, timeframe="1h", limit=80,
+                )
+                closed_1h = one_hour[:-1] if len(one_hour) > 1 else one_hour
+                htf_closes = [
+                    _candle_value(bar, "close") for bar in closed_1h
+                ]
+                htf_closes = [value for value in htf_closes if value > 0]
+                htf_context = _closed_1h_ema_bias(htf_closes)
+                htf_context["close"] = htf_closes[-1] if htf_closes else None
+            except Exception as exc:
+                logger.info(
+                    "arm feed: %s 1h shadow context unavailable: %s",
+                    symbol, type(exc).__name__,
+                )
+            side = body_diag.get("direction")
+            countertrend = (
+                side == "long" and htf_context["bias"] == "down"
+            ) or (
+                side == "short" and htf_context["bias"] == "up"
+            )
             from astra_bot.decision.live_arm_wiring import append_journal
             append_journal({
                 "event": "channel_body_alternating_shadow",
                 "symbol": symbol,
-                "side": body_diag.get("direction"),
+                "side": side,
                 "bar_ts": int(getattr(closed_series[-1], "open_time", 0) or 0),
                 "upper": body_diag.get("upper"),
                 "lower": body_diag.get("lower"),
@@ -600,6 +649,11 @@ async def scan_symbol(
                 "upper_slope": body_diag.get("upper_slope"),
                 "lower_slope": body_diag.get("lower_slope"),
                 "touch_sequence": body_diag.get("touch_sequence"),
+                "htf_1h_bias": htf_context["bias"],
+                "htf_1h_ema20": htf_context["ema20"],
+                "htf_1h_ema50": htf_context["ema50"],
+                "htf_1h_close": htf_context["close"],
+                "countertrend_vs_1h": countertrend,
                 "ts": time.time(),
             })
     except Exception as exc:
