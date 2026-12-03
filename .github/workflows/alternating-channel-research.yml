@@ -6,6 +6,7 @@ on:
       - research/alternating-channel-detector
     paths:
       - "astra_bot/research/alternating_channel.py"
+      - "astra_bot/research/alternating_channel_backtest.py"
       - "scripts/research/alternating_channel_backtest.py"
       - "tests/research/test_alternating_channel_backtest.py"
       - ".github/workflows/alternating-channel-research.yml"
