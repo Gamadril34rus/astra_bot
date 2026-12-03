@@ -1,30 +1,5 @@
 {
   "positions": {
-    "ETH-USDT|short": {
-      "symbol": "ETH-USDT",
-      "side": "short",
-      "qty": "14.09685042",
-      "stop": "1663.0317364668376",
-      "tp": "1575.86978447321368",
-      "entry": "1607.87",
-      "leverage": 6,
-      "pending_verify": false,
-      "signal_id": "zeus_channel_boundary|ETH-USDT|short|1796299200000",
-      "ts": 1796314394.2765393,
-      "be_moved": false,
-      "initial_stop": "1663.0317364668376",
-      "tp_frac": "0.3",
-      "opened_at_ms": 1796314394276,
-      "plan_qty": "14.09685042",
-      "qty_ratio": 1.0,
-      "tp1": "1575.86978447321368",
-      "initial_stop_v1": true,
-      "tp_parity_v1": true,
-      "early_tp1": true,
-      "peak_low": "1618.87",
-      "migrate_stop_v1": true,
-      "current_regime": "RANGE"
-    },
     "HYPE-USDT|short": {
       "symbol": "HYPE-USDT",
       "side": "short",
@@ -42,7 +17,12 @@
       "opened_at_ms": 1796315018579,
       "plan_qty": "255.62551856",
       "qty_ratio": 1.0,
-      "tp1": "63.39532625520835"
+      "tp1": "63.39532625520835",
+      "initial_stop_v1": true,
+      "tp_parity_v1": true,
+      "early_tp1": true,
+      "peak_low": "66.094",
+      "current_regime": "RANGE"
     },
     "INJ-USDT|long": {
       "symbol": "INJ-USDT",
@@ -61,8 +41,14 @@
       "opened_at_ms": 1796315024670,
       "plan_qty": "1887.86144570",
       "qty_ratio": 1.0,
-      "tp1": "6.5633172870535692"
+      "tp1": "6.5633172870535692",
+      "initial_stop_v1": true,
+      "tp_parity_v1": true,
+      "early_tp1": true,
+      "peak_high": "6.300",
+      "be_earned": true,
+      "current_regime": "RANGE"
     }
   },
-  "ts": 1796315024.670153
+  "ts": 1796315579.237094
 }
