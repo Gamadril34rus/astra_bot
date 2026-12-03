@@ -43,13 +43,21 @@ class ChannelStructure:
             "alternating_touches": self.alternating_touches,
             "touch_sequence": list(self.touch_sequence),
             "width_pct": round(self.width_pct, 6),
-            "price_position": round(self.price_position, 4) if self.price_position is not None else None,
+            "price_position": (
+                round(self.price_position, 4)
+                if self.price_position is not None
+                else None
+            ),
             "bars": self.bars,
         }
 
 
 def _value(candle: Any, name: str) -> float:
-    raw = candle.get(name) if isinstance(candle, dict) else getattr(candle, name, None)
+    raw = (
+        candle.get(name)
+        if isinstance(candle, dict)
+        else getattr(candle, name, None)
+    )
     return float(raw)
 
 
@@ -63,7 +71,10 @@ def _line(points: list[tuple[int, float]]) -> tuple[float, float]:
     denom = sum((x - mx) ** 2 for x in xs)
     if denom <= 1e-12:
         return 0.0, my
-    slope = sum((x - mx) * (y - my) for x, y in zip(xs, ys, strict=True)) / denom
+    slope = sum(
+        (x - mx) * (y - my)
+        for x, y in zip(xs, ys, strict=True)
+    ) / denom
     return slope, my - slope * mx
 
 
@@ -178,7 +189,11 @@ def detect_alternating_channel(
     position = (price - lower_end) / width if width > 0 else None
     upper_count = sum(side == "upper" for _, side in best)
     lower_count = sum(side == "lower" for _, side in best)
-    accepted = len(best) >= min_alternating_touches and upper_count >= 1 and lower_count >= 1
+    accepted = (
+        len(best) >= min_alternating_touches
+        and upper_count >= 1
+        and lower_count >= 1
+    )
 
     return ChannelStructure(
         accepted=accepted,
