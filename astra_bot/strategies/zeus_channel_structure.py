@@ -20,6 +20,8 @@ class ChannelStructure:
     lower_intercept: float = 0.0
     upper_touches: int = 0
     lower_touches: int = 0
+    upper_probes: int = 0
+    lower_probes: int = 0
     alternating_touches: int = 0
     touch_sequence: tuple[str, ...] = ()
     width_pct: float = 0.0
@@ -36,6 +38,8 @@ class ChannelStructure:
             "lower_intercept": round(self.lower_intercept, 8),
             "upper_touches": self.upper_touches,
             "lower_touches": self.lower_touches,
+            "upper_probes": self.upper_probes,
+            "lower_probes": self.lower_probes,
             "alternating_touches": self.alternating_touches,
             "touch_sequence": list(self.touch_sequence),
             "width_pct": round(self.width_pct, 6),
@@ -95,6 +99,8 @@ def detect_alternating_channel(
     min_alternating_touches: int = 3,
     tolerance_atr: float = 0.25,
     tolerance_price_pct: float = 0.0015,
+    probe_atr_mult: float = 0.5,
+    probe_price_pct: float = 0.003,
 ) -> ChannelStructure:
     """Describe a channel across all supplied closed bars; never emits a trade."""
     n = len(candles)
@@ -127,15 +133,32 @@ def detect_alternating_channel(
     atr = _atr(candles)
     price = closes[-1]
     tolerance = max(atr * tolerance_atr, price * tolerance_price_pct)
-    upper_hits = [
-        i for i in hi_idx
-        if abs(highs[i] - (upper_intercept + upper_slope * i)) <= tolerance
-    ]
-    lower_hits = [
-        i for i in lo_idx
-        if abs(lows[i] - (lower_intercept + lower_slope * i)) <= tolerance
-    ]
-    events = sorted([(i, "upper") for i in upper_hits] + [(i, "lower") for i in lower_hits])
+    probe_tolerance = max(atr * probe_atr_mult, price * probe_price_pct)
+    upper_hits: list[int] = []
+    lower_hits: list[int] = []
+    upper_probes: list[int] = []
+    lower_probes: list[int] = []
+    for i in hi_idx:
+        line_price = upper_intercept + upper_slope * i
+        overshoot = highs[i] - line_price
+        if abs(overshoot) <= tolerance:
+            upper_hits.append(i)
+        elif 0 < overshoot <= probe_tolerance and closes[i] <= line_price + tolerance:
+            # Wick crossed the boundary, but the candle closed back inside.
+            upper_probes.append(i)
+    for i in lo_idx:
+        line_price = lower_intercept + lower_slope * i
+        overshoot = line_price - lows[i]
+        if abs(overshoot) <= tolerance:
+            lower_hits.append(i)
+        elif 0 < overshoot <= probe_tolerance and closes[i] >= line_price - tolerance:
+            lower_probes.append(i)
+    upper_events = upper_hits + upper_probes
+    lower_events = lower_hits + lower_probes
+    events = sorted(
+        [(i, "upper") for i in upper_events]
+        + [(i, "lower") for i in lower_events]
+    )
 
     # Repeated taps on the same side do not add confirmation. A same-side tap
     # restarts the candidate sequence; accepted runs are strictly alternating.
@@ -166,6 +189,8 @@ def detect_alternating_channel(
         lower_intercept=lower_intercept,
         upper_touches=len(upper_hits),
         lower_touches=len(lower_hits),
+        upper_probes=len(upper_probes),
+        lower_probes=len(lower_probes),
         alternating_touches=len(best),
         touch_sequence=tuple(side for _, side in best),
         width_pct=width_pct,
