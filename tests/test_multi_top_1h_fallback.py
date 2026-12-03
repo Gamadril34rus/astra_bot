@@ -65,6 +65,7 @@ def test_detect_prefers_2_when_3rd_not_flat():
 
 @pytest.mark.asyncio
 async def test_scan_1h_fallback_when_4h_silent(monkeypatch):
+    monkeypatch.setenv("ZEUS_MULTI_TOP_1H_FALLBACK", "1")
     h, l, c = _series_two_flat_tops()
     bars_1h = _candles_from_hlc(h, l, c, step_ms=3_600_000)
     # Last candle is still forming; the confirmed break is the previous bar.
