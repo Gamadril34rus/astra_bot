@@ -693,7 +693,6 @@ async def scan_symbol(
                     symbol,
                 )
                 return None
-            src_tf = "4h+1h_retest"
         except Exception as exc:
             logger.warning("arm feed: %s 1h retest confirmation failed: %s", symbol, type(exc).__name__)
             return None
@@ -739,6 +738,10 @@ async def scan_symbol(
         "neckline": br.neckline,
         "n_tops": br.n_tops,
         "tf": src_tf,
+        "confirmation_tf": "1h" if retest_confirmation is not None else None,
+        "confirmation_ts": (
+            int(retest_confirmation["bar_ts"]) if retest_confirmation is not None else None
+        ),
         "retest_confirmation": retest_confirmation,
         "zone_shadow": zone_ctx,
     }
