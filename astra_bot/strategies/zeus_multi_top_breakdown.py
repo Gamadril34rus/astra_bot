@@ -28,21 +28,32 @@ class BreakdownSignal:
 
 
 def _swing_highs(highs: Sequence[float], radius: int = 2) -> list[int]:
+    """Return confirmed swing highs, collapsing equal-high plateaus to one pivot.
+
+    A non-strict comparison on both sides marked every candle in a flat top as
+    a separate swing. Requiring strict superiority on the right keeps the
+    rightmost candle of an equal-high plateau as its single confirmed pivot.
+    """
     out: list[int] = []
     n = len(highs)
     for i in range(radius, n - radius):
         h = highs[i]
-        if all(h >= highs[j] for j in range(i - radius, i + radius + 1)):
+        left_ok = all(h >= highs[j] for j in range(i - radius, i))
+        right_ok = all(h > highs[j] for j in range(i + 1, i + radius + 1))
+        if left_ok and right_ok:
             out.append(i)
     return out
 
 
 def _swing_lows(lows: Sequence[float], radius: int = 2) -> list[int]:
+    """Return confirmed swing lows, collapsing equal-low plateaus to one pivot."""
     out: list[int] = []
     n = len(lows)
     for i in range(radius, n - radius):
         lo = lows[i]
-        if all(lo <= lows[j] for j in range(i - radius, i + radius + 1)):
+        left_ok = all(lo <= lows[j] for j in range(i - radius, i))
+        right_ok = all(lo < lows[j] for j in range(i + 1, i + radius + 1))
+        if left_ok and right_ok:
             out.append(i)
     return out
 
