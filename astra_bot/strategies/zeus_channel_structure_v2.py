@@ -111,11 +111,6 @@ def detect_alternating_body_channel(
     events: list[ChannelTouch] = []
     last_confirmed = len(candles) - pivot_radius
     for index in range(pivot_radius, last_confirmed):
-        neighbors = [
-            offset
-            for offset in range(index - pivot_radius, index + pivot_radius + 1)
-            if offset != index
-        ]
         left = range(index - pivot_radius, index)
         right = range(index + 1, index + pivot_radius + 1)
         left_highs = [body_highs[offset] for offset in left]
@@ -188,7 +183,9 @@ def detect_alternating_body_channel(
     steps = min(20, max(1, span))
     for step in range(steps + 1):
         index = first_index + span * step / steps
-        if upper_intercept + upper_slope * index <= lower_intercept + lower_slope * index:
+        upper_at_index = upper_intercept + upper_slope * index
+        lower_at_index = lower_intercept + lower_slope * index
+        if upper_at_index <= lower_at_index:
             return None
 
     midpoint = (upper + lower) / 2
