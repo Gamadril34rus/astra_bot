@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import itertools
+
 from types import SimpleNamespace
 
 from astra_bot.strategies.zeus_channel_structure_shadow import diagnose_body_channel
@@ -41,7 +43,7 @@ def test_body_channel_accepts_asymmetric_slopes_and_alternating_touches():
     assert result["upper_slope"] != result["lower_slope"]
     assert result["alternating_touches"] >= 3
     sides = [item["side"] for item in result["touch_sequence"]]
-    assert all(left != right for left, right in zip(sides, sides[1:]))
+    assert all(left != right for left, right in itertools.pairwise(sides))
     assert set(sides) == {"upper", "lower"}
 
 
