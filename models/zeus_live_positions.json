@@ -29,9 +29,9 @@
     "HYPE-USDT|short": {
       "symbol": "HYPE-USDT",
       "side": "short",
-      "qty": "256.5367",
+      "qty": 179.5757,
       "stop": "65.2676670",
-      "tp": "64.05098690",
+      "tp": "61.1901230",
       "entry": "65.333",
       "leverage": 6,
       "pending_verify": false,
@@ -43,12 +43,14 @@
       "tp_parity_v1": true,
       "be_earned": true,
       "tp_frac": "0.3",
-      "peak_low": "64.234",
+      "peak_low": "64.109",
       "tp1": "64.05098690",
       "current_regime": "RANGE",
       "initial_stop_v1": true,
       "early_tp1": true,
-      "early_tp_repair_v1": true
+      "early_tp_repair_v1": true,
+      "runner_tp_rr": 1.5,
+      "runner_tp_healed_v1": true
     },
     "ETH-USDT|long": {
       "symbol": "ETH-USDT",
@@ -71,7 +73,7 @@
       "initial_stop_v1": true,
       "tp_parity_v1": true,
       "early_tp1": true,
-      "peak_high": "1647.79",
+      "peak_high": "1649.24",
       "migrate_stop_v1": true,
       "current_regime": "RANGE"
     },
@@ -92,8 +94,13 @@
       "opened_at_ms": 1796256227232,
       "plan_qty": "708.25542523",
       "qty_ratio": 1.0,
-      "tp1": "70.9842780"
+      "tp1": "70.9842780",
+      "initial_stop_v1": true,
+      "tp_parity_v1": true,
+      "early_tp1": true,
+      "peak_high": "70.448",
+      "current_regime": "RANGE"
     }
   },
-  "ts": 1796256227.2322712
+  "ts": 1796256776.2656662
 }
