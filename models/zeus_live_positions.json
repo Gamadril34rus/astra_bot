@@ -17,7 +17,7 @@
       "tp_parity_v1": true,
       "be_earned": true,
       "tp_frac": "0.3",
-      "peak_low": "63.810",
+      "peak_low": "63.600",
       "tp1": "64.05098690",
       "current_regime": "RANGE",
       "initial_stop_v1": true,
@@ -33,7 +33,7 @@
       "stop": "1654.452800",
       "tp": "1680.20560000000030",
       "entry": "1652.80",
-      "leverage": 5,
+      "leverage": 6,
       "pending_verify": false,
       "signal_id": "zeus_channel_boundary|ETH-USDT|long|1796227200000",
       "ts": 1796259767.3001342,
@@ -46,7 +46,10 @@
       "peak_high": "1660.30",
       "current_regime": "RANGE",
       "tp1": "1658.469680000000090",
-      "migrate_stop_v1": true
+      "migrate_stop_v1": true,
+      "initial_stop_v1": true,
+      "early_tp1": true,
+      "early_tp_repair_v1": true
     },
     "SOL-USDT|long": {
       "symbol": "SOL-USDT",
@@ -89,7 +92,13 @@
       "opened_at_ms": 1796259838674,
       "plan_qty": "0.31722730",
       "qty_ratio": 1.0,
-      "tp1": "58078.01876999999780"
+      "tp1": "58078.01876999999780",
+      "initial_stop_v1": true,
+      "tp_parity_v1": true,
+      "early_tp1": true,
+      "peak_low": "59183.7",
+      "be_earned": true,
+      "current_regime": "WEAK_BEAR_TREND"
     },
     "INJ-USDT|long": {
       "symbol": "INJ-USDT",
@@ -108,8 +117,14 @@
       "opened_at_ms": 1796259844666,
       "plan_qty": "3226.79376020",
       "qty_ratio": 1.0,
-      "tp1": "6.24755540000000055"
+      "tp1": "6.24755540000000055",
+      "initial_stop_v1": true,
+      "tp_parity_v1": true,
+      "early_tp1": true,
+      "peak_high": "6.075",
+      "be_earned": true,
+      "current_regime": "RANGE"
     }
   },
-  "ts": 1796259844.6668606
+  "ts": 1796260345.8225822
 }
