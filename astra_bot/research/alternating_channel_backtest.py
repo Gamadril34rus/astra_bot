@@ -31,6 +31,7 @@ FUNDING = f"{BASE}/openApi/swap/v2/quote/fundingRate"
 INTERVALS = {"15m": 900_000, "1h": 3_600_000, "4h": 14_400_000}
 DEFAULT_SYMBOLS = ("BTC-USDT", "ETH-USDT", "SOL-USDT", "HYPE-USDT", "INJ-USDT")
 TAKER_ROUND_TRIP = 0.001
+PAPER_TP2_RR = 2.0
 REQUEST_INTERVAL_SECONDS = 1.0 / float(os.environ.get("BINGX_RESEARCH_QPS", "0.2"))
 MAX_HOLD_MS = 9 * 60 * 60 * 1000
 
@@ -337,12 +338,15 @@ def replay_symbol(
         diag = strategy.diagnose(_as_candles(closed_4h), current_price=price)
         old_candidate = None
         if diag.get("would_signal"):
-            old_candidate = (
-                str(diag["direction"]),
-                price,
-                float(diag["stop"]),
-                float(diag["target"]),
+            side = str(diag["direction"])
+            stop = float(diag["stop"])
+            risk = abs(price - stop)
+            target = (
+                price + risk * PAPER_TP2_RR
+                if side == "long"
+                else price - risk * PAPER_TP2_RR
             )
+            old_candidate = (side, price, stop, target)
         alt_candidate = (
             _new_channel_candidate(
                 structure,
@@ -419,6 +423,14 @@ def run(days: int, symbols: tuple[str, ...], output: Path) -> dict[str, Any]:
         "symbols": list(symbols),
         "fee_round_trip": TAKER_ROUND_TRIP,
         "max_hold_hours": 9,
+        "execution_model": {
+            "entry": "next 15m bar open",
+            "old_strategy_target": "2.0R, matching ZeusChannelBoundaryStrategy.evaluate",
+            "alternating_channel_target": "opposite fitted channel boundary",
+            "intrabar": "stop-first if stop and target touch the same 15m candle",
+            "slippage": "not modeled",
+            "live_exit_engine": "dynamic trailing/MAE/zone filters not modeled; this is an entry-edge screen",
+        },
         "alternating_structures_detected": structures,
         "variants": {},
     }
