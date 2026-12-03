@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from astra_bot.research.alternating_channel_backtest import (
+    _bias_aligned,
     _countertrend_confirmation,
     _simulate,
 )
@@ -38,3 +39,11 @@ def test_countertrend_confirmation_requires_closed_rejection_bar():
     ]
     assert _countertrend_confirmation(candles, 2, "long") is True
     assert _countertrend_confirmation(candles, 2, "short") is False
+
+
+
+def test_bias_alignment_maps_long_to_up_and_short_to_down():
+    assert _bias_aligned("up", "long") is True
+    assert _bias_aligned("down", "short") is True
+    assert _bias_aligned("down", "long") is False
+    assert _bias_aligned("up", "short") is False
