@@ -17,7 +17,8 @@ from astra_bot.strategies.zeus_channel_boundary import (
     ZeusChannelBoundaryConfig,
     ZeusChannelBoundaryStrategy,
 )
-from astra_bot.strategies.zeus_channel_structure import detect_alternating_channel\nfrom astra_bot.strategies.zeus_multi_top_breakdown import (
+from astra_bot.strategies.zeus_channel_structure import detect_alternating_channel
+from astra_bot.strategies.zeus_multi_top_breakdown import (
     detect_breakdown_from_ohlc,
     series_from_candles,
 )
