@@ -17,20 +17,21 @@
       "tp_parity_v1": true,
       "be_earned": true,
       "tp_frac": "0.3",
-      "peak_low": "63.546",
+      "peak_low": "63.29",
       "tp1": "64.05098690",
       "current_regime": "RANGE",
       "initial_stop_v1": true,
       "early_tp1": true,
       "early_tp_repair_v1": true,
       "runner_tp_rr": 1.5,
-      "runner_tp_healed_v1": true
+      "runner_tp_healed_v1": true,
+      "peak_high": "64.988"
     },
     "ETH-USDT|long": {
       "symbol": "ETH-USDT",
       "side": "long",
       "qty": "21.198",
-      "stop": "1657.367600000000050",
+      "stop": "1661.93520000000010",
       "tp": "1680.20560000000030",
       "entry": "1652.80",
       "leverage": 6,
@@ -43,13 +44,14 @@
       "tp_parity_v1": true,
       "be_earned": true,
       "tp_frac": "0.3",
-      "peak_high": "1668.78",
+      "peak_high": "1673.16",
       "current_regime": "RANGE",
       "tp1": "1658.469680000000090",
       "migrate_stop_v1": true,
       "initial_stop_v1": true,
       "early_tp1": true,
-      "early_tp_repair_v1": true
+      "early_tp_repair_v1": true,
+      "peak_low": "1644.0"
     },
     "SOL-USDT|long": {
       "symbol": "SOL-USDT",
@@ -79,7 +81,7 @@
       "symbol": "BTC-USDT",
       "side": "short",
       "qty": "0.3172273",
-      "stop": "61314.47142857143",
+      "stop": "61256.95714285714",
       "tp": "58078.01876999999780",
       "entry": "59326.5",
       "leverage": 6,
@@ -121,10 +123,10 @@
       "initial_stop_v1": true,
       "tp_parity_v1": true,
       "early_tp1": true,
-      "peak_high": "6.166",
+      "peak_high": "6.184",
       "be_earned": true,
       "current_regime": "RANGE"
     }
   },
-  "ts": 1796269985.4147968
+  "ts": 1796270630.250914
 }
