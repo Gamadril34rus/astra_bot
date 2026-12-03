@@ -575,6 +575,7 @@ async def scan_symbol(
     if bar_ts <= 0:
         logger.warning("arm feed: %s closed bar/live price missing - skip", symbol)
         return None
+    _journal_channel_structure_shadow(symbol, closed_series, bar_ts)
     try:
         sig = await strat.evaluate(symbol, closed_series, current_price=live_price)
     except Exception as exc:
