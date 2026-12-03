@@ -8,7 +8,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from math import isfinite
-from typing import Any, Sequence
+from collections.abc import Sequence
+from typing import Any
 
 
 @dataclass(frozen=True)
