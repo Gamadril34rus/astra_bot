@@ -7,6 +7,8 @@ lower boundaries independently, and requires alternating swing touches.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from itertools import combinations
+from statistics import median
 from typing import Any
 
 
@@ -62,20 +64,19 @@ def _value(candle: Any, name: str) -> float:
 
 
 def _line(points: list[tuple[int, float]]) -> tuple[float, float]:
+    """Theil-Sen line: median pairwise slope and median residual intercept."""
     if len(points) < 2:
         return 0.0, points[0][1] if points else 0.0
-    xs = [float(x) for x, _ in points]
-    ys = [y for _, y in points]
-    mx = sum(xs) / len(xs)
-    my = sum(ys) / len(ys)
-    denom = sum((x - mx) ** 2 for x in xs)
-    if denom <= 1e-12:
-        return 0.0, my
-    slope = sum(
-        (x - mx) * (y - my)
-        for x, y in zip(xs, ys, strict=True)
-    ) / denom
-    return slope, my - slope * mx
+    slopes = [
+        (y2 - y1) / (x2 - x1)
+        for (x1, y1), (x2, y2) in combinations(points, 2)
+        if x2 != x1
+    ]
+    if not slopes:
+        return 0.0, median(y for _, y in points)
+    slope = median(slopes)
+    intercept = median(y - slope * x for x, y in points)
+    return slope, intercept
 
 
 def _pivots(values: list[float], radius: int, *, high: bool) -> list[int]:
