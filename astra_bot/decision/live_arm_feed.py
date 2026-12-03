@@ -17,7 +17,7 @@ from astra_bot.strategies.zeus_channel_boundary import (
     ZeusChannelBoundaryConfig,
     ZeusChannelBoundaryStrategy,
 )
-from astra_bot.strategies.zeus_multi_top_breakdown import (
+from astra_bot.strategies.zeus_channel_structure import detect_alternating_channel\nfrom astra_bot.strategies.zeus_multi_top_breakdown import (
     detect_breakdown_from_ohlc,
     series_from_candles,
 )
@@ -661,7 +661,7 @@ async def scan_symbol(
             )
     except Exception as exc:
         logger.warning("arm feed: %s breakdown 4h failed: %s", symbol, type(exc).__name__)
-    if br is None:
+    if br is None and _allow_multi_top_1h_fallback():
         try:
             c1h = await fetch_candles(client, symbol, timeframe="1h", limit=120)
             if c1h and len(c1h) >= 30:
@@ -677,6 +677,11 @@ async def scan_symbol(
                         bar_ts = int(getattr(closed_1h[-1], "open_time", 0) or bar_ts)
         except Exception as exc:
             logger.warning("arm feed: %s breakdown 1h failed: %s", symbol, type(exc).__name__)
+    elif br is None:
+        logger.info(
+            "arm feed: %s multi-top 1h fallback disabled; awaiting 4h setup",
+            symbol,
+        )
     if br is None:
         logger.info(
             "arm feed fallback diagnostic: symbol=%s channel_reject=%s "
