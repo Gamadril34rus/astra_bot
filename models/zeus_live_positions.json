@@ -4,7 +4,7 @@
       "symbol": "INJ-USDT",
       "side": "long",
       "qty": "1147.70871988",
-      "stop": "5.701574",
+      "stop": "5.863714285714286",
       "tp": "6.7698982",
       "entry": "6.336",
       "leverage": 6,
@@ -17,8 +17,14 @@
       "opened_at_ms": 1796307171728,
       "plan_qty": "1147.70871988",
       "qty_ratio": 1.0,
-      "tp1": "6.7698982"
+      "tp1": "6.7698982",
+      "initial_stop_v1": true,
+      "tp_parity_v1": true,
+      "early_tp1": true,
+      "peak_high": "6.312",
+      "be_earned": true,
+      "current_regime": "RANGE"
     }
   },
-  "ts": 1796307171.72902
+  "ts": 1796307762.531326
 }
