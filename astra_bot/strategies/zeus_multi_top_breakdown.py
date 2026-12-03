@@ -254,6 +254,19 @@ def confirm_breakout_retest(
 
     tolerance = max(neckline * retest_floor_pct, atr * retest_atr_mult)
     max_chase = max(neckline * 0.004, atr * max_chase_atr)
+    # The current bar must be the FIRST post-break retest, not a later revisit.
+    for prior in candles[:-1]:
+        if timestamp_ms(prior) < int(breakout_close_time_ms):
+            continue
+        prior_hi = value(prior, "high")
+        prior_lo = value(prior, "low")
+        prior_close = value(prior, "close")
+        if side == "short":
+            if prior_hi >= neckline - tolerance or prior_close >= neckline:
+                return None
+        elif prior_lo <= neckline + tolerance or prior_close <= neckline:
+            return None
+
     hi, lo, close = highs[-1], lows[-1], closes[-1]
 
     if side == "short":
