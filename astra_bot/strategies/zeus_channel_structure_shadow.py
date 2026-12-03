@@ -52,9 +52,12 @@ def _pivot_indices(values: list[float], *, high: bool, radius: int = 2) -> list[
     for i in range(radius, len(values) - radius):
         window = values[i - radius : i + radius + 1]
         value = values[i]
-        if high and value >= max(window) and value > max(window[:radius]):
-            out.append(i)
-        elif not high and value <= min(window) and value < min(window[:radius]):
+        is_pivot = (
+            high and value >= max(window) and value > max(window[:radius])
+        ) or (
+            not high and value <= min(window) and value < min(window[:radius])
+        )
+        if is_pivot:
             out.append(i)
     return out
 
