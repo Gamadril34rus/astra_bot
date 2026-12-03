@@ -113,8 +113,27 @@ async def test_scan_prefers_4h_when_present(monkeypatch):
     )
     bars.append(forming)
 
+    breakout_close_ms = bars[-2].open_time + 14_400_000
+    first_1h_open = breakout_close_ms - 15 * 3_600_000
+    bars_1h = [
+        SimpleNamespace(
+            open=96.0, high=97.0, low=95.0, close=96.0,
+            open_time=first_1h_open + i * 3_600_000,
+        )
+        for i in range(16)
+    ]
+    bars_1h[-1] = SimpleNamespace(
+        open=96.1, high=96.6, low=95.8, close=96.2,
+        open_time=breakout_close_ms,
+    )
+    forming_1h = SimpleNamespace(
+        open=96.2, high=96.4, low=95.9, close=96.1,
+        open_time=breakout_close_ms + 3_600_000,
+    )
+    bars_1h.append(forming_1h)
+
     async def fake_candles(client, symbol, *, timeframe="4h", limit=120):
-        return bars
+        return bars if timeframe == "4h" else bars_1h
 
     class Silent:
         async def evaluate(self, symbol, series, current_price=None):
@@ -125,6 +144,8 @@ async def test_scan_prefers_4h_when_present(monkeypatch):
     row = await scan_symbol(MagicMock(), "BTC-USDT", strategy=Silent())
     assert row is not None
     assert row.get("tf") == "4h"
+    assert row.get("confirmation_tf") == "1h"
+    assert row["confirmation_ts"] == breakout_close_ms
     assert row["retest_ts"] == bars[-2].open_time
     assert row["entry"] == pytest.approx(96.0)
 
