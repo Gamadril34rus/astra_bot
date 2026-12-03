@@ -198,11 +198,18 @@ def diagnose_body_channel(
     out["near_lower"] = near_lower
     if near_upper and not near_lower:
         out["direction"] = "short"
+        if closes[-1] >= opens[-1] or body_highs[-1] < upper_now - 2 * tolerance:
+            out["reject_reason"] = "no_bearish_boundary_reaction"
+            return out
     elif near_lower and not near_upper:
         out["direction"] = "long"
+        if closes[-1] <= opens[-1] or body_lows[-1] > lower_now + 2 * tolerance:
+            out["reject_reason"] = "no_bullish_boundary_reaction"
+            return out
     else:
         out["reject_reason"] = "middle_or_ambiguous_channel"
         return out
+    out["reaction_confirmed"] = True
     out["candidate_at_boundary"] = True
     out["reject_reason"] = ""
     return out
