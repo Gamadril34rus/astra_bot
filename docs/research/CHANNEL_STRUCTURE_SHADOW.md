@@ -18,7 +18,9 @@ both sides.
   cutoff. The current feed supplies a finite 4h snapshot, so this is not a claim
   of unlimited exchange history.
 - Detect confirmed local swing highs/lows with a two-bar pivot radius.
-- Fit upper and lower boundaries independently; slopes need not match.
+- Fit upper and lower boundaries independently with Theil-Sen median pairwise
+  slopes and median intercepts; slopes need not match. This reduces sensitivity
+  to one extreme pivot compared with ordinary least squares.
 - Require the two boundaries to remain ordered at the start and end.
 - Count only a longest strictly alternating sequence of upper/lower swing
   touches. Repeated same-side taps restart the sequence.
@@ -28,9 +30,9 @@ both sides.
 
 ## Current limitations / next research gate
 
-This is a geometry detector, not a validated trading edge. Linear regression
-over all pivots can still be distorted by outliers or regime changes; a later
-iteration should compare robust fits and alternative near-miss tolerances. Synthetic
+This is a geometry detector, not a validated trading edge. The robust fit can still be distorted by multiple outliers or regime changes;
+a later iteration should compare pivot-selection rules and alternative
+near-miss tolerances. Synthetic
 unit tests prove only the detector's stated mechanics. Before any signal-path
 use, run a timestamp-safe BingX USDT-M candle replay with fees, funding,
 slippage, walk-forward splits and symbol/direction breakdown. No live setting
