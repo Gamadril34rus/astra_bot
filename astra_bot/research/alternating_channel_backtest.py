@@ -31,6 +31,7 @@ FUNDING = f"{BASE}/openApi/swap/v2/quote/fundingRate"
 INTERVALS = {"15m": 900_000, "1h": 3_600_000, "4h": 14_400_000}
 DEFAULT_SYMBOLS = ("BTC-USDT", "ETH-USDT", "SOL-USDT", "HYPE-USDT", "INJ-USDT")
 TAKER_ROUND_TRIP = 0.001
+REQUEST_INTERVAL_SECONDS = 1.0 / float(os.environ.get("BINGX_RESEARCH_QPS", "0.2"))
 MAX_HOLD_MS = 9 * 60 * 60 * 1000
 
 
@@ -41,18 +42,21 @@ def _request_json(session: requests.Session, url: str, params: dict[str, Any]) -
             response = session.get(url, params=params, timeout=30)
             response.raise_for_status()
             payload = response.json()
-            if int(payload.get("code", -1)) == 0:
+            code = int(payload.get("code", -1))
+            if code == 0:
+                time.sleep(REQUEST_INTERVAL_SECONDS)
                 return payload
             message = str(payload.get("msg") or payload)
-            if "100410" in message or "too frequent" in message.lower():
-                time.sleep((5, 15, 60)[min(attempt, 2)])
+            if code == 100410 or "100410" in message or "too frequent" in message.lower():
+                if attempt == 3:
+                    raise RuntimeError(f"BingX endpoint cooldown retries exhausted: {message}")
+                time.sleep(300.0)
                 continue
             raise RuntimeError(f"BingX API error: {message}")
         except (requests.RequestException, ValueError) as exc:
             last_error = exc
             time.sleep((1, 3, 8, 15)[attempt])
     raise RuntimeError(f"BingX request failed after retries: {last_error}")
-
 
 def fetch_klines(
     session: requests.Session, symbol: str, interval: str, start_ms: int, end_ms: int
@@ -88,7 +92,6 @@ def fetch_klines(
                 "close": float(item["close"]),
             }
         cursor = page_end + 1
-        time.sleep(0.15)
     return [rows[key] for key in sorted(rows)]
 
 
