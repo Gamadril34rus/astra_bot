@@ -188,8 +188,12 @@ def diagnose_body_channel(
         out["reject_reason"] = "invalid_current_price"
         return out
     width_abs = upper_now - lower_now
-    near_upper = price >= upper_now - near_width_frac * width_abs
-    near_lower = price <= lower_now + near_width_frac * width_abs
+    near_upper = (
+        upper_now - near_width_frac * width_abs <= price <= upper_now + tolerance
+    )
+    near_lower = (
+        lower_now - tolerance <= price <= lower_now + near_width_frac * width_abs
+    )
     out["near_upper"] = near_upper
     out["near_lower"] = near_lower
     if near_upper and not near_lower:
