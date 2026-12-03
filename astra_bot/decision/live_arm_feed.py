@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import time
 from pathlib import Path
 from typing import Any
@@ -18,6 +19,7 @@ from astra_bot.strategies.zeus_channel_boundary import (
     ZeusChannelBoundaryStrategy,
 )
 from astra_bot.strategies.zeus_multi_top_breakdown import (
+    confirm_breakout_retest,
     detect_breakdown_from_ohlc,
     series_from_candles,
 )
@@ -137,6 +139,12 @@ async def fetch_candles(
     limit: int = CANDLE_LIMIT,
 ) -> list:
     return await client.get_candles(symbol, timeframe, limit=limit)
+
+
+def _allow_multi_top_1h_fallback() -> bool:
+    """Keep the lower-timeframe pattern fallback opt-in until OOS validated."""
+    value = (os.getenv("ZEUS_MULTI_TOP_1H_FALLBACK") or "0").strip().lower()
+    return value in {"1", "true", "yes", "on"}
 
 
 def _channel_strategy() -> ZeusChannelBoundaryStrategy:
@@ -649,19 +657,46 @@ async def scan_symbol(
                 pass
     except Exception as exc:
         logger.warning("arm feed: %s diagnose shadow failed: %s", symbol, type(exc).__name__)
-    # Owner 30.10: multi-top/bottom breakdown (missed BTC dump after 2-3 tops).
-    # Prefer 4h structure; if silent, 1h fallback catches intra-4h continuations.
+    # 4h multi-top/bottom is the structural setup. Do not enter on the
+    # breakout close: require a closed 1h retest/rejection before arming.
+    # The independent 1h pattern fallback remains explicit opt-in only.
     br = None
     src_tf = "4h"
+    retest_confirmation = None
+    four_hour_setup_found = False
     try:
         if len(closed_series) >= 30:
             highs, lows, closes = series_from_candles(closed_series)
             br = detect_breakdown_from_ohlc(
                 highs, lows, closes, entry_price=live_price,
             )
+            four_hour_setup_found = br is not None
     except Exception as exc:
         logger.warning("arm feed: %s breakdown 4h failed: %s", symbol, type(exc).__name__)
-    if br is None:
+    if br is not None:
+        try:
+            c1h = await fetch_candles(client, symbol, timeframe="1h", limit=120)
+            closed_1h = list(c1h[:-1]) if c1h and len(c1h) > 1 else list(c1h or [])
+            raw_bar_ts = int(_candle_value(closed_series[-1], "open_time") or bar_ts)
+            bar_ts_4h = raw_bar_ts * 1000 if raw_bar_ts < 10_000_000_000 else raw_bar_ts
+            retest_confirmation = confirm_breakout_retest(
+                closed_1h,
+                side=br.side,
+                neckline=br.neckline,
+                breakout_close_time_ms=bar_ts_4h + 14_400_000,
+                entry_price=live_price,
+            )
+            if retest_confirmation is None:
+                logger.info(
+                    "arm feed: %s 4h multi-top setup awaiting 1h retest/rejection",
+                    symbol,
+                )
+                return None
+            src_tf = "4h+1h_retest"
+        except Exception as exc:
+            logger.warning("arm feed: %s 1h retest confirmation failed: %s", symbol, type(exc).__name__)
+            return None
+    elif not four_hour_setup_found and _allow_multi_top_1h_fallback():
         try:
             c1h = await fetch_candles(client, symbol, timeframe="1h", limit=120)
             if c1h and len(c1h) >= 30:
@@ -673,10 +708,12 @@ async def scan_symbol(
                         entry_price=_candle_value(c1h[-1], "close"),
                     )
                     if br is not None:
-                        src_tf = "1h"
+                        src_tf = "1h_opt_in"
                         bar_ts = int(getattr(closed_1h[-1], "open_time", 0) or bar_ts)
         except Exception as exc:
-            logger.warning("arm feed: %s breakdown 1h failed: %s", symbol, type(exc).__name__)
+            logger.warning("arm feed: %s breakdown 1h fallback failed: %s", symbol, type(exc).__name__)
+    elif not four_hour_setup_found:
+        logger.info("arm feed: %s multi-top 1h fallback disabled", symbol)
     if br is None:
         logger.info(
             "arm feed fallback diagnostic: symbol=%s channel_reject=%s "
@@ -701,6 +738,7 @@ async def scan_symbol(
         "neckline": br.neckline,
         "n_tops": br.n_tops,
         "tf": src_tf,
+        "retest_confirmation": retest_confirmation,
         "zone_shadow": zone_ctx,
     }
     cached_zone = _ZONE_CACHE.get(symbol)
