@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from itertools import pairwise
 from types import SimpleNamespace
 
 from astra_bot.research.alternating_channel import detect_alternating_channel
@@ -39,7 +40,7 @@ def test_detects_asymmetric_sloped_channel_with_alternating_body_touches():
     assert result["lower_touch_count"] >= 3
     assert abs(result["upper_slope"] - result["lower_slope"]) > 0.01
     sides = [item["side"] for item in result["touches"]]
-    assert all(left != right for left, right in zip(sides, sides[1:]))
+    assert all(left != right for left, right in pairwise(sides))
 
 
 def test_accepts_near_miss_inside_atr_tolerance():
