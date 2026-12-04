@@ -14,7 +14,7 @@ This module ports the indicator inventory from the Grok transfer package into AS
 
 Pass candles in chronological or timestamp-sortable form. Each candle must contain positive `open`, `high`, `low`, and `close`; `volume` is optional. For a point-in-time decision, every candle must also contain `close_time`. A candle is included only when `close_time <= decision_time`.
 
-At least 250 closed candles are required. This is deliberate: MA200 must be present, and the warm-up is less dependent on the arbitrary start of the sample. Missing history raises an error instead of silently turning MA200 into Neutral.
+At least 1,000 closed candles are required. This is deliberate: MA200 must be present and EMA200 needs roughly five periods of history to reduce initialization bias. Missing history raises an error instead of silently turning MA200 into Neutral.
 
 ## Indicator inventory
 
