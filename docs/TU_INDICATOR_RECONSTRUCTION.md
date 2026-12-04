@@ -5,7 +5,7 @@ This module ports the indicator inventory from the Grok transfer package into AS
 ## Scope
 
 - Input: caller-supplied BingX USDT-M perpetual OHLCV candles.
-- Output: 27 indicator rows: 12 simple/exponential moving averages and 15 technical-indicator rows.
+- Output: 27 indicator rows: 14 moving averages (SMA/EMA/HMA) and 13 technical-indicator rows.
 - Every row contains a value, a status, a group, its parameters, and a formula description. The manifest includes the last closed candle timestamp and a hash of the exact OHLCV snapshot.
 - The snapshot summary is explicitly a hypothesis. Traders Union's exact weights and Forecast aggregation are unpublished.
 - No exchange fetch, credentials, order placement, signal routing, leverage, sizing, or REAL/VST setting is part of this module.
