@@ -59,7 +59,7 @@ def test_decision_time_requires_close_time_metadata() -> None:
     rows = make_candles()
     for row in rows:
         row.pop("close_time")
-    with pytest.raises(ValueError, match="close_time_required"):
+    with pytest.raises(ValueError, match="close_time_required_for_closed_candle_guard"):
         calculate_indicators(rows, decision_time="2026-01-20T00:00:00Z")
 
 
