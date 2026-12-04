@@ -10,6 +10,7 @@ from astra_bot.research.tu_indicator_reconstruction import (
     calculate_indicators,
     summarise,
     _rsi,
+    _wilder,
 )
 
 
@@ -184,3 +185,10 @@ def test_stochrsi_returns_smoothed_d_line_not_only_k() -> None:
     assert result.params == {"period": 14, "k": 3, "d": 3}
     assert "%D=SMA(%K,3)" in result.formula
     assert abs(float(expected_d.iloc[-1]) - float(expected_k.iloc[-1])) > 1e-6
+
+def test_wilder_smoothing_uses_sma_seed_then_classic_recurrence() -> None:
+    values = pd.Series([float("nan"), 1.0, 2.0, 3.0, 4.0])
+    result = _wilder(values, 3)
+    assert result.iloc[:3].isna().all()
+    assert result.iloc[3] == pytest.approx(2.0)
+    assert result.iloc[4] == pytest.approx(8.0 / 3.0)
