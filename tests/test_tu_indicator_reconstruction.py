@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 
 import pandas as pd
+import pytest
 
 from astra_bot.research.tu_indicator_reconstruction import (
     _adx,
@@ -12,7 +13,6 @@ from astra_bot.research.tu_indicator_reconstruction import (
     calculate_indicators,
     summarise,
 )
-import pytest
 
 
 def make_candles(count: int = 1100) -> list[dict[str, object]]:
