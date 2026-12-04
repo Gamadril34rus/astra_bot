@@ -76,3 +76,17 @@ def test_analysis_manifest_matches_closed_snapshot() -> None:
     assert result["manifest"]["closed_candle_count"] == len(rows) - 1
     assert len(result["indicators"]) == 27
     assert len(result["manifest"]["sha256"]) == 64
+
+
+
+@pytest.mark.parametrize("multiplier", [1, 1000])
+def test_unix_seconds_and_milliseconds_are_normalized(multiplier: int) -> None:
+    rows = make_candles()
+    for row in rows:
+        opened = datetime.fromisoformat(str(row["timestamp"])).timestamp()
+        closed = datetime.fromisoformat(str(row["close_time"])).timestamp()
+        row["timestamp"] = int(opened * multiplier)
+        row["close_time"] = int(closed * multiplier)
+    decision = rows[-2]["close_time"]
+    result = calculate_indicators(rows, decision_time=decision)
+    assert len(result) == 27
