@@ -37,6 +37,12 @@ def test_complete_indicator_panel_and_explicit_groups() -> None:
     assert summary["moving_averages"]["total"] == 12
     assert summary["technical_indicators"]["total"] == 15
     assert summary["is_official_tu_formula"] is False
+    assert summary["aggregation"] == "not_calculated_correlated_indicators_are_not_independent_votes"
+    by_name = {item.name: item for item in results}
+    assert by_name["MACD"].params == {"fast": 12, "slow": 26, "signal": 6}
+    assert by_name["PPO"].params == {"fast": 6, "slow": 9}
+    assert by_name["MACD"].formula
+    assert by_name["PPO"].formula
     assert sum(summary["provider_comparable_counts"]["moving_averages"].values()) == 12
     assert sum(summary["provider_comparable_counts"]["indicators"].values()) == 15
     assert all(item.value is not None for item in results)
@@ -76,6 +82,7 @@ def test_analysis_manifest_matches_closed_snapshot() -> None:
     assert result["manifest"]["closed_candle_count"] == len(rows) - 1
     assert len(result["indicators"]) == 27
     assert len(result["manifest"]["sha256"]) == 64
+    assert result["manifest"]["last_closed_candle_time_utc"] == rows[-2]["close_time"]
 
 
 
