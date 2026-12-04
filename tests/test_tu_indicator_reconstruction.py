@@ -201,5 +201,5 @@ def test_adx_does_not_seed_until_directional_movement_is_warmed_up() -> None:
     adx, plus_di, minus_di = _adx(high, low, close)
     assert adx.iloc[:26].isna().all()
     assert adx.iloc[26] == pytest.approx(0.0)
-    assert plus_di.iloc[12].isna()
-    assert minus_di.iloc[12].isna()
+    assert pd.isna(plus_di.iloc[12])
+    assert pd.isna(minus_di.iloc[12])
