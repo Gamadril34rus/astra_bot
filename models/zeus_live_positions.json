@@ -7,7 +7,7 @@
       "stop": "1554.324120",
       "tp": "1505.18603907291701",
       "entry": "1555.88",
-      "leverage": 5,
+      "leverage": 6,
       "pending_verify": false,
       "signal_id": "zeus_channel_boundary|ETH-USDT|short|1796385600000",
       "ts": 1796416358.304989,
@@ -20,8 +20,11 @@
       "peak_low": "1525.01",
       "current_regime": "WEAK_BEAR_TREND",
       "tp1": "1505.18603907291701",
-      "migrate_stop_v1": true
+      "migrate_stop_v1": true,
+      "initial_stop_v1": true,
+      "early_tp1": true,
+      "early_tp_repair_v1": true
     }
   },
-  "ts": 1796416384.4472358
+  "ts": 1796416958.3964603
 }
