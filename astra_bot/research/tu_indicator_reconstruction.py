@@ -221,10 +221,12 @@ def calculate_indicators(candles: Iterable[Any], *, decision_time: Any | None = 
     stoch_max = rsi_series.rolling(14).max()
     stoch_range = stoch_max - stoch_min
     stoch_raw = ((rsi_series - stoch_min) / stoch_range.replace(0, np.nan) * 100).mask(stoch_range == 0, 50.0)
-    stoch = stoch_raw.rolling(3).mean().iloc[-1]
+    stoch_k = stoch_raw.rolling(3).mean()
+    stoch_d = stoch_k.rolling(3).mean()
+    stoch = stoch_d.iloc[-1]
     status = _threshold(stoch, 20, 80)
     add("StochRSI", "oscillators", {"period": 14, "k": 3, "d": 3}, stoch, status,
-        "100*(RSI14 - rolling_min(RSI14,14))/(rolling_max(RSI14,14)-rolling_min); displayed value is SMA3 of raw %K")
+        "raw %K=100*(RSI14-LLV(RSI14,14))/(HHV(RSI14,14)-LLV); smoothed %K=SMA(raw %K,3); displayed %D=SMA(%K,3)")
 
     typical = (high + low + close) / 3
     tp_sma = _sma(typical, 20)
