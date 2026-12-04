@@ -147,7 +147,10 @@ def _normalise(candles: Iterable[Any], *, default_timeframe: str | None = None) 
     if frame["timestamp"].notna().all():
         frame["timestamp"] = _utc_datetime(frame["timestamp"])
         frame = frame.sort_values("timestamp").drop_duplicates("timestamp", keep="last")
-    frame["volume"] = pd.to_numeric(frame.get("volume", 0), errors="coerce").fillna(0.0)
+    if "volume" not in frame:
+        frame["volume"] = 0.0
+    else:
+        frame["volume"] = pd.to_numeric(frame["volume"], errors="coerce").fillna(0.0)
     if "close_time" in frame and frame["close_time"].notna().all():
         frame["close_time"] = _utc_datetime(frame["close_time"])
     return frame.reset_index(drop=True)
