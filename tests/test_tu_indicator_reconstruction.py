@@ -149,4 +149,4 @@ def test_analysis_derives_close_time_for_bingx_archive_rows() -> None:
         archive_rows, symbol="BTC-USDT", timeframe="1h", decision_time=decision
     )
     assert result["manifest"]["closed_candle_count"] == len(rows)
-    assert result["manifest"]["last_closed_candle_time_utc"].startswith("2026-01-")
+    assert result["manifest"]["last_closed_candle_time_utc"] == "2026-02-15T20:00:00+00:00"
