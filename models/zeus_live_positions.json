@@ -1,4 +1,43 @@
 {
-  "positions": {},
-  "ts": 1796340779.7503772
+  "positions": {
+    "SOL-USDT|short": {
+      "symbol": "SOL-USDT",
+      "side": "short",
+      "qty": "269.186864",
+      "stop": "71.56251500914118",
+      "tp": "67.4278667449723510",
+      "entry": "68.860",
+      "leverage": 6,
+      "pending_verify": false,
+      "signal_id": "zeus_channel_boundary|SOL-USDT|short|1796328000000",
+      "ts": 1796342591.0071843,
+      "be_moved": false,
+      "initial_stop": "71.56251500914118",
+      "tp_frac": "0.3",
+      "opened_at_ms": 1796342591007,
+      "plan_qty": "269.18686400",
+      "qty_ratio": 1.0,
+      "tp1": "67.4278667449723510"
+    },
+    "HYPE-USDT|short": {
+      "symbol": "HYPE-USDT",
+      "side": "short",
+      "qty": "276.01030847",
+      "stop": "67.86202604124152",
+      "tp": "63.8304356773171640",
+      "entry": "65.150",
+      "leverage": 6,
+      "pending_verify": false,
+      "signal_id": "zeus_channel_boundary|HYPE-USDT|short|1796328000000",
+      "ts": 1796342598.9612415,
+      "be_moved": false,
+      "initial_stop": "67.86202604124152",
+      "tp_frac": "0.3",
+      "opened_at_ms": 1796342598961,
+      "plan_qty": "276.01030847",
+      "qty_ratio": 1.0,
+      "tp1": "63.8304356773171640"
+    }
+  },
+  "ts": 1796342598.961257
 }
