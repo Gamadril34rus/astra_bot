@@ -43,7 +43,7 @@ def test_complete_indicator_panel_and_explicit_groups() -> None:
 
 
 def test_insufficient_history_for_ma200_is_rejected() -> None:
-    with pytest.raises(ValueError, match="need_at_least_250_closed_candles"):
+    with pytest.raises(ValueError, match="need_at_least_1000_closed_candles"):
         calculate_indicators(make_candles(200))
 
 
