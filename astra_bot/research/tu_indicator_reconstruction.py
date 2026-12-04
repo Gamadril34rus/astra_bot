@@ -46,7 +46,27 @@ def _ema(series: pd.Series, period: int) -> pd.Series:
 
 
 def _wilder(series: pd.Series, period: int) -> pd.Series:
-    return series.ewm(alpha=1 / period, adjust=False, min_periods=period).mean()
+    """Wilder smoothing seeded by the SMA of the first period valid values."""
+    if period < 1:
+        raise ValueError("wilder_period_must_be_positive")
+    values = pd.to_numeric(series, errors="coerce").to_numpy(dtype=float)
+    output = np.full(len(values), np.nan, dtype=float)
+    seed_values: list[float] = []
+    previous: float | None = None
+
+    for index, value in enumerate(values):
+        if not np.isfinite(value):
+            continue
+        if previous is None:
+            seed_values.append(float(value))
+            if len(seed_values) == period:
+                previous = float(np.mean(seed_values))
+                output[index] = previous
+            continue
+        previous = (previous * (period - 1) + float(value)) / period
+        output[index] = previous
+
+    return pd.Series(output, index=series.index, name=series.name)
 
 
 def _tr(high: pd.Series, low: pd.Series, close: pd.Series) -> pd.Series:
