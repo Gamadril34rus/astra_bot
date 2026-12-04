@@ -40,6 +40,8 @@ python-dotenv>=1.2.4
 
 # FastAPI for Render Web Service
 fastapi>=0.162.0,<0.165.0
+# FastAPI telemetry still calls the pre-1.46 get_logger positional signature.
+opentelemetry-api>=1.38.0,<1.46.0
 uvicorn>=0.53.0
 
 # Monitoring
