@@ -6,7 +6,7 @@ This module ports the indicator inventory from the Grok transfer package into AS
 
 - Input: caller-supplied BingX USDT-M perpetual OHLCV candles.
 - Output: 27 indicator rows: 12 simple/exponential moving averages and 15 technical-indicator rows.
-- Every row contains a value, a status, a group, and its parameters.
+- Every row contains a value, a status, a group, its parameters, and a formula description. The manifest includes the last closed candle timestamp and a hash of the exact OHLCV snapshot.
 - The snapshot summary is explicitly a hypothesis. Traders Union's exact weights and Forecast aggregation are unpublished.
 - No exchange fetch, credentials, order placement, signal routing, leverage, sizing, or REAL/VST setting is part of this module.
 
@@ -19,15 +19,19 @@ At least 1,000 closed candles are required. This is deliberate: MA200 must be pr
 ## Indicator inventory
 
 - Moving averages: SMA and EMA 5, 10, 20, 50, 100, 200.
-- Oscillators / technical indicators: RSI(14), MACD(12,26,9), StochRSI(14,3,3), CCI(20), Williams %R(14), Momentum(20), Ultimate Oscillator(7,14,28), Awesome Oscillator(5,34), PPO(12,26,9), HMA(5), HMA(9), ADX(14), Bull Power(13), Bear Power(13), Ichimoku(9,26,52).
+- Impulse: MACD(12,26,6), Momentum(20), PPO(6,9), Awesome Oscillator(5,34).
+- Oscillators: RSI(14), Williams %R(14), StochRSI(14), CCI(20), Ultimate Oscillator(7,14,28).
+- Trend strength: ADX(14), Bull Power(13), Bear Power(13).
+- Cloud/context: Ichimoku(9,26,52).
+- Trend / averages: SMA and EMA 5, 10, 20, 50, 100, 200; HMA 5 and 9.
 
 Wilder smoothing is used for RSI and directional movement. HMA uses weighted moving averages. The visible Ichimoku cloud at the decision candle uses spans calculated 26 candles earlier and projected forward; no future Chikou value is used.
 
 ## Status and aggregation caveats
 
-Status thresholds are conventional approximations, not verified TU source code. For example, RSI uses 70/30 zones, StochRSI 80/20, CCI +100/-100, Williams %R -20/-80, and ADX below 20 is Neutral. Other indicators use directional comparisons.
+The periods above follow the ASTRA TU research specification. The StochRSI smoothing defaults (3/3), indicator status thresholds, and some signal interpretations remain explicit assumptions until verified against TU's displayed settings. Status thresholds are conventional approximations, not verified TU source code. For example, RSI uses 70/30 zones, StochRSI 80/20, CCI +100/-100, Williams %R -20/-80, and ADX below 20 is Neutral. Other indicators use directional comparisons.
 
-The overall hypothesis counts Oversold with Buy and Overbought with Sell, then requires a lead greater than two votes. This is a transparent research baseline only; do not describe it as TU's official Forecast.
+No combined Forecast is produced. Correlated impulse indicators (MACD, PPO, Momentum, and AO) are not independent votes; counts are reported by TU-comparable panel only. Market direction, risk, sentiment, and structure must remain separate blocks.
 
 ## Validation still required
 
