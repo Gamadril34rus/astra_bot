@@ -1,6 +1,6 @@
 # TU indicator reconstruction (research only)
 
-This module ports the indicator inventory from the Grok transfer package into ASTRA as a calculation library. It is not connected to the live signal path.
+This module implements the ASTRA TU research specification as a calculation library. It is an independent approximation, not a verified copy of TU's private implementation. It is not connected to the live signal path.
 
 ## Scope
 
