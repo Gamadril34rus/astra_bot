@@ -133,3 +133,20 @@ def test_flat_market_keeps_rsi_and_stochrsi_neutral() -> None:
     assert by_name["StochRSI"].value == 50.0
     assert by_name["StochRSI"].status == "Neutral"
     assert all(item.formula for item in by_name.values())
+
+
+
+def test_analysis_derives_close_time_for_bingx_archive_rows() -> None:
+    rows = make_candles()
+    start_ms = 1_767_225_600_000
+    archive_rows = [{
+        "open_time": start_ms + index * 3_600_000,
+        "open": row["open"], "high": row["high"], "low": row["low"],
+        "close": row["close"], "volume": row["volume"],
+    } for index, row in enumerate(rows)]
+    decision = start_ms + len(rows) * 3_600_000
+    result = analyse(
+        archive_rows, symbol="BTC-USDT", timeframe="1h", decision_time=decision
+    )
+    assert result["manifest"]["closed_candle_count"] == len(rows)
+    assert result["manifest"]["last_closed_candle_time_utc"].startswith("2026-01-")
