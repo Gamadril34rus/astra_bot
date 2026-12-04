@@ -140,6 +140,12 @@ def test_flat_market_keeps_rsi_and_stochrsi_neutral() -> None:
     assert by_name["RSI"].status == "Neutral"
     assert by_name["StochRSI"].value == 50.0
     assert by_name["StochRSI"].status == "Neutral"
+    assert by_name["CCI"].value == 0.0
+    assert by_name["CCI"].status == "Neutral"
+    assert by_name["Williams%R"].value == -50.0
+    assert by_name["Williams%R"].status == "Neutral"
+    assert by_name["ADX"].value == 0.0
+    assert by_name["ADX"].status == "Neutral"
     assert all(item.formula for item in by_name.values())
 
 
