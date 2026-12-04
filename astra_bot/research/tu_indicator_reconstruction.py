@@ -192,9 +192,8 @@ def calculate_indicators(candles: Iterable[Any], *, decision_time: Any | None = 
 
     rsi = _rsi(close).iloc[-1]
     status = _threshold(rsi, 30, 70)
-    if status == "Neutral":
-        status = "Buy" if rsi >= 50 else "Sell"
-    add("RSI", "oscillators", {"period": 14}, rsi, status)
+    add("RSI", "oscillators", {"period": 14}, rsi, status,
+        "100 - 100/(1 + WilderAvgGain(14)/WilderAvgLoss(14))")
 
     macd = _ema(close, 12) - _ema(close, 26)
     macd_signal = _ema(macd, 6)
@@ -206,25 +205,22 @@ def calculate_indicators(candles: Iterable[Any], *, decision_time: Any | None = 
     stoch_raw = (rsi_series - rsi_series.rolling(14).min()) / (rsi_series.rolling(14).max() - rsi_series.rolling(14).min()).replace(0, np.nan) * 100
     stoch = stoch_raw.rolling(3).mean().iloc[-1]
     status = _threshold(stoch, 20, 80)
-    if status == "Neutral":
-        status = "Buy" if stoch >= 50 else "Sell"
-    add("StochRSI", "oscillators", {"period": 14, "k": 3, "d": 3}, stoch, status)
+    add("StochRSI", "oscillators", {"period": 14, "k": 3, "d": 3}, stoch, status,
+        "100*(RSI14 - rolling_min(RSI14,14))/(rolling_max(RSI14,14)-rolling_min); displayed value is SMA3 of raw %K")
 
     typical = (high + low + close) / 3
     tp_sma = _sma(typical, 20)
     mad = typical.rolling(20).apply(lambda x: np.abs(x - x.mean()).mean(), raw=True)
     cci = ((typical - tp_sma) / (0.015 * mad.replace(0, np.nan))).iloc[-1]
     status = _threshold(cci, -100, 100)
-    if status == "Neutral":
-        status = _direction(cci)
-    add("CCI", "oscillators", {"period": 20}, cci, status)
+    add("CCI", "oscillators", {"period": 20}, cci, status,
+        "(TypicalPrice - SMA(TypicalPrice,20))/(0.015*MeanAbsoluteDeviation(20))")
 
     hh, ll = high.rolling(14).max(), low.rolling(14).min()
     williams = (-100 * (hh - close) / (hh - ll).replace(0, np.nan)).iloc[-1]
     status = _threshold(williams, -80, -20)
-    if status == "Neutral":
-        status = "Buy" if williams > -50 else "Sell"
-    add("Williams%R", "oscillators", {"period": 14}, williams, status)
+    add("Williams%R", "oscillators", {"period": 14}, williams, status,
+        "-100*(HighestHigh(14)-Close)/(HighestHigh(14)-LowestLow(14))")
 
     momentum = (close / close.shift(20) * 100).iloc[-1]
     add("Momentum", "oscillators", {"period": 20}, momentum, _direction(momentum - 100))
@@ -235,9 +231,8 @@ def calculate_indicators(candles: Iterable[Any], *, decision_time: Any | None = 
     avgs = [bp.rolling(period).sum() / tr.rolling(period).sum() for period in (7, 14, 28)]
     uo = (100 * (4 * avgs[0] + 2 * avgs[1] + avgs[2]) / 7).iloc[-1]
     status = _threshold(uo, 30, 70)
-    if status == "Neutral":
-        status = "Buy" if uo >= 50 else "Sell"
-    add("UltimateOscillator", "oscillators", {"p1": 7, "p2": 14, "p3": 28}, uo, status)
+    add("UltimateOscillator", "oscillators", {"p1": 7, "p2": 14, "p3": 28}, uo, status,
+        "100*(4*AvgBP/TR(7)+2*AvgBP/TR(14)+AvgBP/TR(28))/7")
 
     ao = (_sma((high + low) / 2, 5) - _sma((high + low) / 2, 34)).iloc[-1]
     add("AwesomeOscillator", "oscillators", {"fast": 5, "slow": 34}, ao, _direction(ao))
