@@ -273,7 +273,7 @@ def calculate_indicators(candles: Iterable[Any], *, decision_time: Any | None = 
     adx_value = _finite(adx.iloc[-1])
     status = "InsufficientData" if adx_value is None else "Neutral" if adx_value < 20 else _direction(plus_di.iloc[-1] - minus_di.iloc[-1])
     add("ADX", "oscillators", {"period": 14}, adx.iloc[-1], status,
-        "WilderAvg(14, abs(+DI--DI)/(+DI+-DI)*100); status direction from +DI vs -DI when ADX>=20")
+        "WilderAvg(14, 100*abs(plusDI-minusDI)/(plusDI+minusDI)); status direction from plusDI vs minusDI when ADX>=20")
 
     ema13 = _ema(close, 13)
     add("BullPower", "oscillators", {"period": 13}, (high - ema13).iloc[-1], _direction((high - ema13).iloc[-1]),
