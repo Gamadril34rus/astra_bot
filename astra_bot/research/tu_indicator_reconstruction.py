@@ -96,6 +96,16 @@ def _threshold(value: Any, low: float, high: float) -> str:
     return "Oversold" if number <= low else "Overbought" if number >= high else "Neutral"
 
 
+def _utc_datetime(values: pd.Series) -> pd.Series:
+    """Parse ISO timestamps or infer epoch seconds vs milliseconds safely."""
+    numeric = pd.to_numeric(values, errors="coerce")
+    if numeric.notna().all():
+        magnitude = float(numeric.abs().median())
+        unit = "ms" if magnitude >= 1e11 else "s" if magnitude >= 1e9 else "ns"
+        return pd.to_datetime(numeric, unit=unit, utc=True)
+    return pd.to_datetime(values, utc=True)
+
+
 def _normalise(candles: Iterable[Any]) -> pd.DataFrame:
     rows = []
     for candle in candles:
@@ -117,11 +127,11 @@ def _normalise(candles: Iterable[Any]) -> pd.DataFrame:
     if (frame["low"] > frame[["open", "close", "high"]].min(axis=1)).any():
         raise ValueError("invalid_candle_low")
     if frame["timestamp"].notna().all():
-        frame["timestamp"] = pd.to_datetime(frame["timestamp"], utc=True)
+        frame["timestamp"] = _utc_datetime(frame["timestamp"])
         frame = frame.sort_values("timestamp").drop_duplicates("timestamp", keep="last")
     frame["volume"] = pd.to_numeric(frame.get("volume", 0), errors="coerce").fillna(0.0)
     if "close_time" in frame and frame["close_time"].notna().all():
-        frame["close_time"] = pd.to_datetime(frame["close_time"], utc=True)
+        frame["close_time"] = _utc_datetime(frame["close_time"])
     return frame.reset_index(drop=True)
 
 
