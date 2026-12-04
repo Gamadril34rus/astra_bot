@@ -1,0 +1,76 @@
+from __future__ import annotations
+
+from datetime import datetime, timedelta, timezone
+
+import pytest
+
+from astra_bot.research.tu_indicator_reconstruction import (
+    analyse,
+    calculate_indicators,
+    summarise,
+)
+
+
+def make_candles(count: int = 320) -> list[dict[str, object]]:
+    start = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    rows = []
+    price = 100.0
+    for index in range(count):
+        price *= 1 + (0.001 if index % 7 < 4 else -0.0004)
+        opened = price * 0.999
+        rows.append({
+            "timestamp": (start + timedelta(hours=index)).isoformat(),
+            "close_time": (start + timedelta(hours=index + 1)).isoformat(),
+            "open": opened,
+            "high": price * 1.002,
+            "low": opened * 0.998,
+            "close": price,
+            "volume": 10.0 + index,
+        })
+    return rows
+
+
+def test_complete_indicator_panel_and_explicit_groups() -> None:
+    results = calculate_indicators(make_candles())
+    assert len(results) == 27
+    summary = summarise(results)
+    assert summary["moving_averages"]["total"] == 12
+    assert summary["technical_indicators"]["total"] == 15
+    assert summary["is_official_tu_formula"] is False
+    assert all(item.value is not None for item in results)
+
+
+def test_insufficient_history_for_ma200_is_rejected() -> None:
+    with pytest.raises(ValueError, match="need_at_least_250_closed_candles"):
+        calculate_indicators(make_candles(200))
+
+
+def test_forming_candle_cannot_change_snapshot() -> None:
+    rows = make_candles()
+    decision = rows[-2]["close_time"]
+    baseline = calculate_indicators(rows, decision_time=decision)
+    changed = [dict(row) for row in rows]
+    changed[-1]["close"] *= 5
+    changed[-1]["high"] *= 5
+    assert calculate_indicators(changed, decision_time=decision) == baseline
+
+
+def test_decision_time_requires_close_time_metadata() -> None:
+    rows = make_candles()
+    for row in rows:
+        row.pop("close_time")
+    with pytest.raises(ValueError, match="close_time_required"):
+        calculate_indicators(rows, decision_time="2026-01-20T00:00:00Z")
+
+
+def test_analysis_manifest_matches_closed_snapshot() -> None:
+    rows = make_candles()
+    result = analyse(
+        rows,
+        symbol="BTC-USDT",
+        timeframe="1h",
+        decision_time=rows[-2]["close_time"],
+    )
+    assert result["manifest"]["closed_candle_count"] == len(rows) - 1
+    assert len(result["indicators"]) == 27
+    assert len(result["manifest"]["sha256"]) == 64
