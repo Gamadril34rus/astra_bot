@@ -4,7 +4,6 @@ from datetime import datetime, timedelta, timezone
 
 import pandas as pd
 import pytest
-
 from astra_bot.research.tu_indicator_reconstruction import (
     _adx,
     _rsi,
