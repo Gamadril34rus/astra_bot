@@ -11,6 +11,7 @@ from astra_bot.research.tu_indicator_reconstruction import (
     summarise,
     _rsi,
     _wilder,
+    _adx,
 )
 
 
@@ -192,3 +193,13 @@ def test_wilder_smoothing_uses_sma_seed_then_classic_recurrence() -> None:
     assert result.iloc[:3].isna().all()
     assert result.iloc[3] == pytest.approx(2.0)
     assert result.iloc[4] == pytest.approx(8.0 / 3.0)
+
+def test_adx_does_not_seed_until_directional_movement_is_warmed_up() -> None:
+    high = pd.Series([101.0] * 60)
+    low = pd.Series([99.0] * 60)
+    close = pd.Series([100.0] * 60)
+    adx, plus_di, minus_di = _adx(high, low, close)
+    assert adx.iloc[:26].isna().all()
+    assert adx.iloc[26] == pytest.approx(0.0)
+    assert plus_di.iloc[12].isna()
+    assert minus_di.iloc[12].isna()
