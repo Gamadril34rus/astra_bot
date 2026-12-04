@@ -81,8 +81,9 @@ def _adx(high: pd.Series, low: pd.Series, close: pd.Series) -> tuple[pd.Series, 
     plus = pd.Series(np.where((up > down) & (up > 0), up, 0.0), index=high.index)
     minus = pd.Series(np.where((down > up) & (down > 0), down, 0.0), index=high.index)
     atr = _wilder(_tr(high, low, close), 14)
-    plus_di, minus_di = 100 * _wilder(plus, 14) / atr, 100 * _wilder(minus, 14) / atr
-    dx = 100 * (plus_di - minus_di).abs() / (plus_di + minus_di).replace(0, np.nan)
+    plus_di = (100 * _wilder(plus, 14) / atr.replace(0, np.nan)).fillna(0.0)
+    minus_di = (100 * _wilder(minus, 14) / atr.replace(0, np.nan)).fillna(0.0)
+    dx = (100 * (plus_di - minus_di).abs() / (plus_di + minus_di).replace(0, np.nan)).fillna(0.0)
     return _wilder(dx, 14), plus_di, minus_di
 
 
@@ -228,13 +229,15 @@ def calculate_indicators(candles: Iterable[Any], *, decision_time: Any | None = 
     typical = (high + low + close) / 3
     tp_sma = _sma(typical, 20)
     mad = typical.rolling(20).apply(lambda x: np.abs(x - x.mean()).mean(), raw=True)
-    cci = ((typical - tp_sma) / (0.015 * mad.replace(0, np.nan))).iloc[-1]
+    cci_series = ((typical - tp_sma) / (0.015 * mad.replace(0, np.nan))).mask(mad == 0, 0.0)
+    cci = cci_series.iloc[-1]
     status = _threshold(cci, -100, 100)
     add("CCI", "oscillators", {"period": 20}, cci, status,
         "(TypicalPrice - SMA(TypicalPrice,20))/(0.015*MeanAbsoluteDeviation(20))")
 
     hh, ll = high.rolling(14).max(), low.rolling(14).min()
-    williams = (-100 * (hh - close) / (hh - ll).replace(0, np.nan)).iloc[-1]
+    williams_series = (-100 * (hh - close) / (hh - ll).replace(0, np.nan)).mask(hh == ll, -50.0)
+    williams = williams_series.iloc[-1]
     status = _threshold(williams, -80, -20)
     add("Williams%R", "oscillators", {"period": 14}, williams, status,
         "-100*(HighestHigh(14)-Close)/(HighestHigh(14)-LowestLow(14))")
