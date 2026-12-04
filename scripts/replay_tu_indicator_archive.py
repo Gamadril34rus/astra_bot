@@ -1,0 +1,158 @@
+#!/usr/bin/env python3
+"""Replay archived BingX USDT-M candles through the research-only TU indicator panel.
+
+This tool performs no network access and never changes trading configuration.
+It fails closed on missing files, duplicate timestamps, malformed rows, or gaps
+unless the caller explicitly requests a gap-tolerant research report.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+from pathlib import Path
+from typing import Any
+
+from astra_bot.research.tu_indicator_reconstruction import analyse
+
+TIMEFRAME_MS = {
+    "5m": 300_000,
+    "15m": 900_000,
+    "30m": 1_800_000,
+    "1h": 3_600_000,
+    "4h": 14_400_000,
+    "1d": 86_400_000,
+}
+DEFAULT_SYMBOLS = ("BTC-USDT", "ETH-USDT", "SOL-USDT", "HYPE-USDT", "INJ-USDT")
+DEFAULT_TIMEFRAMES = ("15m", "1h", "4h")
+
+
+def load_archive_csv(path: Path, timeframe: str) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Read one archive CSV and reconstruct explicit close timestamps in ms."""
+    if timeframe not in TIMEFRAME_MS:
+        raise ValueError(f"unsupported_timeframe:{timeframe}")
+    if not path.is_file():
+        raise FileNotFoundError(f"archive_not_found:{path}")
+    rows: list[dict[str, Any]] = []
+    seen: set[int] = set()
+    with path.open("r", encoding="utf-8", newline="") as handle:
+        reader = csv.DictReader(handle)
+        required = {"open_time", "open", "high", "low", "close"}
+        missing = required - set(reader.fieldnames or ())
+        if missing:
+            raise ValueError(f"archive_missing_columns:{','.join(sorted(missing))}:{path}")
+        for line_number, raw in enumerate(reader, start=2):
+            try:
+                opened = int(raw["open_time"])
+                if opened in seen:
+                    raise ValueError(f"duplicate_open_time:{opened}:line={line_number}")
+                seen.add(opened)
+                row: dict[str, Any] = {
+                    "timestamp": opened,
+                    "close_time": opened + TIMEFRAME_MS[timeframe],
+                    "open": float(raw["open"]),
+                    "high": float(raw["high"]),
+                    "low": float(raw["low"]),
+                    "close": float(raw["close"]),
+                    "volume": float(raw.get("volume") or 0.0),
+                }
+            except (TypeError, ValueError) as exc:
+                if str(exc).startswith("duplicate_open_time"):
+                    raise
+                raise ValueError(f"invalid_archive_row:{path}:line={line_number}") from exc
+            rows.append(row)
+    if not rows:
+        raise ValueError(f"empty_archive:{path}")
+    rows.sort(key=lambda item: item["timestamp"])
+    interval = TIMEFRAME_MS[timeframe]
+    gaps = [
+        {"after_open_time": left, "before_open_time": right,
+         "missing_bars": (right - left) // interval - 1}
+        for left, right in zip(rows, rows[1:])
+        if right - left > interval
+    ]
+    coverage = {
+        "path": str(path),
+        "bar_count": len(rows),
+        "first_open_time_ms": rows[0]["timestamp"],
+        "last_open_time_ms": rows[-1]["timestamp"],
+        "gap_count": len(gaps),
+        "gap_samples": gaps[:20],
+    }
+    return rows, coverage
+
+
+def replay_archives(
+    archive_dir: Path,
+    *,
+    symbols: tuple[str, ...] = DEFAULT_SYMBOLS,
+    timeframes: tuple[str, ...] = DEFAULT_TIMEFRAMES,
+    decision_time: str | None = None,
+    allow_gaps: bool = False,
+) -> dict[str, Any]:
+    """Build a complete symbol/timeframe report or fail rather than hide holes."""
+    report: dict[str, Any] = {
+        "schema_version": 1,
+        "purpose": "research_only_tu_indicator_reconstruction",
+        "is_official_tu_formula": False,
+        "exchange": "BingX USDT-M perpetual swaps",
+        "decision_time_utc": decision_time,
+        "results": {},
+    }
+    for symbol in symbols:
+        for timeframe in timeframes:
+            filename = f"{symbol.replace('-', '')}_{timeframe}.csv"
+            candles, coverage = load_archive_csv(archive_dir / filename, timeframe)
+            if coverage["gap_count"] and not allow_gaps:
+                raise ValueError(
+                    f"archive_has_gaps:{symbol}:{timeframe}:"
+                    f"count={coverage['gap_count']}; use --allow-gaps only for explicit research"
+                )
+            result = analyse(
+                candles,
+                symbol=symbol,
+                timeframe=timeframe,
+                decision_time=decision_time,
+            )
+            report["results"][f"{symbol}:{timeframe}"] = {
+                "coverage": coverage,
+                **result,
+            }
+    report["result_count"] = len(report["results"])
+    report["indicator_rows_per_result"] = 27
+    return report
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--archive-dir", type=Path, default=Path("data/bingx_usdm"))
+    parser.add_argument("--output", type=Path, default=Path("data/bingx_usdm/tu_indicator_replay.json"))
+    parser.add_argument("--symbols", default=",".join(DEFAULT_SYMBOLS))
+    parser.add_argument("--timeframes", default=",".join(DEFAULT_TIMEFRAMES))
+    parser.add_argument("--decision-time", default=None, help="UTC ISO timestamp or epoch seconds/ms")
+    parser.add_argument("--allow-gaps", action="store_true", help="explicitly permit incomplete historical coverage")
+    return parser.parse_args()
+
+
+def main() -> int:
+    args = parse_args()
+    report = replay_archives(
+        args.archive_dir,
+        symbols=tuple(item.strip() for item in args.symbols.split(",") if item.strip()),
+        timeframes=tuple(item.strip() for item in args.timeframes.split(",") if item.strip()),
+        decision_time=args.decision_time,
+        allow_gaps=args.allow_gaps,
+    )
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps({
+        "output": str(args.output),
+        "result_count": report["result_count"],
+        "indicator_rows": report["result_count"] * 27,
+        "official_tu_parity_verified": False,
+    }, ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
