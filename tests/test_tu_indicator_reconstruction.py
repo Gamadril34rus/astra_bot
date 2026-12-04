@@ -6,12 +6,12 @@ import pandas as pd
 import pytest
 
 from astra_bot.research.tu_indicator_reconstruction import (
+    _adx,
+    _rsi,
+    _wilder,
     analyse,
     calculate_indicators,
     summarise,
-    _rsi,
-    _wilder,
-    _adx,
 )
 
 
@@ -98,7 +98,6 @@ def test_analysis_manifest_matches_closed_snapshot() -> None:
     assert result["manifest"]["last_closed_candle_time_utc"] == rows[-2]["close_time"]
 
 
-
 @pytest.mark.parametrize("multiplier", [1, 1000])
 def test_unix_seconds_and_milliseconds_are_normalized(multiplier: int) -> None:
     rows = make_candles()
@@ -110,7 +109,6 @@ def test_unix_seconds_and_milliseconds_are_normalized(multiplier: int) -> None:
     decision = rows[-2]["close_time"]
     result = calculate_indicators(rows, decision_time=decision)
     assert len(result) == 27
-
 
 
 def test_candle_close_time_is_rebuilt_from_timeframe_when_model_units_are_mixed() -> None:
@@ -130,7 +128,6 @@ def test_candle_close_time_is_rebuilt_from_timeframe_when_model_units_are_mixed(
     after_close = start_ms + (len(rows) - 1) * 3_600_000 + 3_600_000
     after = analyse(rows, symbol="BTC-USDT", timeframe="1h", decision_time=after_close)
     assert after["manifest"]["closed_candle_count"] == len(rows)
-
 
 
 def test_flat_market_keeps_rsi_and_stochrsi_neutral() -> None:
@@ -154,7 +151,6 @@ def test_flat_market_keeps_rsi_and_stochrsi_neutral() -> None:
     assert all(item.formula for item in by_name.values())
 
 
-
 def test_analysis_derives_close_time_for_bingx_archive_rows() -> None:
     rows = make_candles()
     start_ms = 1_767_225_600_000
@@ -169,6 +165,7 @@ def test_analysis_derives_close_time_for_bingx_archive_rows() -> None:
     )
     assert result["manifest"]["closed_candle_count"] == len(rows)
     assert result["manifest"]["last_closed_candle_time_utc"] == "2026-02-15T20:00:00+00:00"
+
 
 def test_stochrsi_returns_smoothed_d_line_not_only_k() -> None:
     rows = make_candles()
@@ -187,12 +184,14 @@ def test_stochrsi_returns_smoothed_d_line_not_only_k() -> None:
     assert "%D=SMA(%K,3)" in result.formula
     assert abs(float(expected_d.iloc[-1]) - float(expected_k.iloc[-1])) > 1e-6
 
+
 def test_wilder_smoothing_uses_sma_seed_then_classic_recurrence() -> None:
     values = pd.Series([float("nan"), 1.0, 2.0, 3.0, 4.0])
     result = _wilder(values, 3)
     assert result.iloc[:3].isna().all()
     assert result.iloc[3] == pytest.approx(2.0)
     assert result.iloc[4] == pytest.approx(8.0 / 3.0)
+
 
 def test_adx_does_not_seed_until_directional_movement_is_warmed_up() -> None:
     high = pd.Series([101.0] * 60)
