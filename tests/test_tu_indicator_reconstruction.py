@@ -43,6 +43,7 @@ def test_complete_indicator_panel_and_explicit_groups() -> None:
     assert by_name["PPO"].params == {"fast": 6, "slow": 9}
     assert by_name["MACD"].formula
     assert by_name["PPO"].formula
+    assert all(not item.formula.startswith("standard_") for item in results)
     assert sum(summary["provider_comparable_counts"]["moving_averages"].values()) == 14
     assert sum(summary["provider_comparable_counts"]["indicators"].values()) == 13
     assert all(item.value is not None for item in results)
