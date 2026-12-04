@@ -111,13 +111,13 @@ def _utc_datetime(values: pd.Series) -> pd.Series:
     return pd.to_datetime(values, utc=True)
 
 
-def _normalise(candles: Iterable[Any]) -> pd.DataFrame:
+def _normalise(candles: Iterable[Any], *, default_timeframe: str | None = None) -> pd.DataFrame:
     rows = []
     for candle in candles:
         get = candle.get if isinstance(candle, dict) else lambda key, default=None: getattr(candle, key, default)
         row = {key: get(key) for key in ("timestamp", "open_time", "close_time", "timeframe", "open", "high", "low", "close", "volume")}
         row["timestamp"] = row["timestamp"] if row["timestamp"] is not None else row["open_time"]
-        timeframe = str(row.get("timeframe") or "").strip()
+        timeframe = str(row.get("timeframe") or default_timeframe or "").strip()
         durations = {
             "1m": 60, "3m": 180, "5m": 300, "15m": 900, "30m": 1800,
             "1h": 3600, "2h": 7200, "4h": 14400, "6h": 21600,
@@ -315,7 +315,7 @@ def summarise(results: list[IndicatorResult]) -> dict[str, Any]:
 
 def analyse(candles: Iterable[Any], *, symbol: str, timeframe: str, decision_time: Any | None = None) -> dict[str, Any]:
     rows = list(candles)
-    frame, decision = _closed(_normalise(rows), decision_time)
+    frame, decision = _closed(_normalise(rows, default_timeframe=timeframe), decision_time)
     results = calculate_indicators(frame.to_dict("records"))
     csv = frame[["open", "high", "low", "close", "volume"]].to_csv(index=False).encode()
     return {
