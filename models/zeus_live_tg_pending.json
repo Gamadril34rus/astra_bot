@@ -1,44 +1,6 @@
 {
   "items": [
     {
-      "symbol": "BTC-USDT",
-      "side": "short",
-      "signal_id": "zeus_multi_top_breakdown|BTC-USDT|short|1795788000000",
-      "since_ms": 1795791690591,
-      "reason": "стоп",
-      "entry": 59133.3,
-      "qty": 0.23567682,
-      "leverage": 6,
-      "stop": "62306.865",
-      "target": "56879.6745",
-      "closed_at": 1795813625.9735181,
-      "trade_ids": [],
-      "ts": 1795942361.4856021,
-      "last_notice_ts": 1796376159.2175572,
-      "opened_at_ms": 1795791750591,
-      "card_sent": false,
-      "followup_sent": false
-    },
-    {
-      "symbol": "INJ-USDT",
-      "side": "short",
-      "signal_id": "zeus_multi_top_breakdown|INJ-USDT|short|1795788000000",
-      "since_ms": 1795794099989,
-      "reason": "стоп",
-      "entry": 6.32,
-      "qty": 2909.74425984,
-      "leverage": 6,
-      "stop": "6.581136",
-      "target": "6.1440048",
-      "closed_at": 1795816025.5328329,
-      "trade_ids": [],
-      "ts": 1795942361.4856021,
-      "last_notice_ts": 1796376159.2175572,
-      "opened_at_ms": 1795794159989,
-      "card_sent": false,
-      "followup_sent": false
-    },
-    {
       "symbol": "SOL-USDT",
       "side": "long",
       "signal_id": "zeus_channel_boundary|SOL-USDT|long|1796241600000",
@@ -58,5 +20,5 @@
       "last_notice_ts": 1796365364.5663266
     }
   ],
-  "ts": 1796395351.991079
+  "ts": 1796395969.8851688
 }
