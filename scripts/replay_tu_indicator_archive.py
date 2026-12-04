@@ -11,6 +11,7 @@ import argparse
 import csv
 import json
 import math
+from itertools import pairwise
 from pathlib import Path
 from typing import Any
 
@@ -81,7 +82,7 @@ def load_archive_csv(path: Path, timeframe: str) -> tuple[list[dict[str, Any]], 
         raise ValueError(f"empty_archive:{path}")
     rows.sort(key=lambda item: item["timestamp"])
     gaps: list[dict[str, int]] = []
-    for left, right in zip(rows, rows[1:]):
+    for left, right in pairwise(rows):
         delta = right["timestamp"] - left["timestamp"]
         if delta > interval:
             gaps.append({
