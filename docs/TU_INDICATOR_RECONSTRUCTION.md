@@ -27,6 +27,8 @@ At least 1,000 closed candles are required. This is deliberate: MA200 must be pr
 
 Wilder smoothing is used for RSI and directional movement. HMA uses weighted moving averages. The visible Ichimoku cloud at the decision candle uses spans calculated 26 candles earlier and projected forward; no future Chikou value is used.
 
+Formula conventions are recorded on every output row. Momentum is implemented as `100 * Close / Close[20]` (100 is neutral), not the alternate raw-difference Momentum definition. MACD uses EMA(12/26) with EMA(6) signal; PPO uses EMA(6/9). Bull/Bear Power use EMA(13). These are explicit reconstruction choices and must be checked against a contemporaneous TU panel before claiming equivalence.
+
 ## Status and aggregation caveats
 
 The periods above follow the ASTRA TU research specification. The StochRSI smoothing defaults (3/3), indicator status thresholds, and some signal interpretations remain explicit assumptions until verified against TU's displayed settings. Status thresholds are conventional approximations, not verified TU source code. For example, RSI uses 70/30 zones, StochRSI 80/20, CCI +100/-100, Williams %R -20/-80, and ADX below 20 is Neutral. Other indicators use directional comparisons.
