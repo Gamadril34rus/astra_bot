@@ -117,3 +117,19 @@ def test_candle_close_time_is_rebuilt_from_timeframe_when_model_units_are_mixed(
     after_close = start_ms + (len(rows) - 1) * 3_600_000 + 3_600_000
     after = analyse(rows, symbol="BTC-USDT", timeframe="1h", decision_time=after_close)
     assert after["manifest"]["closed_candle_count"] == len(rows)
+
+
+
+def test_flat_market_keeps_rsi_and_stochrsi_neutral() -> None:
+    start = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    rows = [{
+        "timestamp": (start + timedelta(hours=index)).isoformat(),
+        "close_time": (start + timedelta(hours=index + 1)).isoformat(),
+        "open": 100.0, "high": 101.0, "low": 99.0, "close": 100.0, "volume": 1.0,
+    } for index in range(1100)]
+    by_name = {item.name: item for item in calculate_indicators(rows)}
+    assert by_name["RSI"].value == 50.0
+    assert by_name["RSI"].status == "Neutral"
+    assert by_name["StochRSI"].value == 50.0
+    assert by_name["StochRSI"].status == "Neutral"
+    assert all(item.formula for item in by_name.values())
