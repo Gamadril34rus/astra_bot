@@ -37,6 +37,8 @@ def test_complete_indicator_panel_and_explicit_groups() -> None:
     assert summary["moving_averages"]["total"] == 12
     assert summary["technical_indicators"]["total"] == 15
     assert summary["is_official_tu_formula"] is False
+    assert sum(summary["provider_comparable_counts"]["moving_averages"].values()) == 12
+    assert sum(summary["provider_comparable_counts"]["indicators"].values()) == 15
     assert all(item.value is not None for item in results)
 
 
