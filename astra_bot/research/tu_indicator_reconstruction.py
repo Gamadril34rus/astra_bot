@@ -138,7 +138,12 @@ def _normalise(candles: Iterable[Any]) -> pd.DataFrame:
 def _closed(frame: pd.DataFrame, decision_time: Any | None) -> tuple[pd.DataFrame, str | None]:
     if "close_time" not in frame or frame["close_time"].isna().any():
         raise ValueError("close_time_required_for_closed_candle_guard")
-    decision = pd.Timestamp.now(tz="UTC") if decision_time is None else pd.Timestamp(decision_time)
+    if decision_time is None:
+        decision = pd.Timestamp.now(tz="UTC")
+    elif isinstance(decision_time, (int, float, np.integer, np.floating)):
+        decision = _utc_datetime(pd.Series([decision_time])).iloc[0]
+    else:
+        decision = pd.Timestamp(decision_time)
     decision = decision.tz_localize("UTC") if decision.tzinfo is None else decision.tz_convert("UTC")
     result = frame.loc[frame["close_time"] <= decision].copy().reset_index(drop=True)
     if result.empty:
