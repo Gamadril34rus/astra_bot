@@ -99,8 +99,9 @@ def _hma(close: pd.Series, period: int) -> pd.Series:
 
 def _adx(high: pd.Series, low: pd.Series, close: pd.Series) -> tuple[pd.Series, pd.Series, pd.Series]:
     up, down = high.diff(), -low.diff()
-    plus = pd.Series(np.where((up > down) & (up > 0), up, 0.0), index=high.index)
-    minus = pd.Series(np.where((down > up) & (down > 0), down, 0.0), index=high.index)
+    valid_movement = up.notna() & down.notna()
+    plus = pd.Series(np.where((up > down) & (up > 0), up, 0.0), index=high.index).where(valid_movement)
+    minus = pd.Series(np.where((down > up) & (down > 0), down, 0.0), index=high.index).where(valid_movement)
     atr = _wilder(_tr(high, low, close), 14)
     plus_smoothed, minus_smoothed = _wilder(plus, 14), _wilder(minus, 14)
     plus_di = 100 * plus_smoothed / atr.replace(0, np.nan)
