@@ -110,8 +110,20 @@ def _normalise(candles: Iterable[Any]) -> pd.DataFrame:
     rows = []
     for candle in candles:
         get = candle.get if isinstance(candle, dict) else lambda key, default=None: getattr(candle, key, default)
-        row = {key: get(key) for key in ("timestamp", "open_time", "close_time", "open", "high", "low", "close", "volume")}
+        row = {key: get(key) for key in ("timestamp", "open_time", "close_time", "timeframe", "open", "high", "low", "close", "volume")}
         row["timestamp"] = row["timestamp"] if row["timestamp"] is not None else row["open_time"]
+        timeframe = str(row.get("timeframe") or "").strip()
+        durations = {
+            "1m": 60, "3m": 180, "5m": 300, "15m": 900, "30m": 1800,
+            "1h": 3600, "2h": 7200, "4h": 14400, "6h": 21600,
+            "12h": 43200, "1d": 86400, "1w": 604800,
+        }
+        open_time = row["timestamp"]
+        if timeframe in durations and isinstance(open_time, (int, float, np.integer, np.floating)):
+            unit_multiplier = 1000 if abs(float(open_time)) >= 1e11 else 1
+            # Rebuild close_time from open_time + timeframe. The existing
+            # Candle model may carry a millisecond open_time but add seconds.
+            row["close_time"] = float(open_time) + durations[timeframe] * unit_multiplier
         rows.append(row)
     if not rows:
         raise ValueError("empty_candles")
