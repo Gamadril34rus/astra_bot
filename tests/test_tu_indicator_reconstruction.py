@@ -90,3 +90,23 @@ def test_unix_seconds_and_milliseconds_are_normalized(multiplier: int) -> None:
     decision = rows[-2]["close_time"]
     result = calculate_indicators(rows, decision_time=decision)
     assert len(result) == 27
+
+
+
+def test_candle_close_time_is_rebuilt_from_timeframe_when_model_units_are_mixed() -> None:
+    rows = make_candles()
+    start_ms = 1_767_225_600_000
+    rows = [{
+        **row,
+        "timestamp": start_ms + index * 3_600_000,
+        "open_time": start_ms + index * 3_600_000,
+        "close_time": start_ms + index * 3_600_000 + 3600,
+        "timeframe": "1h",
+    } for index, row in enumerate(rows)]
+    # The Candle model's buggy close_time would be only +3,600 ms.
+    before_close = start_ms + (len(rows) - 1) * 3_600_000 + 3_599_999
+    result = calculate_indicators(rows, decision_time=before_close)
+    assert len(result) == 27
+    after_close = start_ms + (len(rows) - 1) * 3_600_000 + 3_600_000
+    with pytest.raises(ValueError, match="need_at_least_250_closed_candles"):
+        calculate_indicators(rows, decision_time=after_close)
