@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import csv
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 import pandas as pd
 import pytest
@@ -12,6 +14,7 @@ from astra_bot.research.tu_indicator_reconstruction import (
     calculate_indicators,
     summarise,
 )
+from scripts.replay_tu_indicator_archive import load_archive_csv, replay_archives
 
 
 def make_candles(count: int = 1100) -> list[dict[str, object]]:
@@ -205,3 +208,53 @@ def test_adx_does_not_seed_until_directional_movement_is_warmed_up() -> None:
     assert pd.isna(minus_di.iloc[13])
     assert plus_di.iloc[14] == pytest.approx(0.0)
     assert minus_di.iloc[14] == pytest.approx(0.0)
+
+
+
+def _write_archive(path: Path, *, count: int = 1100, gap_at: int | None = None) -> None:
+    start_ms = 1_767_225_600_000
+    with path.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(
+            handle, fieldnames=("open_time", "open", "high", "low", "close", "volume")
+        )
+        writer.writeheader()
+        price = 100.0
+        for index in range(count):
+            if index == gap_at:
+                continue
+            price *= 1.0002
+            opened = start_ms + index * 3_600_000
+            writer.writerow({
+                "open_time": opened,
+                "open": price * 0.999,
+                "high": price * 1.002,
+                "low": price * 0.998,
+                "close": price,
+                "volume": 100 + index,
+            })
+
+
+def test_archive_loader_reconstructs_close_time_and_reports_gaps(tmp_path: Path) -> None:
+    path = tmp_path / "BTCUSDT_1h.csv"
+    _write_archive(path, count=1100, gap_at=500)
+    rows, coverage = load_archive_csv(path, "1h")
+    assert len(rows) == 1099
+    assert rows[0]["close_time"] - rows[0]["timestamp"] == 3_600_000
+    assert coverage["gap_count"] == 1
+    assert coverage["gap_samples"][0]["missing_bars"] == 1
+
+
+def test_archive_replay_fails_closed_on_gaps_and_emits_all_27_rows(tmp_path: Path) -> None:
+    path = tmp_path / "BTCUSDT_1h.csv"
+    _write_archive(path, count=1100, gap_at=500)
+    with pytest.raises(ValueError, match="archive_has_gaps"):
+        replay_archives(tmp_path, symbols=("BTC-USDT",), timeframes=("1h",))
+
+    path.unlink()
+    _write_archive(path, count=1100)
+    report = replay_archives(tmp_path, symbols=("BTC-USDT",), timeframes=("1h",))
+    result = report["results"]["BTC-USDT:1h"]
+    assert report["result_count"] == 1
+    assert len(result["indicators"]) == 27
+    assert result["manifest"]["closed_candle_count"] == 1100
+    assert len(result["manifest"]["sha256"]) == 64
