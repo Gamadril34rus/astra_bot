@@ -4381,3 +4381,4 @@
 {"event": "order_cancel", "symbol": "HYPE-USDT", "order_id": "2128769397975244800", "type": "STOP", "reason": "already_exists_retry", "path": "move_stop", "ts": 1796374343.0491793, "environment": "VST"}
 {"event": "partial_fill", "symbol": "HYPE-USDT", "side": "short", "qty": "97.75537410", "exch_qty": "93.9218", "plan_qty": "191.67717410", "price": null, "ts": 1796374343.747207, "source": "be_catchup_qty_gap"}
 {"event": "order_cancel", "symbol": "HYPE-USDT", "order_id": "2128774403486998528", "type": "STOP", "reason": "already_exists_retry", "path": "move_stop", "ts": 1796374353.9451404, "environment": "VST"}
+{"event": "leverage_reconcile", "symbol": "HYPE-USDT", "side": "short", "old_leverage": 5, "exchange_leverage": 6, "source": "bingx_position", "signal_id": "zeus_channel_boundary|HYPE-USDT|short|1796356800000", "ts": 1796374964.9378283, "environment": "VST"}
