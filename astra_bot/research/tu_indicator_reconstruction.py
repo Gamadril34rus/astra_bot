@@ -243,7 +243,8 @@ def calculate_indicators(candles: Iterable[Any], *, decision_time: Any | None = 
         "-100*(HighestHigh(14)-Close)/(HighestHigh(14)-LowestLow(14))")
 
     momentum = (close / close.shift(20) * 100).iloc[-1]
-    add("Momentum", "oscillators", {"period": 20}, momentum, _direction(momentum - 100))
+    add("Momentum", "oscillators", {"period": 20}, momentum, _direction(momentum - 100),
+        "100 * Close / Close.shift(20); positive vs 100 is upward momentum")
 
     previous = close.shift(1)
     bp = close - pd.concat([low, previous], axis=1).min(axis=1)
@@ -252,10 +253,11 @@ def calculate_indicators(candles: Iterable[Any], *, decision_time: Any | None = 
     uo = (100 * (4 * avgs[0] + 2 * avgs[1] + avgs[2]) / 7).iloc[-1]
     status = _threshold(uo, 30, 70)
     add("UltimateOscillator", "oscillators", {"p1": 7, "p2": 14, "p3": 28}, uo, status,
-        "100*(4*AvgBP/TR(7)+2*AvgBP/TR(14)+AvgBP/TR(28))/7")
+        "100*(4*Avg(BP/TR,7)+2*Avg(BP/TR,14)+Avg(BP/TR,28))/7; BP=Close-min(Low,PreviousClose)")
 
     ao = (_sma((high + low) / 2, 5) - _sma((high + low) / 2, 34)).iloc[-1]
-    add("AwesomeOscillator", "oscillators", {"fast": 5, "slow": 34}, ao, _direction(ao))
+    add("AwesomeOscillator", "oscillators", {"fast": 5, "slow": 34}, ao, _direction(ao),
+        "SMA((High+Low)/2,5) - SMA((High+Low)/2,34)")
 
     ppo = 100 * (_ema(close, 6) - _ema(close, 9)) / _ema(close, 9)
     add("PPO", "oscillators", {"fast": 6, "slow": 9}, ppo.iloc[-1], _direction(ppo.iloc[-1]),
@@ -270,11 +272,14 @@ def calculate_indicators(candles: Iterable[Any], *, decision_time: Any | None = 
     adx, plus_di, minus_di = _adx(high, low, close)
     adx_value = _finite(adx.iloc[-1])
     status = "InsufficientData" if adx_value is None else "Neutral" if adx_value < 20 else _direction(plus_di.iloc[-1] - minus_di.iloc[-1])
-    add("ADX", "oscillators", {"period": 14}, adx.iloc[-1], status)
+    add("ADX", "oscillators", {"period": 14}, adx.iloc[-1], status,
+        "WilderAvg(14, abs(+DI--DI)/(+DI+-DI)*100); status direction from +DI vs -DI when ADX>=20")
 
     ema13 = _ema(close, 13)
-    add("BullPower", "oscillators", {"period": 13}, (high - ema13).iloc[-1], _direction((high - ema13).iloc[-1]))
-    add("BearPower", "oscillators", {"period": 13}, (low - ema13).iloc[-1], _direction((low - ema13).iloc[-1]))
+    add("BullPower", "oscillators", {"period": 13}, (high - ema13).iloc[-1], _direction((high - ema13).iloc[-1]),
+        "High - EMA(Close,13)")
+    add("BearPower", "oscillators", {"period": 13}, (low - ema13).iloc[-1], _direction((low - ema13).iloc[-1]),
+        "Low - EMA(Close,13)")
 
     tenkan = (high.rolling(9).max() + low.rolling(9).min()) / 2
     kijun = (high.rolling(26).max() + low.rolling(26).min()) / 2
@@ -289,7 +294,8 @@ def calculate_indicators(candles: Iterable[Any], *, decision_time: Any | None = 
         status = "Sell"
     else:
         status = "Neutral"
-    add("Ichimoku", "oscillators", {"tenkan": 9, "kijun": 26, "senkou_b": 52}, kijun.iloc[-1], status)
+    add("Ichimoku", "oscillators", {"tenkan": 9, "kijun": 26, "senkou_b": 52}, kijun.iloc[-1], status,
+        "Tenkan=(HH9+LL9)/2; Kijun=(HH26+LL26)/2; SenkouA=(Tenkan+Kijun)/2 shifted +26; SenkouB=(HH52+LL52)/2 shifted +26; status=Close vs visible cloud")
     return out
 
 
