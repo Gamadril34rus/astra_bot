@@ -258,3 +258,45 @@ def test_archive_replay_fails_closed_on_gaps_and_emits_all_27_rows(tmp_path: Pat
     assert len(result["indicators"]) == 27
     assert result["manifest"]["closed_candle_count"] == 1100
     assert len(result["manifest"]["sha256"]) == 64
+
+
+@pytest.mark.parametrize(
+    ("field", "value", "error"),
+    [
+        ("high", "1", "invalid_high"),
+        ("low", "999999", "invalid_low"),
+        ("close", "nan", "invalid_price"),
+        ("volume", "-1", "invalid_volume"),
+        ("open_time", "1767225600001", "misaligned_open_time"),
+    ],
+)
+def test_archive_loader_rejects_invalid_market_data(
+    tmp_path: Path, field: str, value: str, error: str
+) -> None:
+    path = tmp_path / "BTCUSDT_1h.csv"
+    _write_archive(path, count=1000)
+    with path.open("r", encoding="utf-8", newline="") as handle:
+        rows = list(csv.DictReader(handle))
+        fieldnames = list(rows[0])
+    rows[0][field] = value
+    with path.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fieldnames)
+        writer.writeheader()
+        writer.writerows(rows)
+    with pytest.raises(ValueError, match=error):
+        load_archive_csv(path, "1h")
+
+
+def test_archive_loader_rejects_duplicate_open_times(tmp_path: Path) -> None:
+    path = tmp_path / "BTCUSDT_1h.csv"
+    _write_archive(path, count=1000)
+    with path.open("r", encoding="utf-8", newline="") as handle:
+        rows = list(csv.DictReader(handle))
+        fieldnames = list(rows[0])
+    rows[1]["open_time"] = rows[0]["open_time"]
+    with path.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fieldnames)
+        writer.writeheader()
+        writer.writerows(rows)
+    with pytest.raises(ValueError, match="duplicate_open_time"):
+        load_archive_csv(path, "1h")
