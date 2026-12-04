@@ -25,7 +25,7 @@ At least 1,000 closed candles are required. This is deliberate: MA200 must be pr
 - Cloud/context: Ichimoku(9,26,52).
 - Trend / averages: SMA and EMA 5, 10, 20, 50, 100, 200; HMA 5 and 9.
 
-Wilder smoothing is used for RSI and directional movement. HMA uses weighted moving averages. The visible Ichimoku cloud at the decision candle uses spans calculated 26 candles earlier and projected forward; no future Chikou value is used.
+Wilder smoothing is used for RSI and directional movement. It is initialized with the SMA of the first 14 valid observations, then updated with the classic recurrence: previous × 13/14 + current / 14. HMA uses weighted moving averages. The visible Ichimoku cloud at the decision candle uses spans calculated 26 candles earlier and projected forward; no future Chikou value is used.
 
 Formula conventions are recorded on every output row. Momentum is implemented as `100 * Close / Close[20]` (100 is neutral), not the alternate raw-difference Momentum definition. MACD uses EMA(12/26) with EMA(6) signal; PPO uses EMA(6/9). Bull/Bear Power use EMA(13). These are explicit reconstruction choices and must be checked against a contemporaneous TU panel before claiming equivalence.
 
