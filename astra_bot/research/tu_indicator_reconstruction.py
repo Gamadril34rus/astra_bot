@@ -1,0 +1,278 @@
+"""Research-only TU-style indicator reconstruction on caller-supplied BingX candles.
+
+No network calls, API keys, order execution, or claim to reproduce TU's unpublished
+aggregation formula. Only closed candles are eligible for a decision snapshot.
+"""
+from __future__ import annotations
+
+import hashlib
+from dataclasses import asdict, dataclass
+from typing import Any, Iterable
+
+import numpy as np
+import pandas as pd
+
+MIN_CANDLES = 250
+MA_PERIODS = (5, 10, 20, 50, 100, 200)
+
+
+@dataclass(frozen=True)
+class IndicatorResult:
+    name: str
+    group: str
+    params: dict[str, int]
+    value: float | None
+    status: str
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+
+def _finite(value: Any) -> float | None:
+    try:
+        result = float(value)
+    except (TypeError, ValueError):
+        return None
+    return result if np.isfinite(result) else None
+
+
+def _sma(series: pd.Series, period: int) -> pd.Series:
+    return series.rolling(period, min_periods=period).mean()
+
+
+def _ema(series: pd.Series, period: int) -> pd.Series:
+    return series.ewm(span=period, adjust=False, min_periods=period).mean()
+
+
+def _wilder(series: pd.Series, period: int) -> pd.Series:
+    return series.ewm(alpha=1 / period, adjust=False, min_periods=period).mean()
+
+
+def _tr(high: pd.Series, low: pd.Series, close: pd.Series) -> pd.Series:
+    previous = close.shift(1)
+    return pd.concat([high - low, (high - previous).abs(), (low - previous).abs()], axis=1).max(axis=1)
+
+
+def _rsi(close: pd.Series, period: int = 14) -> pd.Series:
+    delta = close.diff()
+    gain, loss = _wilder(delta.clip(lower=0), period), _wilder(-delta.clip(upper=0), period)
+    rs = gain / loss.replace(0, np.nan)
+    result = 100 - 100 / (1 + rs)
+    result = result.mask((loss == 0) & (gain > 0), 100.0)
+    return result.mask((gain == 0) & (loss > 0), 0.0)
+
+
+def _wma(series: pd.Series, period: int) -> pd.Series:
+    weights = np.arange(1, period + 1, dtype=float)
+    return series.rolling(period, min_periods=period).apply(
+        lambda values: float(np.dot(values, weights) / weights.sum()), raw=True
+    )
+
+
+def _hma(close: pd.Series, period: int) -> pd.Series:
+    raw = 2 * _wma(close, max(1, period // 2)) - _wma(close, period)
+    return _wma(raw, max(1, int(np.sqrt(period))))
+
+
+def _adx(high: pd.Series, low: pd.Series, close: pd.Series) -> tuple[pd.Series, pd.Series, pd.Series]:
+    up, down = high.diff(), -low.diff()
+    plus = pd.Series(np.where((up > down) & (up > 0), up, 0.0), index=high.index)
+    minus = pd.Series(np.where((down > up) & (down > 0), down, 0.0), index=high.index)
+    atr = _wilder(_tr(high, low, close), 14)
+    plus_di, minus_di = 100 * _wilder(plus, 14) / atr, 100 * _wilder(minus, 14) / atr
+    dx = 100 * (plus_di - minus_di).abs() / (plus_di + minus_di).replace(0, np.nan)
+    return _wilder(dx, 14), plus_di, minus_di
+
+
+def _direction(value: Any) -> str:
+    number = _finite(value)
+    return "InsufficientData" if number is None else "Buy" if number > 0 else "Sell" if number < 0 else "Neutral"
+
+
+def _threshold(value: Any, low: float, high: float) -> str:
+    number = _finite(value)
+    if number is None:
+        return "InsufficientData"
+    return "Oversold" if number <= low else "Overbought" if number >= high else "Neutral"
+
+
+def _normalise(candles: Iterable[Any]) -> pd.DataFrame:
+    rows = []
+    for candle in candles:
+        get = candle.get if isinstance(candle, dict) else lambda key, default=None: getattr(candle, key, default)
+        row = {key: get(key) for key in ("timestamp", "open_time", "close_time", "open", "high", "low", "close", "volume")}
+        row["timestamp"] = row["timestamp"] if row["timestamp"] is not None else row["open_time"]
+        rows.append(row)
+    if not rows:
+        raise ValueError("empty_candles")
+    frame = pd.DataFrame(rows)
+    for key in ("open", "high", "low", "close"):
+        if key not in frame or frame[key].isna().any():
+            raise ValueError(f"missing_ohlcv_field:{key}")
+        frame[key] = pd.to_numeric(frame[key], errors="raise")
+    if (frame[["open", "high", "low", "close"]] <= 0).any().any():
+        raise ValueError("non_positive_ohlc")
+    if (frame["high"] < frame[["open", "close", "low"]].max(axis=1)).any():
+        raise ValueError("invalid_candle_high")
+    if (frame["low"] > frame[["open", "close", "high"]].min(axis=1)).any():
+        raise ValueError("invalid_candle_low")
+    if frame["timestamp"].notna().all():
+        frame["timestamp"] = pd.to_datetime(frame["timestamp"], utc=True)
+        frame = frame.sort_values("timestamp").drop_duplicates("timestamp", keep="last")
+    frame["volume"] = pd.to_numeric(frame.get("volume", 0), errors="coerce").fillna(0.0)
+    if "close_time" in frame and frame["close_time"].notna().all():
+        frame["close_time"] = pd.to_datetime(frame["close_time"], utc=True)
+    return frame.reset_index(drop=True)
+
+
+def _closed(frame: pd.DataFrame, decision_time: Any | None) -> tuple[pd.DataFrame, str | None]:
+    if "close_time" not in frame or frame["close_time"].isna().any():
+        if decision_time is not None:
+            raise ValueError("close_time_required_for_decision_time_filter")
+        return frame.copy(), None
+    decision = pd.Timestamp.now(tz="UTC") if decision_time is None else pd.Timestamp(decision_time)
+    decision = decision.tz_localize("UTC") if decision.tzinfo is None else decision.tz_convert("UTC")
+    result = frame.loc[frame["close_time"] <= decision].copy().reset_index(drop=True)
+    if result.empty:
+        raise ValueError("no_closed_candles_at_decision_time")
+    return result, decision.isoformat()
+
+
+def calculate_indicators(candles: Iterable[Any], *, decision_time: Any | None = None) -> list[IndicatorResult]:
+    """Return 27 values. Require 250 closed candles to warm up MA200."""
+    frame, _ = _closed(_normalise(candles), decision_time)
+    if len(frame) < MIN_CANDLES:
+        raise ValueError(f"need_at_least_{MIN_CANDLES}_closed_candles;got_{len(frame)}")
+    close, high, low = frame["close"], frame["high"], frame["low"]
+    price = float(close.iloc[-1])
+    out: list[IndicatorResult] = []
+
+    def add(name: str, group: str, params: dict[str, int], value: Any, status: str) -> None:
+        out.append(IndicatorResult(name, group, params, _finite(value), status))
+
+    for period in MA_PERIODS:
+        for prefix, series in (("SMA", _sma(close, period)), ("EMA", _ema(close, period))):
+            value = series.iloc[-1]
+            number = _finite(value)
+            status = "InsufficientData" if number is None else "Buy" if price > number else "Sell" if price < number else "Neutral"
+            add(f"{prefix}{period}", "moving_averages", {"period": period}, value, status)
+
+    rsi = _rsi(close).iloc[-1]
+    status = _threshold(rsi, 30, 70)
+    if status == "Neutral":
+        status = "Buy" if rsi >= 50 else "Sell"
+    add("RSI", "oscillators", {"period": 14}, rsi, status)
+
+    macd, macd_signal = _ema(close, 12) - _ema(close, 26), None
+    macd_signal = _ema(macd, 9)
+    add("MACD", "oscillators", {"fast": 12, "slow": 26, "signal": 9}, macd.iloc[-1],
+        "InsufficientData" if pd.isna(macd_signal.iloc[-1]) else _direction(macd.iloc[-1] - macd_signal.iloc[-1]))
+
+    rsi_series = _rsi(close)
+    stoch_raw = (rsi_series - rsi_series.rolling(14).min()) / (rsi_series.rolling(14).max() - rsi_series.rolling(14).min()).replace(0, np.nan) * 100
+    stoch = stoch_raw.rolling(3).mean().iloc[-1]
+    status = _threshold(stoch, 20, 80)
+    if status == "Neutral":
+        status = "Buy" if stoch >= 50 else "Sell"
+    add("StochRSI", "oscillators", {"period": 14, "k": 3, "d": 3}, stoch, status)
+
+    typical = (high + low + close) / 3
+    tp_sma = _sma(typical, 20)
+    mad = typical.rolling(20).apply(lambda x: np.abs(x - x.mean()).mean(), raw=True)
+    cci = ((typical - tp_sma) / (0.015 * mad.replace(0, np.nan))).iloc[-1]
+    status = _threshold(cci, -100, 100)
+    if status == "Neutral":
+        status = _direction(cci)
+    add("CCI", "oscillators", {"period": 20}, cci, status)
+
+    hh, ll = high.rolling(14).max(), low.rolling(14).min()
+    williams = (-100 * (hh - close) / (hh - ll).replace(0, np.nan)).iloc[-1]
+    status = _threshold(williams, -80, -20)
+    if status == "Neutral":
+        status = "Buy" if williams > -50 else "Sell"
+    add("Williams%R", "oscillators", {"period": 14}, williams, status)
+
+    momentum = (close / close.shift(20) * 100).iloc[-1]
+    add("Momentum", "oscillators", {"period": 20}, momentum, _direction(momentum - 100))
+
+    previous = close.shift(1)
+    bp = close - pd.concat([low, previous], axis=1).min(axis=1)
+    tr = _tr(high, low, close)
+    avgs = [bp.rolling(period).sum() / tr.rolling(period).sum() for period in (7, 14, 28)]
+    uo = (100 * (4 * avgs[0] + 2 * avgs[1] + avgs[2]) / 7).iloc[-1]
+    status = _threshold(uo, 30, 70)
+    if status == "Neutral":
+        status = "Buy" if uo >= 50 else "Sell"
+    add("UltimateOscillator", "oscillators", {"p1": 7, "p2": 14, "p3": 28}, uo, status)
+
+    ao = (_sma((high + low) / 2, 5) - _sma((high + low) / 2, 34)).iloc[-1]
+    add("AwesomeOscillator", "oscillators", {"fast": 5, "slow": 34}, ao, _direction(ao))
+
+    ppo = 100 * (_ema(close, 12) - _ema(close, 26)) / _ema(close, 26)
+    ppo_signal = _ema(ppo, 9)
+    add("PPO", "oscillators", {"fast": 12, "slow": 26, "signal": 9}, ppo.iloc[-1],
+        "InsufficientData" if pd.isna(ppo_signal.iloc[-1]) else _direction(ppo.iloc[-1] - ppo_signal.iloc[-1]))
+
+    for period in (5, 9):
+        hma = _hma(close, period).iloc[-1]
+        number = _finite(hma)
+        status = "InsufficientData" if number is None else "Buy" if price > number else "Sell" if price < number else "Neutral"
+        add(f"HMA{period}", "oscillators", {"period": period}, hma, status)
+
+    adx, plus_di, minus_di = _adx(high, low, close)
+    adx_value = _finite(adx.iloc[-1])
+    status = "InsufficientData" if adx_value is None else "Neutral" if adx_value < 20 else _direction(plus_di.iloc[-1] - minus_di.iloc[-1])
+    add("ADX", "oscillators", {"period": 14}, adx.iloc[-1], status)
+
+    ema13 = _ema(close, 13)
+    add("BullPower", "oscillators", {"period": 13}, (high - ema13).iloc[-1], _direction((high - ema13).iloc[-1]))
+    add("BearPower", "oscillators", {"period": 13}, (low - ema13).iloc[-1], _direction((low - ema13).iloc[-1]))
+
+    tenkan = (high.rolling(9).max() + low.rolling(9).min()) / 2
+    kijun = (high.rolling(26).max() + low.rolling(26).min()) / 2
+    # Current visible cloud = spans calculated 26 bars earlier, projected to now.
+    span_a, span_b = ((tenkan + kijun) / 2).shift(26), ((high.rolling(52).max() + low.rolling(52).min()) / 2).shift(26)
+    cloud = [_finite(span_a.iloc[-1]), _finite(span_b.iloc[-1])]
+    if any(value is None for value in cloud):
+        status = "InsufficientData"
+    elif price > max(cloud):
+        status = "Buy"
+    elif price < min(cloud):
+        status = "Sell"
+    else:
+        status = "Neutral"
+    add("Ichimoku", "oscillators", {"tenkan": 9, "kijun": 26, "senkou_b": 52}, kijun.iloc[-1], status)
+    return out
+
+
+def summarise(results: list[IndicatorResult]) -> dict[str, Any]:
+    """Transparent count hypothesis, explicitly not the official TU forecast."""
+    def count(group: str) -> dict[str, int]:
+        statuses = [item.status for item in results if item.group == group]
+        return {
+            "buy": sum(s == "Buy" for s in statuses), "sell": sum(s == "Sell" for s in statuses),
+            "neutral": sum(s == "Neutral" for s in statuses), "overbought": sum(s == "Overbought" for s in statuses),
+            "oversold": sum(s == "Oversold" for s in statuses),
+            "insufficient_data": sum(s == "InsufficientData" for s in statuses), "total": len(statuses),
+        }
+    ma, osc = count("moving_averages"), count("oscillators")
+    buy, sell = ma["buy"] + ma["oversold"] + osc["buy"] + osc["oversold"], ma["sell"] + ma["overbought"] + osc["sell"] + osc["overbought"]
+    valid = len(results) - ma["insufficient_data"] - osc["insufficient_data"]
+    forecast = "Buy" if valid and buy > sell + 2 else "Sell" if valid and sell > buy + 2 else "Neutral"
+    return {"moving_averages": ma, "technical_indicators": osc, "overall_hypothesis": forecast,
+            "overall_rule": "buy_if_buy_gt_sell_plus_2_else_sell_if_sell_gt_buy_plus_2_else_neutral",
+            "is_official_tu_formula": False}
+
+
+def analyse(candles: Iterable[Any], *, symbol: str, timeframe: str, decision_time: Any | None = None) -> dict[str, Any]:
+    rows = list(candles)
+    frame, decision = _closed(_normalise(rows), decision_time)
+    results = calculate_indicators(frame.to_dict("records"))
+    csv = frame[["open", "high", "low", "close", "volume"]].to_csv(index=False).encode()
+    return {
+        "symbol": symbol, "timeframe": timeframe, "indicators": [item.to_dict() for item in results],
+        "summary": summarise(results),
+        "manifest": {"exchange": "BingX", "market": "USDT-M Perpetual", "symbol": symbol, "timeframe": timeframe,
+                     "closed_candle_count": len(frame), "decision_time_utc": decision,
+                     "sha256": hashlib.sha256(csv).hexdigest()},
+    }
