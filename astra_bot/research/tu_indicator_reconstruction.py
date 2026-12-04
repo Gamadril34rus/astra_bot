@@ -164,7 +164,7 @@ def _closed(frame: pd.DataFrame, decision_time: Any | None) -> tuple[pd.DataFram
 
 
 def calculate_indicators(candles: Iterable[Any], *, decision_time: Any | None = None) -> list[IndicatorResult]:
-    """Return 27 values. Require 250 closed candles to warm up MA200."""
+    """Return 27 values. Require 1,000 closed candles to warm up EMA200."""
     frame, _ = _closed(_normalise(candles), decision_time)
     if len(frame) < MIN_CANDLES:
         raise ValueError(f"need_at_least_{MIN_CANDLES}_closed_candles;got_{len(frame)}")
