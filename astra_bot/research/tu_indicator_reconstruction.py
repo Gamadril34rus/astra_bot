@@ -246,7 +246,7 @@ def calculate_indicators(candles: Iterable[Any], *, decision_time: Any | None = 
         hma = _hma(close, period).iloc[-1]
         number = _finite(hma)
         status = "InsufficientData" if number is None else "Buy" if price > number else "Sell" if price < number else "Neutral"
-        add(f"HMA{period}", "oscillators", {"period": period}, hma, status)
+        add(f"HMA{period}", "moving_averages", {"period": period}, hma, status)
 
     adx, plus_di, minus_di = _adx(high, low, close)
     adx_value = _finite(adx.iloc[-1])
