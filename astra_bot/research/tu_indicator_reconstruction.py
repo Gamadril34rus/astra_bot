@@ -179,8 +179,18 @@ def calculate_indicators(candles: Iterable[Any], *, decision_time: Any | None = 
 
     def add(
         name: str, group: str, params: dict[str, int], value: Any, status: str,
-        formula: str = "Formula documented by indicator name and parameters",
+        formula: str = "",
     ) -> None:
+        if not formula:
+            period = params.get("period")
+            if name.startswith("SMA"):
+                formula = f"rolling_mean(close,{period})"
+            elif name.startswith("EMA"):
+                formula = f"EMA(close,{period}); alpha=2/({period}+1)"
+            elif name.startswith("HMA"):
+                formula = f"WMA(2*WMA(close,{max(1, period // 2)})-WMA(close,{period}),sqrt({period}))"
+            else:
+                formula = f"standard_{name}_formula; parameters={params}"
         out.append(IndicatorResult(name, group, params, formula, _finite(value), status))
 
     for period in MA_PERIODS:
@@ -202,7 +212,10 @@ def calculate_indicators(candles: Iterable[Any], *, decision_time: Any | None = 
         "EMA(12) - EMA(26); signal=EMA(MACD,6); status from MACD-signal")
 
     rsi_series = _rsi(close)
-    stoch_raw = (rsi_series - rsi_series.rolling(14).min()) / (rsi_series.rolling(14).max() - rsi_series.rolling(14).min()).replace(0, np.nan) * 100
+    stoch_min = rsi_series.rolling(14).min()
+    stoch_max = rsi_series.rolling(14).max()
+    stoch_range = stoch_max - stoch_min
+    stoch_raw = ((rsi_series - stoch_min) / stoch_range.replace(0, np.nan) * 100).mask(stoch_range == 0, 50.0)
     stoch = stoch_raw.rolling(3).mean().iloc[-1]
     status = _threshold(stoch, 20, 80)
     add("StochRSI", "oscillators", {"period": 14, "k": 3, "d": 3}, stoch, status,
