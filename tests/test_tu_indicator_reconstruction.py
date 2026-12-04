@@ -198,7 +198,11 @@ def test_adx_does_not_seed_until_directional_movement_is_warmed_up() -> None:
     low = pd.Series([99.0] * 60)
     close = pd.Series([100.0] * 60)
     adx, plus_di, minus_di = _adx(high, low, close)
-    assert adx.iloc[:26].isna().all()
-    assert adx.iloc[26] == pytest.approx(0.0)
-    assert pd.isna(plus_di.iloc[12])
-    assert pd.isna(minus_di.iloc[12])
+    # The first candle has no directional movement observation. Wilder's
+    # 14-value DM seed therefore starts at index 14, not index 13.
+    assert adx.iloc[:27].isna().all()
+    assert adx.iloc[27] == pytest.approx(0.0)
+    assert pd.isna(plus_di.iloc[13])
+    assert pd.isna(minus_di.iloc[13])
+    assert plus_di.iloc[14] == pytest.approx(0.0)
+    assert minus_di.iloc[14] == pytest.approx(0.0)
