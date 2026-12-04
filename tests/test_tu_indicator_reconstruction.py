@@ -2,12 +2,14 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 
+import pandas as pd
 import pytest
 
 from astra_bot.research.tu_indicator_reconstruction import (
     analyse,
     calculate_indicators,
     summarise,
+    _rsi,
 )
 
 
@@ -165,3 +167,20 @@ def test_analysis_derives_close_time_for_bingx_archive_rows() -> None:
     )
     assert result["manifest"]["closed_candle_count"] == len(rows)
     assert result["manifest"]["last_closed_candle_time_utc"] == "2026-02-15T20:00:00+00:00"
+
+def test_stochrsi_returns_smoothed_d_line_not_only_k() -> None:
+    rows = make_candles()
+    close = pd.Series([float(row["close"]) for row in rows])
+    rsi = _rsi(close)
+    rolling_min = rsi.rolling(14).min()
+    rolling_max = rsi.rolling(14).max()
+    span = rolling_max - rolling_min
+    raw_k = ((rsi - rolling_min) / span.replace(0, float("nan")) * 100).mask(span == 0, 50.0)
+    expected_k = raw_k.rolling(3).mean()
+    expected_d = expected_k.rolling(3).mean()
+
+    result = next(item for item in calculate_indicators(rows) if item.name == "StochRSI")
+    assert result.value == pytest.approx(float(expected_d.iloc[-1]))
+    assert result.params == {"period": 14, "k": 3, "d": 3}
+    assert "%D=SMA(%K,3)" in result.formula
+    assert abs(float(expected_d.iloc[-1]) - float(expected_k.iloc[-1])) > 1e-6
