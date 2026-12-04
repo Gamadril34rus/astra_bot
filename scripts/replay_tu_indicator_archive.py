@@ -2,14 +2,15 @@
 """Replay archived BingX USDT-M candles through the research-only TU indicator panel.
 
 This tool performs no network access and never changes trading configuration.
-It fails closed on missing files, duplicate timestamps, malformed rows, or gaps
-unless the caller explicitly requests a gap-tolerant research report.
+It fails closed on missing files, duplicate/misaligned timestamps, malformed OHLCV,
+or gaps unless the caller explicitly requests a gap-tolerant research report.
 """
 from __future__ import annotations
 
 import argparse
 import csv
 import json
+import math
 from pathlib import Path
 from typing import Any
 
@@ -35,6 +36,7 @@ def load_archive_csv(path: Path, timeframe: str) -> tuple[list[dict[str, Any]], 
         raise FileNotFoundError(f"archive_not_found:{path}")
     rows: list[dict[str, Any]] = []
     seen: set[int] = set()
+    interval = TIMEFRAME_MS[timeframe]
     with path.open("r", encoding="utf-8", newline="") as handle:
         reader = csv.DictReader(handle)
         required = {"open_time", "open", "high", "low", "close"}
@@ -46,31 +48,46 @@ def load_archive_csv(path: Path, timeframe: str) -> tuple[list[dict[str, Any]], 
                 opened = int(raw["open_time"])
                 if opened in seen:
                     raise ValueError(f"duplicate_open_time:{opened}:line={line_number}")
+                if opened < 0 or opened % interval:
+                    raise ValueError(f"misaligned_open_time:{opened}:line={line_number}")
                 seen.add(opened)
+                values = {
+                    name: float(raw[name])
+                    for name in ("open", "high", "low", "close")
+                }
+                volume = float(raw.get("volume") or 0.0)
+                if not all(math.isfinite(value) and value > 0 for value in values.values()):
+                    raise ValueError("invalid_price")
+                if values["high"] < max(values["open"], values["close"], values["low"]):
+                    raise ValueError("invalid_high")
+                if values["low"] > min(values["open"], values["close"], values["high"]):
+                    raise ValueError("invalid_low")
+                if not math.isfinite(volume) or volume < 0:
+                    raise ValueError("invalid_volume")
                 row: dict[str, Any] = {
                     "timestamp": opened,
-                    "close_time": opened + TIMEFRAME_MS[timeframe],
-                    "open": float(raw["open"]),
-                    "high": float(raw["high"]),
-                    "low": float(raw["low"]),
-                    "close": float(raw["close"]),
-                    "volume": float(raw.get("volume") or 0.0),
+                    "close_time": opened + interval,
+                    **values,
+                    "volume": volume,
                 }
             except (TypeError, ValueError) as exc:
                 if str(exc).startswith("duplicate_open_time"):
                     raise
-                raise ValueError(f"invalid_archive_row:{path}:line={line_number}") from exc
+                raise ValueError(f"invalid_archive_row:{path}:line={line_number}:{exc}") from exc
             rows.append(row)
     if not rows:
         raise ValueError(f"empty_archive:{path}")
     rows.sort(key=lambda item: item["timestamp"])
-    interval = TIMEFRAME_MS[timeframe]
-    gaps = [
-        {"after_open_time": left, "before_open_time": right,
-         "missing_bars": (right - left) // interval - 1}
-        for left, right in zip(rows, rows[1:])
-        if right - left > interval
-    ]
+    gaps: list[dict[str, int]] = []
+    for left, right in zip(rows, rows[1:]):
+        delta = right["timestamp"] - left["timestamp"]
+        if delta > interval:
+            gaps.append({
+                "after_open_time": left["timestamp"],
+                "before_open_time": right["timestamp"],
+                "missing_bars": delta // interval - 1,
+                "non_integral_interval": int(delta % interval != 0),
+            })
     coverage = {
         "path": str(path),
         "bar_count": len(rows),
@@ -91,6 +108,8 @@ def replay_archives(
     allow_gaps: bool = False,
 ) -> dict[str, Any]:
     """Build a complete symbol/timeframe report or fail rather than hide holes."""
+    if not symbols or not timeframes:
+        raise ValueError("symbols_and_timeframes_must_not_be_empty")
     report: dict[str, Any] = {
         "schema_version": 1,
         "purpose": "research_only_tu_indicator_reconstruction",
@@ -138,13 +157,13 @@ def main() -> int:
     args = parse_args()
     report = replay_archives(
         args.archive_dir,
-        symbols=tuple(item.strip() for item in args.symbols.split(",") if item.strip()),
+        symbols=tuple(item.strip().upper() for item in args.symbols.split(",") if item.strip()),
         timeframes=tuple(item.strip() for item in args.timeframes.split(",") if item.strip()),
         decision_time=args.decision_time,
         allow_gaps=args.allow_gaps,
     )
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
     print(json.dumps({
         "output": str(args.output),
         "result_count": report["result_count"],
