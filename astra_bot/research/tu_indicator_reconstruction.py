@@ -285,8 +285,6 @@ def summarise(results: list[IndicatorResult]) -> dict[str, Any]:
             "insufficient_data": sum(s == "InsufficientData" for s in statuses), "total": len(statuses),
         }
     ma, osc = count("moving_averages"), count("oscillators")
-    buy, sell = ma["buy"] + ma["oversold"] + osc["buy"] + osc["oversold"], ma["sell"] + ma["overbought"] + osc["sell"] + osc["overbought"]
-    valid = len(results) - ma["insufficient_data"] - osc["insufficient_data"]
     provider_counts = {
         "moving_averages": {
             "buy": ma["buy"] + ma["oversold"], "neutral": ma["neutral"],
