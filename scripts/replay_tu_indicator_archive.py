@@ -58,10 +58,12 @@ def load_archive_csv(path: Path, timeframe: str) -> tuple[list[dict[str, Any]], 
                 volume = float(raw.get("volume") or 0.0)
                 if not all(math.isfinite(value) and value > 0 for value in values.values()):
                     raise ValueError("invalid_price")
-                if values["high"] < max(values["open"], values["close"], values["low"]):
-                    raise ValueError("invalid_high")
-                if values["low"] > min(values["open"], values["close"], values["high"]):
+                if values["low"] > min(values["open"], values["close"]):
                     raise ValueError("invalid_low")
+                if values["high"] < max(values["open"], values["close"]):
+                    raise ValueError("invalid_high")
+                if values["high"] < values["low"]:
+                    raise ValueError("invalid_high_low_range")
                 if not math.isfinite(volume) or volume < 0:
                     raise ValueError("invalid_volume")
                 row: dict[str, Any] = {
