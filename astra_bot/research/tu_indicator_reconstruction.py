@@ -60,7 +60,8 @@ def _rsi(close: pd.Series, period: int = 14) -> pd.Series:
     rs = gain / loss.replace(0, np.nan)
     result = 100 - 100 / (1 + rs)
     result = result.mask((loss == 0) & (gain > 0), 100.0)
-    return result.mask((gain == 0) & (loss > 0), 0.0)
+    result = result.mask((gain == 0) & (loss > 0), 0.0)
+    return result.mask((gain == 0) & (loss == 0), 50.0)
 
 
 def _wma(series: pd.Series, period: int) -> pd.Series:
