@@ -1,4 +1,43 @@
 {
-  "positions": {},
-  "ts": 1796394780.1301956
+  "positions": {
+    "ETH-USDT|short": {
+      "symbol": "ETH-USDT",
+      "side": "short",
+      "qty": "4.73409302",
+      "stop": "1633.8613727529757",
+      "tp": "1505.18603907291701",
+      "entry": "1555.88",
+      "leverage": 6,
+      "pending_verify": false,
+      "signal_id": "zeus_channel_boundary|ETH-USDT|short|1796385600000",
+      "ts": 1796400216.7598617,
+      "be_moved": false,
+      "initial_stop": "1633.8613727529757",
+      "tp_frac": "0.3",
+      "opened_at_ms": 1796400216759,
+      "plan_qty": "4.73409302",
+      "qty_ratio": 1.0,
+      "tp1": "1505.18603907291701"
+    },
+    "HYPE-USDT|short": {
+      "symbol": "HYPE-USDT",
+      "side": "short",
+      "qty": "80.95007205",
+      "stop": "66.9244321318027",
+      "tp": "59.39949750773811",
+      "entry": "62.439",
+      "leverage": 6,
+      "pending_verify": false,
+      "signal_id": "zeus_channel_boundary|HYPE-USDT|short|1796385600000",
+      "ts": 1796400223.3516488,
+      "be_moved": false,
+      "initial_stop": "66.9244321318027",
+      "tp_frac": "0.3",
+      "opened_at_ms": 1796400223351,
+      "plan_qty": "80.95007205",
+      "qty_ratio": 1.0,
+      "tp1": "59.39949750773811"
+    }
+  },
+  "ts": 1796400223.351668
 }
