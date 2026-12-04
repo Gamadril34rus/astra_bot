@@ -105,8 +105,8 @@ def test_candle_close_time_is_rebuilt_from_timeframe_when_model_units_are_mixed(
     } for index, row in enumerate(rows)]
     # The Candle model's buggy close_time would be only +3,600 ms.
     before_close = start_ms + (len(rows) - 1) * 3_600_000 + 3_599_999
-    result = calculate_indicators(rows, decision_time=before_close)
-    assert len(result) == 27
+    before = analyse(rows, symbol="BTC-USDT", timeframe="1h", decision_time=before_close)
+    assert before["manifest"]["closed_candle_count"] == len(rows) - 1
     after_close = start_ms + (len(rows) - 1) * 3_600_000 + 3_600_000
-    with pytest.raises(ValueError, match="need_at_least_250_closed_candles"):
-        calculate_indicators(rows, decision_time=after_close)
+    after = analyse(rows, symbol="BTC-USDT", timeframe="1h", decision_time=after_close)
+    assert after["manifest"]["closed_candle_count"] == len(rows)
