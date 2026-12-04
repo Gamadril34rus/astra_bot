@@ -257,7 +257,18 @@ def summarise(results: list[IndicatorResult]) -> dict[str, Any]:
     buy, sell = ma["buy"] + ma["oversold"] + osc["buy"] + osc["oversold"], ma["sell"] + ma["overbought"] + osc["sell"] + osc["overbought"]
     valid = len(results) - ma["insufficient_data"] - osc["insufficient_data"]
     forecast = "Buy" if valid and buy > sell + 2 else "Sell" if valid and sell > buy + 2 else "Neutral"
-    return {"moving_averages": ma, "technical_indicators": osc, "overall_hypothesis": forecast,
+    provider_counts = {
+        "moving_averages": {
+            "buy": ma["buy"] + ma["oversold"], "neutral": ma["neutral"],
+            "sell": ma["sell"] + ma["overbought"],
+        },
+        "indicators": {
+            "buy": osc["buy"] + osc["oversold"], "neutral": osc["neutral"],
+            "sell": osc["sell"] + osc["overbought"],
+        },
+    }
+    return {"moving_averages": ma, "technical_indicators": osc,
+            "provider_comparable_counts": provider_counts, "overall_hypothesis": forecast,
             "overall_rule": "buy_if_buy_gt_sell_plus_2_else_sell_if_sell_gt_buy_plus_2_else_neutral",
             "is_official_tu_formula": False}
 
