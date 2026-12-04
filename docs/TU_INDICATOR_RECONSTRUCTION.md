@@ -16,6 +16,35 @@ Pass candles in chronological or timestamp-sortable form. Each candle must conta
 
 At least 1,000 closed candles are required. This is deliberate: MA200 must be present and EMA200 needs roughly five periods of history to reduce initialization bias. Missing history raises an error instead of silently turning MA200 into Neutral.
 
+## Replaying the BingX archive
+
+The offline runner `scripts/replay_tu_indicator_archive.py` reads the append-only
+archive produced by `scripts/archive_bingx_usdm_candles.py`. Expected filenames
+are `BTCUSDT_15m.csv`, `BTCUSDT_1h.csv`, and `BTCUSDT_4h.csv` (the same
+pattern for ETH, SOL, HYPE, and INJ). It makes no network requests.
+
+After the repository owner has explicitly run the archive workflow in
+`mode=initial` and the CSVs are present, run:
+
+```bash
+python scripts/replay_tu_indicator_archive.py \
+  --archive-dir data/bingx_usdm \
+  --output data/bingx_usdm/tu_indicator_replay.json
+```
+
+The default run covers five symbols × three timeframes = 15 snapshots and
+produces 405 indicator rows. Each input must contain at least 1,000 closed
+candles. Missing files, duplicate or interval-misaligned open times, invalid
+OHLCV values, and data gaps fail the run rather than being silently accepted.
+`--allow-gaps` is an explicit research-only override; the report retains gap
+counts and samples. It does not repair or interpolate candles.
+
+The replay runner does not create historical data. The repository's archive
+workflow requires an owner-dispatched initial backfill; an empty archive is not
+evidence that collection has started. The runner also does not establish TU
+parity: it only applies the documented ASTRA approximation consistently to
+the archived BingX candles.
+
 ## Indicator inventory
 
 - Moving averages: SMA and EMA 5, 10, 20, 50, 100, 200.
