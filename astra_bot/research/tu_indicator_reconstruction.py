@@ -142,10 +142,15 @@ def _normalise(candles: Iterable[Any], *, default_timeframe: str | None = None) 
     rows = []
     for candle in candles:
         if isinstance(candle, dict):
-            get = candle.get
+            row = {
+                key: candle.get(key)
+                for key in ("timestamp", "open_time", "close_time", "timeframe", "open", "high", "low", "close", "volume")
+            }
         else:
-            get = lambda key, default=None, candle=candle: getattr(candle, key, default)
-        row = {key: get(key) for key in ("timestamp", "open_time", "close_time", "timeframe", "open", "high", "low", "close", "volume")}
+            row = {
+                key: getattr(candle, key, None)
+                for key in ("timestamp", "open_time", "close_time", "timeframe", "open", "high", "low", "close", "volume")
+            }
         row["timestamp"] = row["timestamp"] if row["timestamp"] is not None else row["open_time"]
         timeframe = str(row.get("timeframe") or default_timeframe or "").strip()
         durations = {
