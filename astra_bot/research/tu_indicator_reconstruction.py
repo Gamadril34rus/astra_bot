@@ -6,8 +6,9 @@ aggregation formula. Only closed candles are eligible for a decision snapshot.
 from __future__ import annotations
 
 import hashlib
+from collections.abc import Iterable
 from dataclasses import asdict, dataclass
-from typing import Any, Iterable
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -140,7 +141,10 @@ def _utc_datetime(values: pd.Series) -> pd.Series:
 def _normalise(candles: Iterable[Any], *, default_timeframe: str | None = None) -> pd.DataFrame:
     rows = []
     for candle in candles:
-        get = candle.get if isinstance(candle, dict) else lambda key, default=None: getattr(candle, key, default)
+        if isinstance(candle, dict):
+            get = candle.get
+        else:
+            get = lambda key, default=None, candle=candle: getattr(candle, key, default)
         row = {key: get(key) for key in ("timestamp", "open_time", "close_time", "timeframe", "open", "high", "low", "close", "volume")}
         row["timestamp"] = row["timestamp"] if row["timestamp"] is not None else row["open_time"]
         timeframe = str(row.get("timeframe") or default_timeframe or "").strip()
