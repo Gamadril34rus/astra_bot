@@ -21,6 +21,7 @@ class IndicatorResult:
     name: str
     group: str
     params: dict[str, int]
+    formula: str
     value: float | None
     status: str
 
@@ -172,8 +173,11 @@ def calculate_indicators(candles: Iterable[Any], *, decision_time: Any | None = 
     price = float(close.iloc[-1])
     out: list[IndicatorResult] = []
 
-    def add(name: str, group: str, params: dict[str, int], value: Any, status: str) -> None:
-        out.append(IndicatorResult(name, group, params, _finite(value), status))
+    def add(
+        name: str, group: str, params: dict[str, int], value: Any, status: str,
+        formula: str = "Formula documented by indicator name and parameters",
+    ) -> None:
+        out.append(IndicatorResult(name, group, params, formula, _finite(value), status))
 
     for period in MA_PERIODS:
         for prefix, series in (("SMA", _sma(close, period)), ("EMA", _ema(close, period))):
@@ -188,10 +192,11 @@ def calculate_indicators(candles: Iterable[Any], *, decision_time: Any | None = 
         status = "Buy" if rsi >= 50 else "Sell"
     add("RSI", "oscillators", {"period": 14}, rsi, status)
 
-    macd, macd_signal = _ema(close, 12) - _ema(close, 26), None
-    macd_signal = _ema(macd, 9)
-    add("MACD", "oscillators", {"fast": 12, "slow": 26, "signal": 9}, macd.iloc[-1],
-        "InsufficientData" if pd.isna(macd_signal.iloc[-1]) else _direction(macd.iloc[-1] - macd_signal.iloc[-1]))
+    macd = _ema(close, 12) - _ema(close, 26)
+    macd_signal = _ema(macd, 6)
+    add("MACD", "oscillators", {"fast": 12, "slow": 26, "signal": 6}, macd.iloc[-1],
+        "InsufficientData" if pd.isna(macd_signal.iloc[-1]) else _direction(macd.iloc[-1] - macd_signal.iloc[-1]),
+        "EMA(12) - EMA(26); signal=EMA(MACD,6); status from MACD-signal")
 
     rsi_series = _rsi(close)
     stoch_raw = (rsi_series - rsi_series.rolling(14).min()) / (rsi_series.rolling(14).max() - rsi_series.rolling(14).min()).replace(0, np.nan) * 100
@@ -233,10 +238,9 @@ def calculate_indicators(candles: Iterable[Any], *, decision_time: Any | None = 
     ao = (_sma((high + low) / 2, 5) - _sma((high + low) / 2, 34)).iloc[-1]
     add("AwesomeOscillator", "oscillators", {"fast": 5, "slow": 34}, ao, _direction(ao))
 
-    ppo = 100 * (_ema(close, 12) - _ema(close, 26)) / _ema(close, 26)
-    ppo_signal = _ema(ppo, 9)
-    add("PPO", "oscillators", {"fast": 12, "slow": 26, "signal": 9}, ppo.iloc[-1],
-        "InsufficientData" if pd.isna(ppo_signal.iloc[-1]) else _direction(ppo.iloc[-1] - ppo_signal.iloc[-1]))
+    ppo = 100 * (_ema(close, 6) - _ema(close, 9)) / _ema(close, 9)
+    add("PPO", "oscillators", {"fast": 6, "slow": 9}, ppo.iloc[-1], _direction(ppo.iloc[-1]),
+        "100 * (EMA(6) - EMA(9)) / EMA(9)")
 
     for period in (5, 9):
         hma = _hma(close, period).iloc[-1]
@@ -283,7 +287,6 @@ def summarise(results: list[IndicatorResult]) -> dict[str, Any]:
     ma, osc = count("moving_averages"), count("oscillators")
     buy, sell = ma["buy"] + ma["oversold"] + osc["buy"] + osc["oversold"], ma["sell"] + ma["overbought"] + osc["sell"] + osc["overbought"]
     valid = len(results) - ma["insufficient_data"] - osc["insufficient_data"]
-    forecast = "Buy" if valid and buy > sell + 2 else "Sell" if valid and sell > buy + 2 else "Neutral"
     provider_counts = {
         "moving_averages": {
             "buy": ma["buy"] + ma["oversold"], "neutral": ma["neutral"],
@@ -295,8 +298,8 @@ def summarise(results: list[IndicatorResult]) -> dict[str, Any]:
         },
     }
     return {"moving_averages": ma, "technical_indicators": osc,
-            "provider_comparable_counts": provider_counts, "overall_hypothesis": forecast,
-            "overall_rule": "buy_if_buy_gt_sell_plus_2_else_sell_if_sell_gt_buy_plus_2_else_neutral",
+            "provider_comparable_counts": provider_counts,
+            "aggregation": "not_calculated_correlated_indicators_are_not_independent_votes",
             "is_official_tu_formula": False}
 
 
@@ -310,5 +313,6 @@ def analyse(candles: Iterable[Any], *, symbol: str, timeframe: str, decision_tim
         "summary": summarise(results),
         "manifest": {"exchange": "BingX", "market": "USDT-M Perpetual", "symbol": symbol, "timeframe": timeframe,
                      "closed_candle_count": len(frame), "decision_time_utc": decision,
+                     "last_closed_candle_time_utc": frame["close_time"].iloc[-1].isoformat(),
                      "sha256": hashlib.sha256(csv).hexdigest()},
     }
