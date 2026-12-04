@@ -31,7 +31,7 @@ Formula conventions are recorded on every output row. Momentum is implemented as
 
 ## Status and aggregation caveats
 
-The periods above follow the ASTRA TU research specification. The StochRSI smoothing defaults (3/3), indicator status thresholds, and some signal interpretations remain explicit assumptions until verified against TU's displayed settings. Status thresholds are conventional approximations, not verified TU source code. For example, RSI uses 70/30 zones, StochRSI 80/20, CCI +100/-100, Williams %R -20/-80, and ADX below 20 is Neutral. Other indicators use directional comparisons.
+The periods above follow the ASTRA TU research specification. StochRSI is calculated as raw %K over RSI(14), then %K=SMA(raw %K,3) and displayed %D=SMA(%K,3). The 3/3 smoothing, indicator status thresholds, and some signal interpretations remain explicit assumptions until verified against TU's displayed settings. Status thresholds are conventional approximations, not verified TU source code. For example, RSI uses 70/30 zones, StochRSI 80/20, CCI +100/-100, Williams %R -20/-80, and ADX below 20 is Neutral. Other indicators use directional comparisons.
 
 No combined Forecast is produced. Correlated impulse indicators (MACD, PPO, Momentum, and AO) are not independent votes; counts are reported by TU-comparable panel only. Market direction, risk, sentiment, and structure must remain separate blocks.
 
