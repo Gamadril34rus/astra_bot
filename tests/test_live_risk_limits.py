@@ -100,25 +100,9 @@ def test_day_loss_deduplicates_repeated_exit(tmp_path: Path) -> None:
     assert check_day_week_limits(Decimal("100"), path=p) is None
 
 
-def test_vst_performance_halt_override_is_endpoint_scoped(monkeypatch) -> None:
-    from astra_bot.decision.live_risk import should_disable_vst_performance_halt
-
-    monkeypatch.setenv("ZEUS_VST", "1")
-    monkeypatch.setenv("ZEUS_MAINNET", "0")
-    monkeypatch.setenv("ZEUS_VST_DISABLE_PERFORMANCE_HALT", "1")
-    monkeypatch.setenv("ZEUS_VST_ENDPOINT_CONFIRMED", "1")
-    assert should_disable_vst_performance_halt()
-
-    monkeypatch.setenv("ZEUS_VST_ENDPOINT_CONFIRMED", "0")
-    assert not should_disable_vst_performance_halt()
-
-    monkeypatch.setenv("ZEUS_VST_ENDPOINT_CONFIRMED", "1")
-    monkeypatch.setenv("ZEUS_MAINNET", "1")
-    assert not should_disable_vst_performance_halt()
-
-
-
-def test_vst_override_ignores_persisted_performance_halt(monkeypatch, tmp_path: Path) -> None:
+def test_vst_environment_cannot_ignore_persisted_performance_halt(
+    monkeypatch, tmp_path: Path
+) -> None:
     from astra_bot.decision.live_risk import load_kill_halted
 
     monkeypatch.setenv("ZEUS_VST", "1")
@@ -127,19 +111,20 @@ def test_vst_override_ignores_persisted_performance_halt(monkeypatch, tmp_path: 
     monkeypatch.setenv("ZEUS_VST_ENDPOINT_CONFIRMED", "1")
     state = tmp_path / "kill.json"
     state.write_text('{"halted": true, "reason": "PF=0.9"}', encoding="utf-8")
-    assert load_kill_halted(state) is None
+    assert load_kill_halted(state) == "PF=0.9"
 
 
-
-def test_vst_override_skips_day_week_and_pf_performance_checks(
+def test_vst_environment_cannot_skip_day_week_and_pf_checks(
     monkeypatch, tmp_path: Path
 ) -> None:
-    from astra_bot.decision.live_risk import check_pf_kill
+    from astra_bot.decision.live_risk import check_pf_kill, load_kill_halted
 
     monkeypatch.setenv("ZEUS_VST", "1")
     monkeypatch.setenv("ZEUS_MAINNET", "0")
     monkeypatch.setenv("ZEUS_VST_DISABLE_PERFORMANCE_HALT", "1")
     monkeypatch.setenv("ZEUS_VST_ENDPOINT_CONFIRMED", "1")
+    monkeypatch.setenv("ZEUS_KILL_PF_WINDOW", "0")
+    monkeypatch.setenv("ZEUS_PF_SKIP_SCRATCHED", "0")
     p = tmp_path / "trades.jsonl"
     now = time.time()
     _write(
@@ -152,11 +137,13 @@ def test_vst_override_skips_day_week_and_pf_performance_checks(
             {"event": "exit", "trade_id": "loss-5", "pnl": -10.0, "ts": now - 10},
         ],
     )
-    state = tmp_path / "kill.json"
-    assert check_day_week_limits(Decimal("100"), path=p) is None
-    assert check_pf_kill(path=p, state_path=state) is None
-    assert not state.exists()
+    day_reason = check_day_week_limits(Decimal("100"), path=p)
+    assert day_reason is not None and "day_loss" in day_reason
 
+    state = tmp_path / "kill.json"
+    pf_reason = check_pf_kill(path=p, state_path=state)
+    assert pf_reason is not None and "PF=0.000 n=5" in pf_reason
+    assert load_kill_halted(state) == pf_reason
 
 
 def test_exit_dedupe_uses_latest_pnl_but_first_close_timestamp(tmp_path: Path) -> None:
