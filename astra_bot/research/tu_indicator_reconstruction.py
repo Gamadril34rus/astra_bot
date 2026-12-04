@@ -99,6 +99,10 @@ def _threshold(value: Any, low: float, high: float) -> str:
 
 def _utc_datetime(values: pd.Series) -> pd.Series:
     """Parse ISO timestamps or infer epoch seconds vs milliseconds safely."""
+    if pd.api.types.is_datetime64_any_dtype(values.dtype):
+        return pd.to_datetime(values, utc=True)
+    if any(isinstance(value, (pd.Timestamp,)) for value in values.dropna().head(3)):
+        return pd.to_datetime(values, utc=True)
     numeric = pd.to_numeric(values, errors="coerce")
     if numeric.notna().all():
         magnitude = float(numeric.abs().median())
