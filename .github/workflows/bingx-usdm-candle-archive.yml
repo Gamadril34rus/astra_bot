@@ -12,7 +12,7 @@ on:
         default: daily
         required: true
       timeframes:
-        description: "Optional comma-separated BingX intervals; blank uses the existing manifest or active Zeus defaults"
+        description: "Optional comma-separated BingX intervals; blank uses the existing manifest or research defaults"
         type: string
         default: ""
         required: false
@@ -47,7 +47,7 @@ jobs:
           ARCHIVE_TIMEFRAMES: ${{ inputs.timeframes || '' }}
           INITIATOR: ${{ github.actor }}
           REPOSITORY_OWNER: ${{ github.repository_owner }}
-          BINGX_ARCHIVE_QPS: "0.5"
+          BINGX_ARCHIVE_QPS: "0.6"
         run: |
           set -euo pipefail
           if [[ -z "$ARCHIVE_MODE" ]]; then
