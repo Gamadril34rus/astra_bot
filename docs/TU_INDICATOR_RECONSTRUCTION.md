@@ -5,7 +5,7 @@ This module implements the ASTRA TU research specification as a calculation libr
 ## Scope
 
 - Input: caller-supplied BingX USDT-M perpetual OHLCV candles.
-- Output: 27 indicator rows: 14 moving averages (SMA/EMA/HMA) and 13 technical-indicator rows.
+- Output: 27 indicator rows: 12 moving averages (SMA/EMA 5, 10, 20, 50, 100, 200) and 15 technical-indicator rows (including HMA5/9).
 - Every row contains a value, a status, a group, its parameters, and a formula description. The manifest includes the last closed candle timestamp and a hash of the exact OHLCV snapshot.
 - The snapshot summary is explicitly a hypothesis. Traders Union's exact weights and Forecast aggregation are unpublished.
 - No exchange fetch, credentials, order placement, signal routing, leverage, sizing, or REAL/VST setting is part of this module.
@@ -49,20 +49,19 @@ the archived BingX candles.
 
 ## Indicator inventory
 
-- Moving averages: SMA and EMA 5, 10, 20, 50, 100, 200.
-- Impulse: MACD(12,26,6), Momentum(20), PPO(6,9), Awesome Oscillator(5,34).
-- Oscillators: RSI(14), Williams %R(14), StochRSI(14), CCI(20), Ultimate Oscillator(7,14,28).
+- Moving averages: SMA and EMA 5, 10, 20, 50, 100, 200 (12 rows).
+- Impulse: MACD(12,26,9), Momentum(20), PPO(12,26,9), Awesome Oscillator(5,34).
+- Oscillators: RSI(14), Williams %R(14), StochRSI(14), CCI(20), Ultimate Oscillator(7,14,28), HMA(5,9).
 - Trend strength: ADX(14), Bull Power(13), Bear Power(13).
 - Cloud/context: Ichimoku(9,26,52).
-- Trend / averages: SMA and EMA 5, 10, 20, 50, 100, 200; HMA 5 and 9.
 
 Wilder smoothing is used for RSI and directional movement. It is initialized with the SMA of the first 14 valid observations, then updated with the classic recurrence: previous × 13/14 + current / 14. ADX preserves the directional-indicator warm-up and does not feed artificial zero values into its initial DX average. HMA uses weighted moving averages. The visible Ichimoku cloud at the decision candle uses spans calculated 26 candles earlier and projected forward; no future Chikou value is used.
 
-Formula conventions are recorded on every output row. Momentum is implemented as `100 * Close / Close[20]` (100 is neutral), not the alternate raw-difference Momentum definition. MACD uses EMA(12/26) with EMA(6) signal; PPO uses EMA(6/9). Bull/Bear Power use EMA(13). These are explicit reconstruction choices and must be checked against a contemporaneous TU panel before claiming equivalence.
+Formula conventions are recorded on every output row. Momentum is implemented as `100 * Close / Close[20]` (100 is neutral), not the alternate raw-difference Momentum definition. MACD uses EMA(12/26) with EMA(9) signal; PPO uses EMA(12/26) with an EMA(9) signal line. The StochRSI displayed value is smoothed %K; smoothed %D is retained in the formula definition as an auxiliary line. Bull/Bear Power use EMA(13). These settings follow the supplied TU reconstruction handoff but remain unverified against the live provider panel.
 
 ## Status and aggregation caveats
 
-The periods above follow the ASTRA TU research specification. StochRSI is calculated as raw %K over RSI(14), then %K=SMA(raw %K,3) and displayed %D=SMA(%K,3). The 3/3 smoothing, indicator status thresholds, and some signal interpretations remain explicit assumptions until verified against TU's displayed settings. Status thresholds are conventional approximations, not verified TU source code. For example, RSI uses 70/30 zones, StochRSI 80/20, CCI +100/-100, Williams %R -20/-80, and ADX below 20 is Neutral. Other indicators use directional comparisons.
+The periods above follow the supplied ASTRA TU research handoff. StochRSI is calculated as raw %K over RSI(14), then %K=SMA(raw %K,3) and %D=SMA(%K,3); the reported panel value is smoothed %K. RSI, StochRSI, CCI, Williams %R, and Ultimate Oscillator retain overbought/oversold labels at their conventional boundaries and use directional classification in the middle range. These are working assumptions until verified against a contemporaneous TU panel. ADX below 20 is Neutral; otherwise direction follows +DI versus -DI.
 
 No combined Forecast is produced. Correlated impulse indicators (MACD, PPO, Momentum, and AO) are not independent votes; counts are reported by TU-comparable panel only. Market direction, risk, sentiment, and structure must remain separate blocks.
 
