@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import csv
+import json
+import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -19,6 +21,7 @@ from scripts.replay_tu_indicator_archive import (
     DEFAULT_TIMEFRAMES as REPLAY_DEFAULT_TIMEFRAMES,
     TIMEFRAME_MS as REPLAY_TIMEFRAME_MS,
     load_archive_csv,
+    main as replay_main,
     replay_archives,
 )
 
@@ -348,3 +351,31 @@ def test_weekly_archive_uses_monday_utc_alignment(tmp_path: Path) -> None:
 def test_replay_defaults_cover_all_seven_tu_timeframes() -> None:
     assert REPLAY_DEFAULT_TIMEFRAMES == ("5m", "15m", "30m", "1h", "4h", "1d", "1w")
     assert all(timeframe in REPLAY_TIMEFRAME_MS for timeframe in REPLAY_DEFAULT_TIMEFRAMES)
+
+def test_replay_cli_writes_parseable_json_with_newline(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    archive = tmp_path / "archive"
+    archive.mkdir()
+    _write_archive(archive / "BTCUSDT_1h.csv", count=1100)
+    output = tmp_path / "replay.json"
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "replay_tu_indicator_archive.py",
+            "--archive-dir",
+            str(archive),
+            "--output",
+            str(output),
+            "--symbols",
+            "BTC-USDT",
+            "--timeframes",
+            "1h",
+        ],
+    )
+
+    assert replay_main() == 0
+    payload = json.loads(output.read_text(encoding="utf-8"))
+    assert payload["result_count"] == 1
+    assert output.read_text(encoding="utf-8").endswith("\n")
