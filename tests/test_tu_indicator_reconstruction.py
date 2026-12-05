@@ -15,6 +15,7 @@ from astra_bot.research.tu_indicator_reconstruction import (
     analyse,
     calculate_indicators,
     summarise,
+    _zone_direction,
 )
 from scripts.archive_bingx_usdm_candles import DEFAULT_TIMEFRAMES, TIMEFRAME_MS
 from scripts.replay_tu_indicator_archive import (
@@ -158,7 +159,7 @@ def test_candle_close_time_is_rebuilt_from_timeframe_when_model_units_are_mixed(
     assert after["manifest"]["closed_candle_count"] == len(rows)
 
 
-def test_flat_market_keeps_rsi_and_stochrsi_neutral() -> None:
+def test_flat_market_has_deterministic_directional_statuses() -> None:
     start = datetime(2026, 1, 1, tzinfo=timezone.utc)
     rows = [{
         "timestamp": (start + timedelta(hours=index)).isoformat(),
@@ -167,13 +168,13 @@ def test_flat_market_keeps_rsi_and_stochrsi_neutral() -> None:
     } for index in range(1100)]
     by_name = {item.name: item for item in calculate_indicators(rows)}
     assert by_name["RSI"].value == 50.0
-    assert by_name["RSI"].status == "Neutral"
+    assert by_name["RSI"].status == "Buy"
     assert by_name["StochRSI"].value == 50.0
-    assert by_name["StochRSI"].status == "Neutral"
+    assert by_name["StochRSI"].status == "Buy"
     assert by_name["CCI"].value == 0.0
-    assert by_name["CCI"].status == "Neutral"
+    assert by_name["CCI"].status == "Sell"
     assert by_name["Williams%R"].value == -50.0
-    assert by_name["Williams%R"].status == "Neutral"
+    assert by_name["Williams%R"].status == "Sell"
     assert by_name["ADX"].value == 0.0
     assert by_name["ADX"].status == "Neutral"
     assert all(item.formula for item in by_name.values())
@@ -211,6 +212,27 @@ def test_stochrsi_reports_smoothed_k_and_keeps_d_as_auxiliary_formula() -> None:
     assert result.params == {"period": 14, "k": 3, "d": 3}
     assert "displayed %K=SMA(raw %K,3)" in result.formula
     assert abs(float(expected_d.iloc[-1]) - float(expected_k.iloc[-1])) > 1e-6
+
+
+@pytest.mark.parametrize(
+    ("value", "low", "high", "midpoint", "inclusive", "expected"),
+    [
+        (30, 30, 70, 50, True, "Oversold"),
+        (70, 30, 70, 50, True, "Overbought"),
+        (55, 30, 70, 50, True, "Buy"),
+        (45, 30, 70, 50, True, "Sell"),
+        (1, -100, 100, 0, False, "Buy"),
+        (0, -100, 100, 0, False, "Sell"),
+        (-49, -80, -20, -50, False, "Buy"),
+        (-51, -80, -20, -50, False, "Sell"),
+    ],
+)
+def test_tu_oscillator_statuses_use_extreme_zones_and_middle_direction(
+    value: float, low: float, high: float, midpoint: float, inclusive: bool, expected: str
+) -> None:
+    assert _zone_direction(
+        value, low, high, midpoint=midpoint, midpoint_inclusive=inclusive
+    ) == expected
 
 
 def test_wilder_smoothing_uses_sma_seed_then_classic_recurrence() -> None:
