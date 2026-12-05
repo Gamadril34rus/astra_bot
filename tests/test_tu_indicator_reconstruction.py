@@ -665,7 +665,9 @@ def test_tu_snapshot_comparison_separates_numeric_and_status_parity() -> None:
                 {
                     "name": expected_indicator["name"],
                     "value": expected_indicator["value"],
-                    "status": "Neutral",
+                    "status": (
+                        "Sell" if expected_indicator["status"] == "Buy" else "Buy"
+                    ),
                 },
                 {"name": "UnknownIndicator", "value": 1.0, "status": "Buy"},
             ],
