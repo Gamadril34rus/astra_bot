@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import csv
+from dataclasses import replace
 import json
 import sys
 from datetime import datetime, timedelta, timezone
@@ -107,17 +108,67 @@ def test_tu_panel_matches_published_12_ma_plus_13_indicator_inventory() -> None:
     ]
     by_name = {row["name"]: row for row in panel["technical_indicators"]}
     assert by_name["HMA"]["value"] is None
-    assert by_name["HMA"]["status"] == (
-        "Buy" if by_name["HMA"]["components"]["hma5"] > by_name["HMA"]["components"]["hma9"] else "Sell"
-    )
-    assert by_name["HMA"]["status_provenance"] == "hma5_vs_hma9_crossover_spotchecked_3_assets_5m"
+    assert by_name["HMA"]["status"] == "Unverified"
+    assert by_name["HMA"]["status_provenance"] == "hma_composite_status_not_resolved_from_public_panel"
     assert set(by_name["HMA"]["components"]) == {"hma5", "hma9"}
     assert by_name["BullBearPower"]["value"] is None
     assert set(by_name["BullBearPower"]["components"]) == {"bull_power", "bear_power"}
     assert panel["status_calibrated"] is False
     assert panel["entry_eligible"] is False
     assert panel["candidate_buy_share_of_directional"] is None
-    assert panel["candidate_counts"]["unverified"] == 1
+    assert panel["candidate_counts"]["unverified"] == 5
+
+
+
+def test_provider_status_projection_uses_observed_extreme_and_midline_rules() -> None:
+    raw = calculate_indicators(make_candles())
+    values = {
+        "RSI": 76.56,
+        "UltimateOscillator": 67.40,
+        "StochRSI": 81.49,
+        "Williams%R": -53.32,
+        "CCI": -7.07,
+        "AwesomeOscillator": 1.59,
+        "Momentum": 106.0,
+    }
+    adjusted = [replace(item, value=values[item.name]) if item.name in values else item for item in raw]
+    panel = build_tu_panel(adjusted)
+    rows = {item["name"]: item for item in panel["technical_indicators"]}
+
+    assert rows["RSI"]["status"] == "Buy"
+    assert rows["UltimateOscillator"]["status"] == "Neutral"
+    assert rows["StochRSI"]["status"] == "Overbought"
+    assert rows["Williams%R"]["status"] == "Neutral"
+    assert rows["CCI"]["status"] == "Unverified"
+    assert rows["AwesomeOscillator"]["status"] == "Unverified"
+    assert rows["Momentum"]["status"] == "Unverified"
+    assert panel["status_calibrated"] is False
+    assert panel["entry_eligible"] is False
+
+
+@pytest.mark.parametrize(
+    ("name", "value", "expected"),
+    [
+        ("UltimateOscillator", 29.99, "Oversold"),
+        ("UltimateOscillator", 30.0, "Oversold"),
+        ("UltimateOscillator", 50.0, "Neutral"),
+        ("UltimateOscillator", 70.0, "Overbought"),
+        ("StochRSI", 19.99, "Oversold"),
+        ("StochRSI", 20.0, "Oversold"),
+        ("StochRSI", 80.0, "Overbought"),
+        ("Williams%R", -80.0, "Oversold"),
+        ("Williams%R", -50.0, "Neutral"),
+        ("Williams%R", -20.0, "Overbought"),
+    ],
+)
+def test_provider_extreme_only_status_boundaries(
+    name: str, value: float, expected: str
+) -> None:
+    raw = calculate_indicators(make_candles())
+    adjusted = [replace(item, value=value) if item.name == name else item for item in raw]
+    panel = build_tu_panel(adjusted)
+    rows = {item["name"]: item for item in panel["technical_indicators"]}
+    assert rows[name]["status"] == expected
 
 
 def test_tu_30m_1h_gate_fails_closed_for_uncalibrated_panel() -> None:
