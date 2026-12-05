@@ -793,11 +793,14 @@ def test_tu_snapshot_batch_aggregates_by_indicator_without_calibrating() -> None
                 for row in analysis["tu_panel"]["technical_indicators"]
             ],
         }
+        observed["alignment_verified"] = True
         pairs.append({"analysis": analysis, "observed_panel": observed})
 
     report = aggregate_tu_panel_snapshots(pairs)
     ma5 = report["indicators"]["moving_averages"]["SMA5"]
     assert report["pair_count"] == 2
+    assert report["included_pair_count"] == 2
+    assert report["excluded_unaligned_pair_count"] == 0
     assert report["symbols"] == {"BTC-USDT": 1, "ETH-USDT": 1}
     assert report["timeframes"] == {"30m": 1, "1h": 1}
     assert ma5["samples"] == 2
@@ -818,3 +821,29 @@ def test_tu_snapshot_batch_rejects_empty_or_incomplete_pairs() -> None:
         aggregate_tu_panel_snapshots([])
     with pytest.raises(ValueError, match="invalid_snapshot_pair:0"):
         aggregate_tu_panel_snapshots([{"analysis": {}}])
+
+
+
+def test_tu_snapshot_batch_excludes_unaligned_pairs_from_metrics() -> None:
+    analysis = analyse(make_candles(), symbol="BTC-USDT", timeframe="1h")
+    observed = {
+        "source": "Traders Union public panel",
+        "observed_time_utc": "2026-12-05T17:49:00Z",
+        "moving_averages": [
+            {key: row[key] for key in ("name", "value", "status")}
+            for row in analysis["tu_panel"]["moving_averages"]
+        ],
+        "technical_indicators": [
+            {key: row[key] for key in ("name", "value", "status")}
+            for row in analysis["tu_panel"]["technical_indicators"]
+        ],
+        "alignment_verified": False,
+    }
+    report = aggregate_tu_panel_snapshots([
+        {"analysis": analysis, "observed_panel": observed}
+    ])
+    assert report["pair_count"] == 1
+    assert report["included_pair_count"] == 0
+    assert report["excluded_unaligned_pair_count"] == 1
+    assert report["indicators"]["moving_averages"] == {}
+    assert report["comparisons"][0]["alignment_verified"] is False
