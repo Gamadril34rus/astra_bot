@@ -14,6 +14,7 @@ from astra_bot.research.tu_indicator_reconstruction import (
     calculate_indicators,
     summarise,
 )
+from scripts.archive_bingx_usdm_candles import DEFAULT_TIMEFRAMES, TIMEFRAME_MS
 from scripts.replay_tu_indicator_archive import load_archive_csv, replay_archives
 
 
@@ -300,3 +301,8 @@ def test_archive_loader_rejects_duplicate_open_times(tmp_path: Path) -> None:
         writer.writerows(rows)
     with pytest.raises(ValueError, match="duplicate_open_time"):
         load_archive_csv(path, "1h")
+
+
+def test_default_archive_covers_tu_timeframes_and_weekly_context() -> None:
+    assert DEFAULT_TIMEFRAMES == ("5m", "15m", "30m", "1h", "4h", "1d", "1w")
+    assert all(timeframe in TIMEFRAME_MS for timeframe in DEFAULT_TIMEFRAMES)
