@@ -183,7 +183,7 @@ def test_flat_market_has_deterministic_directional_statuses() -> None:
     rows = [{
         "timestamp": (start + timedelta(hours=index)).isoformat(),
         "close_time": (start + timedelta(hours=index + 1)).isoformat(),
-        "open": 100.0, "high": 101.0, "low": 99.0, "close": 100.0, "volume": 1.0,
+        "open": 100.0, "high": 100.0, "low": 100.0, "close": 100.0, "volume": 1.0,
     } for index in range(1100)]
     by_name = {item.name: item for item in calculate_indicators(rows)}
     assert by_name["RSI"].value == 50.0
