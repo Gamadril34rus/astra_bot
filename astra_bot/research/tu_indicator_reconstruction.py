@@ -671,6 +671,90 @@ def compare_tu_panel_snapshot(
         "warning": "single_snapshot_comparison_is_not_provider_calibration",
     }
 
+
+def aggregate_tu_panel_snapshots(
+    pairs: Iterable[dict[str, Any]],
+) -> dict[str, Any]:
+    """Aggregate independent panel comparisons without inferring calibration."""
+    samples = list(pairs)
+    if not samples:
+        raise ValueError("empty_snapshot_batch")
+    aggregate: dict[str, dict[str, dict[str, Any]]] = {
+        group: {} for group in ("moving_averages", "technical_indicators")
+    }
+    source_counts: dict[str, int] = {}
+    timeframe_counts: dict[str, int] = {}
+    symbol_counts: dict[str, int] = {}
+    reports: list[dict[str, Any]] = []
+    for index, pair in enumerate(samples):
+        if not isinstance(pair, dict):
+            raise ValueError(f"invalid_snapshot_pair:{index}")
+        analysis, observed = pair.get("analysis"), pair.get("observed_panel")
+        if not isinstance(analysis, dict) or not isinstance(observed, dict):
+            raise ValueError(f"invalid_snapshot_pair:{index}")
+        report = compare_tu_panel_snapshot(analysis, observed)
+        reports.append(report)
+        symbol = str(report.get("symbol") or "unknown")
+        timeframe = str(report.get("timeframe") or "unknown")
+        source = str(report.get("observed_source") or "unknown")
+        for counts, key in (
+            (symbol_counts, symbol), (timeframe_counts, timeframe),
+            (source_counts, source),
+        ):
+            counts[key] = counts.get(key, 0) + 1
+        for group, result in report["groups"].items():
+            for row in result["rows"]:
+                if not row.get("matched"):
+                    continue
+                name = str(row["name"])
+                stats = aggregate[group].setdefault(name, {
+                    "samples": 0, "numeric_samples": 0, "status_samples": 0,
+                    "status_matches": 0, "absolute_error_sum": 0.0,
+                    "absolute_percent_error_sum": 0.0, "percent_error_samples": 0,
+                    "symbols": {}, "timeframes": {}, "sources": {},
+                })
+                stats["samples"] += 1
+                for field, key in (
+                    ("symbols", symbol), ("timeframes", timeframe), ("sources", source),
+                ):
+                    stats[field][key] = stats[field].get(key, 0) + 1
+                if row.get("status_comparable"):
+                    stats["status_samples"] += 1
+                    stats["status_matches"] += int(row.get("status_match") is True)
+                if row.get("absolute_error") is not None:
+                    stats["numeric_samples"] += 1
+                    stats["absolute_error_sum"] += row["absolute_error"]
+                if row.get("absolute_percent_error") is not None:
+                    stats["percent_error_samples"] += 1
+                    stats["absolute_percent_error_sum"] += row["absolute_percent_error"]
+    indicators: dict[str, dict[str, dict[str, Any]]] = {}
+    for group, rows in aggregate.items():
+        indicators[group] = {}
+        for name, stats in rows.items():
+            indicators[group][name] = {
+                **stats,
+                "mean_absolute_error": (
+                    stats["absolute_error_sum"] / stats["numeric_samples"]
+                    if stats["numeric_samples"] else None
+                ),
+                "status_match_rate": (
+                    stats["status_matches"] / stats["status_samples"]
+                    if stats["status_samples"] else None
+                ),
+                "mean_absolute_percent_error": (
+                    stats["absolute_percent_error_sum"] / stats["percent_error_samples"]
+                    if stats["percent_error_samples"] else None
+                ),
+            }
+    return {
+        "pair_count": len(samples), "symbols": symbol_counts,
+        "timeframes": timeframe_counts, "sources": source_counts,
+        "indicators": indicators, "comparisons": reports,
+        "calibration_changed": False, "entry_eligible": False,
+        "warning": "batch_comparison_is_evidence_only_not_provider_calibration",
+    }
+
+
 def evaluate_tu_timeframe_agreement(
     snapshot_30m: dict[str, Any],
     snapshot_1h: dict[str, Any],
