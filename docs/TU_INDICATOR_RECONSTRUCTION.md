@@ -14,14 +14,15 @@ This module implements the ASTRA TU research specification as a calculation libr
 
 Pass candles in chronological or timestamp-sortable form. Each candle must contain positive `open`, `high`, `low`, and `close`; `volume` is optional. For a point-in-time decision, every candle must also contain `close_time`. A candle is included only when `close_time <= decision_time`.
 
-At least 1,000 closed candles are required. This is deliberate: MA200 must be present and EMA200 needs roughly five periods of history to reduce initialization bias. Missing history raises an error instead of silently turning MA200 into Neutral.
+There is no global candle-count gate. Each indicator reports `InsufficientData` independently when its own lookback is unavailable, so newer contracts and weekly charts remain inspectable. SMA/EMA200 first become calculable after 200 bars; the report separately flags whether EMA200 has the recommended 1,000-bar warm-up. A value with fewer than 1,000 bars is available but its initialization is less settled and must be treated cautiously.
 
 ## Replaying the BingX archive
 
 The offline runner `scripts/replay_tu_indicator_archive.py` reads the append-only
-archive produced by `scripts/archive_bingx_usdm_candles.py`. Expected filenames
-are `BTCUSDT_15m.csv`, `BTCUSDT_1h.csv`, and `BTCUSDT_4h.csv` (the same
-pattern for ETH, SOL, HYPE, and INJ). It makes no network requests.
+archive produced by `scripts/archive_bingx_usdm_candles.py`. Expected filenames cover `5m`, `15m`, `30m`, `1h`, `4h`, `1d`, and `1w`
+(e.g. `BTCUSDT_30m.csv` and `BTCUSDT_1w.csv`; the same pattern for ETH, SOL,
+HYPE, and INJ). Weekly bars use Monday 00:00 UTC alignment. The replay makes no
+network requests.
 
 After the repository owner has explicitly run the archive workflow in
 `mode=initial` and the CSVs are present, run:
@@ -32,9 +33,10 @@ python scripts/replay_tu_indicator_archive.py \
   --output data/bingx_usdm/tu_indicator_replay.json
 ```
 
-The default run covers five symbols × three timeframes = 15 snapshots and
-produces 405 indicator rows. Each input must contain at least 1,000 closed
-candles. Missing files, duplicate or interval-misaligned open times, invalid
+The default run covers five symbols × seven timeframes = 35 snapshots and
+produces 945 indicator rows. Shorter histories are retained with per-indicator
+`InsufficientData` statuses; the manifest marks whether EMA200 received its
+full 1,000-bar warm-up. Missing files, duplicate or interval-misaligned open times, invalid
 OHLCV values, and data gaps fail the run rather than being silently accepted.
 `--allow-gaps` is an explicit research-only override; the report retains gap
 counts and samples. It does not repair or interpolate candles.
@@ -66,7 +68,7 @@ No combined Forecast is produced. Correlated impulse indicators (MACD, PPO, Mome
 
 ## Validation still required
 
-1. Capture TU and BingX values/statuses at the same UTC decision instant for BTC, ETH, SOL, HYPE, and INJ across 15m, 1h, and 4h.
+1. Capture TU and BingX values/statuses at the same UTC decision instant for BTC, ETH, SOL, HYPE, and INJ across 5m, 15m, 30m, 1h, 4h, 1d, and 1w.
 2. Compare raw indicator values separately from status labels and the final Forecast.
 3. Investigate systematic differences caused by exchange price source, candle close boundaries, rounding, and formula conventions.
 4. Only after calibration, run a walk-forward event-driven backtest with BingX fees, funding, slippage, and out-of-sample splits.
