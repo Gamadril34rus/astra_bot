@@ -675,7 +675,12 @@ def compare_tu_panel_snapshot(
 def aggregate_tu_panel_snapshots(
     pairs: Iterable[dict[str, Any]],
 ) -> dict[str, Any]:
-    """Aggregate independent panel comparisons without inferring calibration."""
+    """Aggregate only caller-verified aligned panel comparisons.
+
+    Set observed_panel["alignment_verified"] only after confirming matching
+    asset, timeframe, and last-closed-candle timestamp for both sources.
+    Unverified pairs remain visible in comparisons but are excluded from metrics.
+    """
     samples = list(pairs)
     if not samples:
         raise ValueError("empty_snapshot_batch")
@@ -686,6 +691,8 @@ def aggregate_tu_panel_snapshots(
     timeframe_counts: dict[str, int] = {}
     symbol_counts: dict[str, int] = {}
     reports: list[dict[str, Any]] = []
+    included_pair_count = 0
+    excluded_unaligned_pair_count = 0
     for index, pair in enumerate(samples):
         if not isinstance(pair, dict):
             raise ValueError(f"invalid_snapshot_pair:{index}")
@@ -693,7 +700,12 @@ def aggregate_tu_panel_snapshots(
         if not isinstance(analysis, dict) or not isinstance(observed, dict):
             raise ValueError(f"invalid_snapshot_pair:{index}")
         report = compare_tu_panel_snapshot(analysis, observed)
+        report["alignment_verified"] = observed.get("alignment_verified") is True
         reports.append(report)
+        if not report["alignment_verified"]:
+            excluded_unaligned_pair_count += 1
+            continue
+        included_pair_count += 1
         symbol = str(report.get("symbol") or "unknown")
         timeframe = str(report.get("timeframe") or "unknown")
         source = str(report.get("observed_source") or "unknown")
@@ -782,11 +794,17 @@ def aggregate_tu_panel_snapshots(
                 ),
             }
     return {
-        "pair_count": len(samples), "symbols": symbol_counts,
+        "pair_count": len(samples),
+        "included_pair_count": included_pair_count,
+        "excluded_unaligned_pair_count": excluded_unaligned_pair_count,
+        "symbols": symbol_counts,
         "timeframes": timeframe_counts, "sources": source_counts,
         "indicators": indicators, "comparisons": reports,
         "calibration_changed": False, "entry_eligible": False,
-        "warning": "batch_comparison_is_evidence_only_not_provider_calibration",
+        "warning": (
+            "only_explicitly_alignment_verified_pairs_are_aggregated;"
+            "batch_comparison_is_evidence_only_not_provider_calibration"
+        ),
     }
 
 
