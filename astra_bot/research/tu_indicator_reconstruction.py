@@ -460,6 +460,153 @@ def build_tu_panel(results: list[IndicatorResult]) -> dict[str, Any]:
     }
 
 
+
+def compare_tu_panel_snapshot(
+    analysis: dict[str, Any],
+    observed_panel: dict[str, Any],
+) -> dict[str, Any]:
+    """Compare one ASTRA calculation with a manually captured TU panel.
+
+    This reports numeric and status agreement separately. It never changes
+    calibration or entry eligibility: a single snapshot is evidence, not
+    approval to trade.
+    """
+    expected_panel = analysis.get("tu_panel")
+    if not isinstance(expected_panel, dict):
+        raise ValueError("analysis_missing_tu_panel")
+
+    groups = ("moving_averages", "technical_indicators")
+    comparisons: dict[str, Any] = {}
+    totals = {
+        "matched_rows": 0,
+        "status_comparable": 0,
+        "status_matches": 0,
+        "numeric_comparable": 0,
+        "absolute_error_sum": 0.0,
+        "absolute_percent_error_sum": 0.0,
+        "percent_error_count": 0,
+    }
+
+    for group in groups:
+        expected_rows = expected_panel.get(group) or []
+        observed_rows = observed_panel.get(group) or []
+        expected_by_name = {row.get("name"): row for row in expected_rows}
+        if len(expected_by_name) != len(expected_rows):
+            raise ValueError(f"duplicate_expected_row_name:{group}")
+        observed_names = [row.get("name") for row in observed_rows]
+        if len(set(observed_names)) != len(observed_names):
+            raise ValueError(f"duplicate_observed_row_name:{group}")
+
+        rows: list[dict[str, Any]] = []
+        group_status_matches = 0
+        group_status_comparable = 0
+        group_numeric_errors: list[float] = []
+        group_percent_errors: list[float] = []
+        for observed in observed_rows:
+            name = observed.get("name")
+            expected = expected_by_name.get(name)
+            if expected is None:
+                rows.append({"name": name, "matched": False, "reason": "unknown_row"})
+                continue
+
+            expected_value = _finite(expected.get("value"))
+            observed_value = _finite(observed.get("value"))
+            expected_status = expected.get("status")
+            observed_status = observed.get("status")
+            status_comparable = (
+                isinstance(expected_status, str)
+                and isinstance(observed_status, str)
+                and expected_status not in ("Unverified", "InsufficientData")
+                and observed_status not in ("Unverified", "InsufficientData")
+            )
+            status_match = (
+                expected_status == observed_status if status_comparable else None
+            )
+            absolute_error = (
+                abs(expected_value - observed_value)
+                if expected_value is not None and observed_value is not None
+                else None
+            )
+            percent_error = (
+                absolute_error / abs(observed_value) * 100
+                if absolute_error is not None and observed_value not in (None, 0.0)
+                else None
+            )
+            rows.append({
+                "name": name,
+                "matched": True,
+                "expected_value": expected_value,
+                "observed_value": observed_value,
+                "absolute_error": absolute_error,
+                "absolute_percent_error": percent_error,
+                "expected_status": expected_status,
+                "observed_status": observed_status,
+                "status_comparable": status_comparable,
+                "status_match": status_match,
+            })
+            totals["matched_rows"] += 1
+            if status_comparable:
+                totals["status_comparable"] += 1
+                group_status_comparable += 1
+                if status_match:
+                    totals["status_matches"] += 1
+                    group_status_matches += 1
+            if absolute_error is not None:
+                totals["numeric_comparable"] += 1
+                totals["absolute_error_sum"] += absolute_error
+                group_numeric_errors.append(absolute_error)
+            if percent_error is not None:
+                totals["percent_error_count"] += 1
+                totals["absolute_percent_error_sum"] += percent_error
+                group_percent_errors.append(percent_error)
+
+        comparisons[group] = {
+            "rows": rows,
+            "matched_rows": sum(row["matched"] for row in rows),
+            "status_comparable": group_status_comparable,
+            "status_matches": group_status_matches,
+            "status_match_rate": (
+                group_status_matches / group_status_comparable
+                if group_status_comparable else None
+            ),
+            "numeric_comparable": len(group_numeric_errors),
+            "mean_absolute_error": (
+                sum(group_numeric_errors) / len(group_numeric_errors)
+                if group_numeric_errors else None
+            ),
+            "mean_absolute_percent_error": (
+                sum(group_percent_errors) / len(group_percent_errors)
+                if group_percent_errors else None
+            ),
+        }
+
+    return {
+        "symbol": analysis.get("symbol"),
+        "timeframe": analysis.get("timeframe"),
+        "expected_exchange": (analysis.get("manifest") or {}).get("exchange"),
+        "observed_source": observed_panel.get("source"),
+        "observed_time_utc": observed_panel.get("observed_time_utc"),
+        "groups": comparisons,
+        "totals": {
+            **totals,
+            "status_match_rate": (
+                totals["status_matches"] / totals["status_comparable"]
+                if totals["status_comparable"] else None
+            ),
+            "mean_absolute_error": (
+                totals["absolute_error_sum"] / totals["numeric_comparable"]
+                if totals["numeric_comparable"] else None
+            ),
+            "mean_absolute_percent_error": (
+                totals["absolute_percent_error_sum"] / totals["percent_error_count"]
+                if totals["percent_error_count"] else None
+            ),
+        },
+        "calibration_changed": False,
+        "entry_eligible": False,
+        "warning": "single_snapshot_comparison_is_not_provider_calibration",
+    }
+
 def evaluate_tu_timeframe_agreement(
     snapshot_30m: dict[str, Any],
     snapshot_1h: dict[str, Any],
