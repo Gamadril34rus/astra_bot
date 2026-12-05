@@ -301,7 +301,7 @@ def calculate_indicators(candles: Iterable[Any], *, decision_time: Any | None = 
     adx_value = _finite(adx.iloc[-1])
     status = "Neutral" if adx_value is None and len(close) >= 27 else "InsufficientData" if adx_value is None else "Neutral" if adx_value < 20 else "Buy" if plus_di.iloc[-1] > minus_di.iloc[-1] else "Sell"
     add("ADX", "oscillators", {"period": 14}, adx.iloc[-1], status,
-        "WilderAvg(14, 100*abs(plusDI-minusDI)/(plusDI+minusDI)); status direction from plusDI vs minusDI when ADX>=20",
+        "EWM(alpha=1/14, adjust=False) of DX; +DI/-DI use the same EWM smoothing; status direction from +DI vs -DI when ADX>=20",
         {"plus_di": plus_di.iloc[-1], "minus_di": minus_di.iloc[-1]})
 
     ema13 = _ema(close, 13)
