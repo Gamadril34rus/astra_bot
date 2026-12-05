@@ -223,3 +223,30 @@ Sources:
 - https://tradersunion.com/currencies/forecast/sign-usd/signals/
 - https://tradersunion.com/market-analysis-methodology1/
 
+
+
+## Additional BTC 1h panel observation (2026-12-06)
+
+A fresh public BTC/USD signal-page extraction showed the detailed technical-indicator panel refreshed at 20:45 (the page does not expose a timezone or the exact last-closed candle timestamp in the extracted text). The page FAQ identifies the detailed panel as the selected 1h timeframe. Observed values/statuses:
+
+| Indicator | Value | TU action |
+|---|---:|---|
+| Ultimate Oscillator | 55.81 | Neutral |
+| Bull Bear Power(13) | 35.63 | Overbought |
+| Williams %R(14) | -29.75 | Neutral |
+| RSI(14) | 49.04 | Sell |
+| CCI(20) | 26.82 | Neutral |
+| Momentum(20) | 99.00 | Neutral |
+| Awesome Oscillator(5,34) | -247.48 | Neutral |
+| ADX(14) | 12.78 | Neutral |
+| PPO(12,26,9) | -0.12 | Sell |
+| Stochastic RSI(14) | 79.28 | Buy |
+| MACD(12,26) | -53.38 | Sell |
+| Ichimoku(52) | 43390.60 | Sell |
+| HMA(5,9) | 43301.78 | Buy |
+
+This adds another counterexample to simplistic status mappings: StochRSI 79.28 is Buy while a prior SOL observation at 77.51 was Neutral; negative AO is Neutral; Williams %R at -29.75 is Neutral; and ADX 12.78 is Neutral. RSI 49.04 is Sell, consistent with the 50-midline hypothesis. PPO and MACD are directionally negative/Sell in this one observation, but the sample does not settle their exact formulas or near-zero handling.
+
+The page also renders multi-timeframe selector labels (15m, 30m, 1h, 4h, 1d, 1w) and overview blocks. In the text extraction, those overview blocks show generic Neutral labels rather than timestamped per-timeframe indicator values. They are not usable as a synchronized 30m/1h numeric capture. The detailed table remains a single selected-timeframe observation, and its 20:45 page refresh time is not a substitute for the exact closed-candle timestamp required by the alignment validator. Keep all uncertain provider rows Unverified and keep the 30m/1h gate closed.
+
+Source: https://tradersunion.com/currencies/forecast/btc-usd/signals/
