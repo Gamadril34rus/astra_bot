@@ -529,24 +529,34 @@ def test_all_indicator_values_match_grok_transfer_reference_fixture() -> None:
         assert results[name].value == pytest.approx(value, rel=1e-10, abs=1e-10), name
         assert results[name].status == status, name
 
-def test_timeframe_normalisation_does_not_hide_invalid_supplied_close_time() -> None:
+def _numeric_millisecond_candles() -> list[dict[str, object]]:
     rows = make_candles()
-    opened = datetime.fromisoformat(str(rows[-1]["timestamp"]))
-    rows[-1]["close_time"] = opened.isoformat()
+    for row in rows:
+        opened = datetime.fromisoformat(str(row["timestamp"]))
+        closed = datetime.fromisoformat(str(row["close_time"]))
+        row["timestamp"] = int(opened.timestamp() * 1000)
+        row["close_time"] = int(closed.timestamp() * 1000)
+    return rows
+
+
+def test_timeframe_normalisation_does_not_hide_invalid_supplied_close_time() -> None:
+    rows = _numeric_millisecond_candles()
+    rows[-1]["close_time"] = rows[-1]["timestamp"]
     with pytest.raises(ValueError, match="invalid_candle_close_time"):
         analyse(rows, symbol="BTC-USDT", timeframe="1h")
 
 
 def test_timeframe_normalisation_preserves_non_legacy_supplied_close_time() -> None:
-    rows = make_candles()
-    opened = datetime.fromisoformat(str(rows[-1]["timestamp"]))
-    supplied_close = opened + timedelta(hours=2)
-    rows[-1]["close_time"] = supplied_close.isoformat()
+    rows = _numeric_millisecond_candles()
+    supplied_close = int(rows[-1]["timestamp"]) + 2 * 3_600_000
+    rows[-1]["close_time"] = supplied_close
     result = analyse(
         rows,
         symbol="BTC-USDT",
         timeframe="1h",
         decision_time=supplied_close,
     )
-    assert result["manifest"]["last_closed_candle_time_utc"] == supplied_close.isoformat()
+    assert result["manifest"]["last_closed_candle_time_utc"] == (
+        datetime.fromtimestamp(supplied_close / 1000, tz=timezone.utc).isoformat()
+    )
 
