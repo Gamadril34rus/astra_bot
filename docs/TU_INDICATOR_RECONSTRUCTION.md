@@ -102,3 +102,10 @@ HMA(5,9) and Bull Bear Power(13) are composite rows. The two HMA values and Bull
 `evaluate_tu_timeframe_agreement()` implements the intended research gate: a directional share of at least 62% among non-neutral Buy/Sell votes on both 30m and 1h, with the same direction on both timeframes. It fails closed unless both snapshots explicitly declare a calibrated, entry-eligible provider panel and contain no unverified or insufficient rows. This function is not connected to any trading or signal-routing path.
 
 Published methodology reference: https://tradersunion.com/market-analysis-methodology1/
+
+
+## Provider price-source limitation
+
+The published TU methodology names third-party market-data providers and crypto exchanges including Binance, MEXC, Bybit, OKX, and CoinMarketCap; BingX is not listed as a TU source. Consequently, a BingX USDT-M reconstruction cannot be expected to reproduce TU's exact indicator values or status labels even when formulas are identical. Differences in price feed, contract basis, candle boundaries, and source-specific history can move threshold-sensitive indicators across Buy/Neutral/Overbought boundaries. The 36/36 MA-direction spot-check is evidence for those three assets and that snapshot only; it is not evidence that the full oscillator panel is calibrated.
+
+For Momentum, the live TU panel repeatedly displays values around 100 (for example 100, 101, and 102), which is consistent with a ratio/index-style Momentum display rather than the raw price-difference definition in TU's general educational article. This is a source-definition ambiguity, not a basis for silently changing the Grok golden fixture. Preserve the handoff implementation and mark provider status calibration incomplete until same-source observations settle the convention.
