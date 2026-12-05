@@ -6,7 +6,7 @@ This module implements the ASTRA TU research specification as a calculation libr
 
 - Input: caller-supplied BingX USDT-M perpetual OHLCV candles.
 - Output: 27 indicator rows: 12 moving averages (SMA/EMA 5, 10, 20, 50, 100, 200) and 15 technical-indicator rows (including HMA5/9).
-- Every row contains a value, a status, a group, its parameters, and a formula description. The manifest includes the last closed candle timestamp and a hash of the exact OHLCV snapshot.
+- Every row contains a value, a status, a group, its parameters, and a formula description. Multi-line indicators additionally expose their component values: MACD line/signal/histogram, PPO line/signal/histogram, StochRSI raw %K/%K/%D, ADX +DI/-DI, and Ichimoku lines plus the visible cloud bounds. The manifest includes the last closed candle timestamp and a hash of the exact OHLCV snapshot.
 - The snapshot summary is explicitly a hypothesis. Traders Union's exact weights and Forecast aggregation are unpublished.
 - No exchange fetch, credentials, order placement, signal routing, leverage, sizing, or REAL/VST setting is part of this module.
 
