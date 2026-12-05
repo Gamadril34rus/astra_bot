@@ -560,3 +560,22 @@ def test_timeframe_normalisation_preserves_non_legacy_supplied_close_time() -> N
         datetime.fromtimestamp(supplied_close / 1000, tz=timezone.utc).isoformat()
     )
 
+
+
+def test_zero_denominator_indicators_remain_undefined_in_flat_market() -> None:
+    rows = make_candles()
+    for row in rows:
+        row["open"] = 100.0
+        row["high"] = 100.0
+        row["low"] = 100.0
+        row["close"] = 100.0
+
+    results = {item.name: item for item in calculate_indicators(rows)}
+    # These indicators have no mathematically defined value when their
+    # denominator is zero. Keep the numeric result unavailable rather than
+    # fabricating 0/50/100 and accidentally creating a directional signal.
+    for name in ("RSI", "StochRSI", "CCI", "Williams%R", "UltimateOscillator", "ADX"):
+        assert results[name].value is None, name
+        assert results[name].status == "Neutral", name
+
+    assert results["ADX"].components == {"plus_di": None, "minus_di": None}
