@@ -399,13 +399,21 @@ def build_tu_panel(results: list[IndicatorResult]) -> dict[str, Any]:
         row("Ichimoku"),
         {
             "name": "HMA",
+            # Live TU spot-checks on BTC, ETH, and SOL all match the
+            # standard HMA(5) vs HMA(9) crossover direction. Keep the
+            # provider's displayed composite value unavailable until its
+            # exact aggregation is confirmed.
             "value": None,
-            "status": "Unverified",
+            "status": (
+                "InsufficientData"
+                if by_name["HMA5"].value is None or by_name["HMA9"].value is None
+                else "Buy" if by_name["HMA5"].value > by_name["HMA9"].value else "Sell"
+            ),
             "components": {
                 "hma5": by_name["HMA5"].value,
                 "hma9": by_name["HMA9"].value,
             },
-            "status_provenance": "composite_formula_not_verified",
+            "status_provenance": "hma5_vs_hma9_crossover_spotchecked_3_assets_5m",
             "entry_eligible": False,
         },
         row("RSI"),
