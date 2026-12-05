@@ -1,9 +1,9 @@
 from __future__ import annotations
 
 import csv
-from dataclasses import replace
 import json
 import sys
+from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
