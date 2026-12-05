@@ -528,3 +528,25 @@ def test_all_indicator_values_match_grok_transfer_reference_fixture() -> None:
     for name, (value, status) in expected.items():
         assert results[name].value == pytest.approx(value, rel=1e-10, abs=1e-10), name
         assert results[name].status == status, name
+
+def test_timeframe_normalisation_does_not_hide_invalid_supplied_close_time() -> None:
+    rows = make_candles()
+    opened = datetime.fromisoformat(str(rows[-1]["timestamp"]))
+    rows[-1]["close_time"] = opened.isoformat()
+    with pytest.raises(ValueError, match="invalid_candle_close_time"):
+        analyse(rows, symbol="BTC-USDT", timeframe="1h")
+
+
+def test_timeframe_normalisation_preserves_non_legacy_supplied_close_time() -> None:
+    rows = make_candles()
+    opened = datetime.fromisoformat(str(rows[-1]["timestamp"]))
+    supplied_close = opened + timedelta(hours=2)
+    rows[-1]["close_time"] = supplied_close.isoformat()
+    result = analyse(
+        rows,
+        symbol="BTC-USDT",
+        timeframe="1h",
+        decision_time=supplied_close,
+    )
+    assert result["manifest"]["last_closed_candle_time_utc"] == supplied_close.isoformat()
+
