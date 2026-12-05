@@ -254,7 +254,7 @@ def calculate_indicators(candles: Iterable[Any], *, decision_time: Any | None = 
     macd_signal = _ema(macd, 9)
     add("MACD", "oscillators", {"fast": 12, "slow": 26, "signal": 9}, macd.iloc[-1],
         "InsufficientData" if pd.isna(macd_signal.iloc[-1]) else _direction(macd.iloc[-1] - macd_signal.iloc[-1]),
-        "EMA(12) - EMA(26); signal=EMA(MACD,6); status from MACD-signal")
+        "EMA(12) - EMA(26); signal=EMA(MACD,9); status from MACD-signal")
 
     rsi_series = _rsi(close)
     stoch_min = rsi_series.rolling(14).min()
