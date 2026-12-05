@@ -712,27 +712,62 @@ def aggregate_tu_panel_snapshots(
                     "status_matches": 0, "absolute_error_sum": 0.0,
                     "absolute_percent_error_sum": 0.0, "percent_error_samples": 0,
                     "symbols": {}, "timeframes": {}, "sources": {},
+                    "by_symbol_timeframe": {},
                 })
                 stats["samples"] += 1
                 for field, key in (
                     ("symbols", symbol), ("timeframes", timeframe), ("sources", source),
                 ):
                     stats[field][key] = stats[field].get(key, 0) + 1
+                bucket = stats["by_symbol_timeframe"].setdefault(
+                    f"{symbol}|{timeframe}",
+                    {
+                        "symbol": symbol, "timeframe": timeframe, "samples": 0,
+                        "numeric_samples": 0, "absolute_error_sum": 0.0,
+                        "status_samples": 0, "status_matches": 0,
+                        "percent_error_samples": 0, "absolute_percent_error_sum": 0.0,
+                    },
+                )
+                bucket["samples"] += 1
                 if row.get("status_comparable"):
                     stats["status_samples"] += 1
                     stats["status_matches"] += int(row.get("status_match") is True)
+                    bucket["status_samples"] += 1
+                    bucket["status_matches"] += int(row.get("status_match") is True)
                 if row.get("absolute_error") is not None:
                     stats["numeric_samples"] += 1
                     stats["absolute_error_sum"] += row["absolute_error"]
+                    bucket["numeric_samples"] += 1
+                    bucket["absolute_error_sum"] += row["absolute_error"]
                 if row.get("absolute_percent_error") is not None:
                     stats["percent_error_samples"] += 1
                     stats["absolute_percent_error_sum"] += row["absolute_percent_error"]
+                    bucket["percent_error_samples"] += 1
+                    bucket["absolute_percent_error_sum"] += row["absolute_percent_error"]
     indicators: dict[str, dict[str, dict[str, Any]]] = {}
     for group, rows in aggregate.items():
         indicators[group] = {}
         for name, stats in rows.items():
+            by_symbol_timeframe = {}
+            for key, bucket in stats["by_symbol_timeframe"].items():
+                by_symbol_timeframe[key] = {
+                    **bucket,
+                    "mean_absolute_error": (
+                        bucket["absolute_error_sum"] / bucket["numeric_samples"]
+                        if bucket["numeric_samples"] else None
+                    ),
+                    "status_match_rate": (
+                        bucket["status_matches"] / bucket["status_samples"]
+                        if bucket["status_samples"] else None
+                    ),
+                    "mean_absolute_percent_error": (
+                        bucket["absolute_percent_error_sum"] / bucket["percent_error_samples"]
+                        if bucket["percent_error_samples"] else None
+                    ),
+                }
             indicators[group][name] = {
                 **stats,
+                "by_symbol_timeframe": by_symbol_timeframe,
                 "mean_absolute_error": (
                     stats["absolute_error_sum"] / stats["numeric_samples"]
                     if stats["numeric_samples"] else None
