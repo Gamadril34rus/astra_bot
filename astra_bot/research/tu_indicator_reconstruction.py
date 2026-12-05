@@ -449,12 +449,8 @@ def build_tu_panel(results: list[IndicatorResult]) -> dict[str, Any]:
         "technical_indicators": technical_indicators,
         "inventory": {"moving_averages": 12, "technical_indicators": 13},
         "candidate_counts": counts,
-        "candidate_buy_share_of_directional": (
-            counts["buy"] / directional
-            if directional and counts["unverified"] == 0
-            and counts["insufficient_data"] == 0 and False
-            else None
-        ),
+        # Do not publish a vote percentage until TU status calibration is complete.
+        "candidate_buy_share_of_directional": None,
         "status_calibrated": False,
         "entry_eligible": False,
         "blocking_reasons": [
