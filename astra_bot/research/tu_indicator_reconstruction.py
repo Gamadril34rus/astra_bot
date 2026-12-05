@@ -470,7 +470,14 @@ def build_tu_panel(results: list[IndicatorResult]) -> dict[str, Any]:
             status="Unverified",
             status_provenance="near_threshold_public_snapshot_conflicts_with_simple_extreme_bucket",
         ),
-        row("ADX", status_provenance="adx_direction_spotchecked_3_assets_5m_not_fully_calibrated"),
+        row(
+            "ADX",
+            status="Unverified",
+            status_provenance=(
+                "public_adx_values_and_labels_do_not_expose_di_components;"
+                "direction_rule_not_calibrated_against_provider"
+            ),
+        ),
         row("AwesomeOscillator", status="Unverified", status_provenance="ao_status_mapping_not_resolved"),
         row("Momentum", status="Unverified", status_provenance="momentum_status_mapping_not_resolved"),
         {

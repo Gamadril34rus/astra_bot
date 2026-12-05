@@ -117,7 +117,7 @@ def test_tu_panel_matches_published_12_ma_plus_13_indicator_inventory() -> None:
     assert panel["status_calibrated"] is False
     assert panel["entry_eligible"] is False
     assert panel["candidate_buy_share_of_directional"] is None
-    assert panel["candidate_counts"]["unverified"] == 10
+    assert panel["candidate_counts"]["unverified"] == 11
 
 
 
@@ -144,6 +144,9 @@ def test_provider_status_projection_uses_observed_extreme_and_midline_rules() ->
     assert rows["CCI"]["status"] == "Unverified"
     assert rows["AwesomeOscillator"]["status"] == "Unverified"
     assert rows["Momentum"]["status"] == "Unverified"
+    assert rows["ADX"]["status"] == "Unverified"
+    assert rows["ADX"]["components"]
+    assert "di_components" in rows["ADX"]["status_provenance"]
     assert panel["status_calibrated"] is False
     assert panel["entry_eligible"] is False
 
