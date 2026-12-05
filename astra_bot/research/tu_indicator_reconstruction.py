@@ -262,7 +262,6 @@ def calculate_indicators(candles: Iterable[Any], *, decision_time: Any | None = 
     stoch_range = stoch_max - stoch_min
     stoch_raw = ((rsi_series - stoch_min) / stoch_range.replace(0, np.nan) * 100).mask(stoch_range == 0, 50.0)
     stoch_k = stoch_raw.rolling(3).mean()
-    stoch_d = stoch_k.rolling(3).mean()
     stoch = stoch_k.iloc[-1]
     status = _zone_direction(stoch, 20, 80)
     add("StochRSI", "oscillators", {"period": 14, "k": 3, "d": 3}, stoch, status,
