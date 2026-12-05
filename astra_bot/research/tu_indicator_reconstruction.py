@@ -430,8 +430,14 @@ def build_tu_panel(results: list[IndicatorResult]) -> dict[str, Any]:
         ),
         row(
             "StochRSI",
-            status=_extreme_only_status(by_name["StochRSI"].value, 20, 80),
-            status_provenance="public_panel_consistent_extreme_only_20_80_not_fully_calibrated",
+            status=_zone_direction(
+                by_name["StochRSI"].value, 20, 80,
+                midpoint=50.0, midpoint_inclusive=False,
+            ),
+            status_provenance=(
+                "public_panel_examples_support_20_80_extremes_and_50_midline;"
+                "boundary_and_formula_not_fully_calibrated"
+            ),
         ),
         row("MACD", status="Unverified", status_provenance="macd_status_not_calibrated_against_provider"),
         row("CCI", status="Unverified", status_provenance="cci_status_mapping_not_resolved"),
