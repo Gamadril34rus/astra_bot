@@ -97,7 +97,7 @@ def _buy_else_sell(value: Any) -> str:
 
 
 def _zone_direction(value: Any, low: float, high: float, midpoint: float = 50.0, *, midpoint_inclusive: bool = True) -> str:
-    """TU-style oscillator bucket: extreme zones first, direction in the middle."""
+    """Handoff-only oscillator bucket: extreme zones plus a directional middle."""
     number = _finite(value)
     if number is None:
         return "InsufficientData"
@@ -108,6 +108,29 @@ def _zone_direction(value: Any, low: float, high: float, midpoint: float = 50.0,
     is_buy = number >= midpoint if midpoint_inclusive else number > midpoint
     return "Buy" if is_buy else "Sell"
 
+
+def _extreme_only_status(value: Any, low: float, high: float) -> str:
+    """Classify only conventional overbought/oversold extremes; middle is Neutral."""
+    number = _finite(value)
+    if number is None:
+        return "InsufficientData"
+    if number <= low:
+        return "Oversold"
+    if number >= high:
+        return "Overbought"
+    return "Neutral"
+
+
+def _midline_direction(value: Any, midpoint: float = 50.0) -> str:
+    """Directional oscillator status around its centerline, with equality Neutral."""
+    number = _finite(value)
+    if number is None:
+        return "InsufficientData"
+    if number > midpoint:
+        return "Buy"
+    if number < midpoint:
+        return "Sell"
+    return "Neutral"
 
 def _utc_datetime(values: pd.Series) -> pd.Series:
     """Parse ISO timestamps or infer epoch seconds vs milliseconds safely."""
@@ -365,24 +388,28 @@ TU_TECHNICAL_PANEL_ORDER = (
 
 
 def build_tu_panel(results: list[IndicatorResult]) -> dict[str, Any]:
-    """Project Grok-parity calculations into TU's published 13-row panel.
+    """Project raw calculations into TU's published 13-row panel inventory.
 
-    HMA(5,9) and Bull Bear Power(13) are composites in TU's published
-    inventory. HMA direction is projected from the HMA5/HMA9 crossover,
-    which matched three live asset spot-checks; its displayed composite
-    value remains unavailable. Bull Bear Power's composite status/value
-    remains explicitly unverified and cannot be used as a directional vote.
+    The raw Grok-compatible calculations remain untouched. Provider-facing
+    statuses use only rules supported by repeated public-panel observations
+    or conservative neutral/unverified fallbacks. This is not full calibration.
     """
     by_name = {item.name: item for item in results}
 
-    def row(name: str, *, panel_name: str | None = None) -> dict[str, Any]:
+    def row(
+        name: str,
+        *,
+        panel_name: str | None = None,
+        status: str | None = None,
+        status_provenance: str = "grok_handoff_unverified_against_tu",
+    ) -> dict[str, Any]:
         item = by_name[name]
         return {
             "name": panel_name or name,
             "value": item.value,
-            "status": item.status,
+            "status": item.status if status is None else status,
             "components": dict(item.components or {}),
-            "status_provenance": "grok_handoff_unverified_against_tu",
+            "status_provenance": status_provenance,
             "entry_eligible": False,
         }
 
@@ -393,35 +420,43 @@ def build_tu_panel(results: list[IndicatorResult]) -> dict[str, Any]:
     ]
     technical_indicators = [
         row("PPO"),
-        row("UltimateOscillator"),
-        row("StochRSI"),
+        row(
+            "UltimateOscillator",
+            status=_extreme_only_status(by_name["UltimateOscillator"].value, 30, 70),
+            status_provenance="public_panel_consistent_extreme_only_30_70_not_fully_calibrated",
+        ),
+        row(
+            "StochRSI",
+            status=_extreme_only_status(by_name["StochRSI"].value, 20, 80),
+            status_provenance="public_panel_consistent_extreme_only_20_80_not_fully_calibrated",
+        ),
         row("MACD"),
-        row("CCI"),
+        row("CCI", status="Unverified", status_provenance="public_status_mapping_not_resolved"),
         row("Ichimoku"),
         {
             "name": "HMA",
-            # Live TU spot-checks on BTC, ETH, and SOL all match the
-            # standard HMA(5) vs HMA(9) crossover direction. Keep the
-            # provider's displayed composite value unavailable until its
-            # exact aggregation is confirmed.
             "value": None,
-            "status": (
-                "InsufficientData"
-                if by_name["HMA5"].value is None or by_name["HMA9"].value is None
-                else "Buy" if by_name["HMA5"].value > by_name["HMA9"].value else "Sell"
-            ),
+            "status": "Unverified",
             "components": {
                 "hma5": by_name["HMA5"].value,
                 "hma9": by_name["HMA9"].value,
             },
-            "status_provenance": "hma5_vs_hma9_crossover_spotchecked_3_assets_5m",
+            "status_provenance": "hma_composite_status_not_resolved_from_public_panel",
             "entry_eligible": False,
         },
-        row("RSI"),
-        row("Williams%R"),
+        row(
+            "RSI",
+            status=_midline_direction(by_name["RSI"].value),
+            status_provenance="public_panel_consistent_50_midline_not_fully_calibrated",
+        ),
+        row(
+            "Williams%R",
+            status=_extreme_only_status(by_name["Williams%R"].value, -80, -20),
+            status_provenance="public_panel_consistent_extreme_only_minus80_minus20_not_fully_calibrated",
+        ),
         row("ADX"),
-        row("AwesomeOscillator"),
-        row("Momentum"),
+        row("AwesomeOscillator", status="Unverified", status_provenance="ao_status_mapping_not_resolved"),
+        row("Momentum", status="Unverified", status_provenance="momentum_status_mapping_not_resolved"),
         {
             "name": "BullBearPower",
             "value": None,
@@ -430,7 +465,7 @@ def build_tu_panel(results: list[IndicatorResult]) -> dict[str, Any]:
                 "bull_power": by_name["BullPower"].value,
                 "bear_power": by_name["BearPower"].value,
             },
-            "status_provenance": "composite_formula_not_verified",
+            "status_provenance": "composite_formula_and_status_not_verified",
             "entry_eligible": False,
         },
     ]
@@ -448,18 +483,15 @@ def build_tu_panel(results: list[IndicatorResult]) -> dict[str, Any]:
         "technical_indicators": technical_indicators,
         "inventory": {"moving_averages": 12, "technical_indicators": 13},
         "candidate_counts": counts,
-        # Do not publish a vote percentage until TU status calibration is complete.
         "candidate_buy_share_of_directional": None,
         "status_calibrated": False,
         "entry_eligible": False,
         "blocking_reasons": [
             "TU status thresholds are not fully verified against provider snapshots",
-            "HMA(5,9) composite value/status is not verified",
-            "Bull Bear Power(13) composite value/status is not verified",
+            "CCI, AO, Momentum, and HMA status mappings are unresolved",
+            "Bull Bear Power(13) composite formula/status is not verified",
         ],
     }
-
-
 
 def compare_tu_panel_snapshot(
     analysis: dict[str, Any],
