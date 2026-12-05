@@ -131,6 +131,48 @@ def test_decision_time_requires_close_time_metadata() -> None:
         calculate_indicators(rows, decision_time="2026-01-20T00:00:00Z")
 
 
+
+def test_manifest_hash_includes_candle_timestamps() -> None:
+    rows = make_candles()
+    baseline = analyse(rows, symbol="BTC-USDT", timeframe="1h")["manifest"]["sha256"]
+    shifted = [dict(row) for row in rows]
+    for row in shifted:
+        row["timestamp"] = (
+            datetime.fromisoformat(str(row["timestamp"])) + timedelta(hours=1)
+        ).isoformat()
+        row["close_time"] = (
+            datetime.fromisoformat(str(row["close_time"])) + timedelta(hours=1)
+        ).isoformat()
+    shifted_hash = analyse(
+        shifted, symbol="BTC-USDT", timeframe="1h"
+    )["manifest"]["sha256"]
+    assert shifted_hash != baseline
+
+
+def test_normaliser_rejects_duplicate_timestamps_instead_of_silently_dropping() -> None:
+    rows = make_candles()
+    rows[1]["timestamp"] = rows[0]["timestamp"]
+    with pytest.raises(ValueError, match="duplicate_candle_timestamp"):
+        calculate_indicators(rows)
+
+
+@pytest.mark.parametrize(
+    ("field", "value", "error"),
+    [
+        ("high", float("inf"), "non_finite_ohlc"),
+        ("close", float("nan"), "missing_ohlcv_field:close"),
+        ("volume", -1.0, "invalid_volume"),
+        ("volume", "not-a-number", "invalid_volume"),
+    ],
+)
+def test_normaliser_rejects_invalid_numeric_market_data(
+    field: str, value: object, error: str
+) -> None:
+    rows = make_candles()
+    rows[-1][field] = value
+    with pytest.raises(ValueError, match=error):
+        calculate_indicators(rows)
+
 def test_analysis_manifest_matches_closed_snapshot() -> None:
     rows = make_candles()
     result = analyse(
