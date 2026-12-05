@@ -47,30 +47,6 @@ def _ema(series: pd.Series, period: int) -> pd.Series:
     return series.ewm(span=period, adjust=False, min_periods=period).mean()
 
 
-def _wilder(series: pd.Series, period: int) -> pd.Series:
-    """Wilder smoothing seeded by the SMA of the first period valid values."""
-    if period < 1:
-        raise ValueError("wilder_period_must_be_positive")
-    values = pd.to_numeric(series, errors="coerce").to_numpy(dtype=float)
-    output = np.full(len(values), np.nan, dtype=float)
-    seed_values: list[float] = []
-    previous: float | None = None
-
-    for index, value in enumerate(values):
-        if not np.isfinite(value):
-            continue
-        if previous is None:
-            seed_values.append(float(value))
-            if len(seed_values) == period:
-                previous = float(np.mean(seed_values))
-                output[index] = previous
-            continue
-        previous = (previous * (period - 1) + float(value)) / period
-        output[index] = previous
-
-    return pd.Series(output, index=series.index, name=series.name)
-
-
 def _tr(high: pd.Series, low: pd.Series, close: pd.Series) -> pd.Series:
     previous = close.shift(1)
     return pd.concat([high - low, (high - previous).abs(), (low - previous).abs()], axis=1).max(axis=1)
@@ -78,12 +54,11 @@ def _tr(high: pd.Series, low: pd.Series, close: pd.Series) -> pd.Series:
 
 def _rsi(close: pd.Series, period: int = 14) -> pd.Series:
     delta = close.diff()
-    gain, loss = _wilder(delta.clip(lower=0), period), _wilder(-delta.clip(upper=0), period)
-    rs = gain / loss.replace(0, np.nan)
-    result = 100 - 100 / (1 + rs)
-    result = result.mask((loss == 0) & (gain > 0), 100.0)
-    result = result.mask((gain == 0) & (loss > 0), 0.0)
-    return result.mask((gain == 0) & (loss == 0), 50.0)
+    gain, loss = delta.clip(lower=0), -delta.clip(upper=0)
+    avg_gain = gain.ewm(alpha=1 / period, adjust=False, min_periods=period).mean()
+    avg_loss = loss.ewm(alpha=1 / period, adjust=False, min_periods=period).mean()
+    rs = avg_gain / avg_loss.replace(0, np.nan)
+    return 100 - 100 / (1 + rs)
 
 
 def _wma(series: pd.Series, period: int) -> pd.Series:
@@ -100,18 +75,15 @@ def _hma(close: pd.Series, period: int) -> pd.Series:
 
 def _adx(high: pd.Series, low: pd.Series, close: pd.Series) -> tuple[pd.Series, pd.Series, pd.Series]:
     up, down = high.diff(), -low.diff()
-    valid_movement = up.notna() & down.notna()
-    plus = pd.Series(np.where((up > down) & (up > 0), up, 0.0), index=high.index).where(valid_movement)
-    minus = pd.Series(np.where((down > up) & (down > 0), down, 0.0), index=high.index).where(valid_movement)
-    atr = _wilder(_tr(high, low, close), 14)
-    plus_smoothed, minus_smoothed = _wilder(plus, 14), _wilder(minus, 14)
-    plus_di = 100 * plus_smoothed / atr.replace(0, np.nan)
-    minus_di = 100 * minus_smoothed / atr.replace(0, np.nan)
-    denominator = plus_di + minus_di
-    dx = (100 * (plus_di - minus_di).abs() / denominator.replace(0, np.nan))
-    dx = dx.where(plus_di.notna() & minus_di.notna())
-    dx = dx.mask(denominator == 0, 0.0)
-    return _wilder(dx, 14), plus_di, minus_di
+    plus_dm = pd.Series(np.where((up > down) & (up > 0), up, 0.0), index=high.index)
+    minus_dm = pd.Series(np.where((down > up) & (down > 0), down, 0.0), index=high.index)
+    alpha = 1 / 14
+    atr = _tr(high, low, close).ewm(alpha=alpha, adjust=False, min_periods=14).mean()
+    plus_di = 100 * plus_dm.ewm(alpha=alpha, adjust=False, min_periods=14).mean() / atr
+    minus_di = 100 * minus_dm.ewm(alpha=alpha, adjust=False, min_periods=14).mean() / atr
+    dx = 100 * (plus_di - minus_di).abs() / (plus_di + minus_di).replace(0, np.nan)
+    adx = dx.ewm(alpha=alpha, adjust=False, min_periods=14).mean()
+    return adx, plus_di, minus_di
 
 
 def _direction(value: Any) -> str:
@@ -256,9 +228,9 @@ def calculate_indicators(candles: Iterable[Any], *, decision_time: Any | None = 
             add(f"{prefix}{period}", "moving_averages", {"period": period}, value, status)
 
     rsi = _rsi(close).iloc[-1]
-    status = _zone_direction(rsi, 30, 70)
+    status = "Neutral" if _finite(rsi) is None and len(close) >= 15 else _zone_direction(rsi, 30, 70)
     add("RSI", "oscillators", {"period": 14}, rsi, status,
-        "100 - 100/(1 + WilderAvgGain(14)/WilderAvgLoss(14))")
+        "100 - 100/(1 + EWMGain(14)/EWMLoss(14)); alpha=1/14, adjust=False")
 
     macd = _ema(close, 12) - _ema(close, 26)
     macd_signal = _ema(macd, 9)
@@ -274,7 +246,7 @@ def calculate_indicators(candles: Iterable[Any], *, decision_time: Any | None = 
     stoch_raw = 100 * (rsi_series - stoch_min) / stoch_range.replace(0, np.nan)
     stoch_k = stoch_raw.rolling(3).mean()
     stoch = stoch_k.iloc[-1]
-    status = "Neutral" if _finite(stoch) is None and _finite(stoch_range.iloc[-1]) == 0 else _zone_direction(stoch, 20, 80)
+    status = "Neutral" if _finite(stoch) is None and len(close) >= 30 else _zone_direction(stoch, 20, 80)
     add("StochRSI", "oscillators", {"period": 14, "k": 3, "d": 3}, stoch, status,
         "raw %K=100*(RSI14-LLV(RSI14,14))/(HHV(RSI14,14)-LLV); displayed %K=SMA(raw %K,3); auxiliary %D=SMA(%K,3)",
         {"raw_k": stoch_raw.iloc[-1], "k": stoch_k.iloc[-1], "d": stoch_k.rolling(3).mean().iloc[-1]})
@@ -284,14 +256,14 @@ def calculate_indicators(candles: Iterable[Any], *, decision_time: Any | None = 
     mad = typical.rolling(20).apply(lambda x: np.abs(x - x.mean()).mean(), raw=True)
     cci_series = (typical - tp_sma) / (0.015 * mad.replace(0, np.nan))
     cci = cci_series.iloc[-1]
-    status = "Neutral" if _finite(cci) is None and _finite(mad.iloc[-1]) == 0 else _zone_direction(cci, -100, 100, midpoint=0.0, midpoint_inclusive=False)
+    status = "Neutral" if _finite(cci) is None and len(close) >= 20 else _zone_direction(cci, -100, 100, midpoint=0.0, midpoint_inclusive=False)
     add("CCI", "oscillators", {"period": 20}, cci, status,
         "(TypicalPrice - SMA(TypicalPrice,20))/(0.015*MeanAbsoluteDeviation(20))")
 
     hh, ll = high.rolling(14).max(), low.rolling(14).min()
     williams_series = -100 * (hh - close) / (hh - ll).replace(0, np.nan)
     williams = williams_series.iloc[-1]
-    status = "Neutral" if _finite(williams) is None and _finite((hh - ll).iloc[-1]) == 0 else _zone_direction(williams, -80, -20, midpoint=-50.0, midpoint_inclusive=False)
+    status = "Neutral" if _finite(williams) is None and len(close) >= 14 else _zone_direction(williams, -80, -20, midpoint=-50.0, midpoint_inclusive=False)
     add("Williams%R", "oscillators", {"period": 14}, williams, status,
         "-100*(HighestHigh(14)-Close)/(HighestHigh(14)-LowestLow(14))")
 
@@ -327,7 +299,7 @@ def calculate_indicators(candles: Iterable[Any], *, decision_time: Any | None = 
 
     adx, plus_di, minus_di = _adx(high, low, close)
     adx_value = _finite(adx.iloc[-1])
-    status = "InsufficientData" if adx_value is None else "Neutral" if adx_value < 20 else "Buy" if plus_di.iloc[-1] > minus_di.iloc[-1] else "Sell"
+    status = "Neutral" if adx_value is None and len(close) >= 27 else "InsufficientData" if adx_value is None else "Neutral" if adx_value < 20 else "Buy" if plus_di.iloc[-1] > minus_di.iloc[-1] else "Sell"
     add("ADX", "oscillators", {"period": 14}, adx.iloc[-1], status,
         "WilderAvg(14, 100*abs(plusDI-minusDI)/(plusDI+minusDI)); status direction from plusDI vs minusDI when ADX>=20",
         {"plus_di": plus_di.iloc[-1], "minus_di": minus_di.iloc[-1]})
