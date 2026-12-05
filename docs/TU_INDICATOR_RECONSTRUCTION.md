@@ -87,6 +87,12 @@ Forecast aggregation.
 A successful unit test proves deterministic code behavior, not equivalence to TU or profitability. This module must remain research-only until those validation steps are complete.
 
 
+## Live moving-average spot-check (2026-12-05)
+
+Public TU 5m panel values were compared with the latest closed BingX USDT-M 5m candles for BTC, ETH, and SOL. Across all three assets, all 12 SMA/EMA directional labels matched TU (36/36). The comparison is a spot-check, not proof of identical price feeds: raw MA levels differed by up to approximately 0.86%, with the largest differences on MA200. Snapshot times and the last closed BingX bar were close but not identical, so this evidence supports directional parity only.
+
+The same check does not validate the oscillator formulas or the required 30m/1h confluence. TU's page exposed the 5m detailed panel to the text fetcher, but URL query parameters did not select the 30m/1h tabs. Do not treat the 36/36 MA result as approval to trade the TU strategy.
+
 ## Provider panel projection and 30m/1h gate
 
 The public TU methodology lists 12 moving-average outputs (SMA/EMA 5, 10, 20, 50, 100, 200) and 13 technical-indicator rows: PPO, Ultimate Oscillator, Stochastic RSI, MACD, CCI, Ichimoku, HMA(5,9), RSI, Williams %R, ADX, Awesome Oscillator, Momentum, and Bull Bear Power(13). The raw 27-row Grok parity output is retained unchanged for provenance, while `build_tu_panel()` projects it into this 12+13 provider-facing inventory.
