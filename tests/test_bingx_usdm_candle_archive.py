@@ -102,7 +102,7 @@ def test_daily_timeframes_follow_manifest(tmp_path: Path) -> None:
     manifest.write_text(json.dumps({"timeframes": ["1m", "5m"]}), encoding="utf-8")
     assert _resolve_timeframes(None, "daily", manifest) == ("1m", "5m")
 
-def test_initial_timeframes_default_to_active_zeus_set(tmp_path: Path) -> None:
+def test_initial_timeframes_default_to_research_set(tmp_path: Path) -> None:
     assert _resolve_timeframes(None, "initial", tmp_path / "missing.json") == DEFAULT_TIMEFRAMES
 
 
@@ -278,6 +278,7 @@ def test_archive_workflow_guards_run_before_archive_import_or_download() -> None
 
     assert "INITIATOR: ${{ github.actor }}" in workflow
     assert "REPOSITORY_OWNER: ${{ github.repository_owner }}" in workflow
+    assert 'BINGX_ARCHIVE_QPS: "0.6"' in workflow
     assert 'if [[ "$ARCHIVE_MODE" == "initial" && "$INITIATOR" != "$REPOSITORY_OWNER" ]]; then' in workflow
     assert 'if [[ "$ARCHIVE_MODE" == "daily" && ! -f data/bingx_usdm/manifest.json ]]; then' in workflow
 
@@ -285,3 +286,112 @@ def test_archive_workflow_guards_run_before_archive_import_or_download() -> None
     assert workflow.index('if [[ -z "$ARCHIVE_MODE" ]]') < import_index
     assert workflow.index('if [[ "$ARCHIVE_MODE" == "daily"') < import_index
     assert workflow.index('if [[ "$ARCHIVE_MODE" == "initial"') < import_index
+
+@pytest.mark.asyncio
+async def test_initial_archive_skips_empty_pages_before_contract_listing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from decimal import Decimal
+    from types import SimpleNamespace
+
+    import scripts.archive_bingx_usdm_candles as archive
+
+    monkeypatch.setattr(archive, "ARCHIVE_DIR", tmp_path)
+    monkeypatch.setattr(archive, "PAGE_SIZE", 3)
+    interval = archive.TIMEFRAME_MS["1d"]
+
+    def candle(open_time: int):
+        return SimpleNamespace(
+            open_time=open_time,
+            open=Decimal("100"),
+            high=Decimal("102"),
+            low=Decimal("99"),
+            close=Decimal("101"),
+            volume=Decimal("10"),
+            quote_volume=Decimal("1000"),
+            trades_count=10,
+            taker_buy_volume=None,
+            taker_buy_quote_volume=None,
+        )
+
+    class FakeClient:
+        async def fetch_kline_page(
+            self, _symbol, _timeframe, *, start_time_ms, end_time_ms, limit
+        ):
+            if start_time_ms == 0:
+                return []
+            return [
+                candle(opened)
+                for opened in range(4 * interval, end_time_ms + 1, interval)
+                if start_time_ms <= opened <= end_time_ms
+            ][:limit]
+
+    report, _ = await archive._download_pair(
+        FakeClient(),
+        symbol="HYPE-USDT",
+        timeframe="1d",
+        mode="initial",
+        start_ms=0,
+        now_ms=10 * interval,
+    )
+
+    assert report["first_open_time"] == 4 * interval
+    assert report["bar_count"] == 6
+    assert report["prelisting_empty_pages"] == 1
+    assert report["prelisting_bars_skipped"] == 4
+
+
+@pytest.mark.asyncio
+async def test_weekly_archive_requests_monday_utc_aligned_bars(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from datetime import datetime, timezone
+    from decimal import Decimal
+    from types import SimpleNamespace
+
+    import scripts.archive_bingx_usdm_candles as archive
+
+    monkeypatch.setattr(archive, "ARCHIVE_DIR", tmp_path)
+    interval = archive.TIMEFRAME_MS["1w"]
+    first_monday = int(datetime(2026, 11, 23, tzinfo=timezone.utc).timestamp() * 1000)
+    second_monday = first_monday + interval
+    current_monday = second_monday + interval
+    requested_ranges: list[tuple[int, int]] = []
+
+    def candle(open_time: int):
+        return SimpleNamespace(
+            open_time=open_time,
+            open=Decimal("100"),
+            high=Decimal("102"),
+            low=Decimal("99"),
+            close=Decimal("101"),
+            volume=Decimal("10"),
+            quote_volume=Decimal("1000"),
+            trades_count=10,
+            taker_buy_volume=None,
+            taker_buy_quote_volume=None,
+        )
+
+    class FakeClient:
+        async def fetch_kline_page(
+            self, _symbol, _timeframe, *, start_time_ms, end_time_ms, limit
+        ):
+            requested_ranges.append((start_time_ms, end_time_ms))
+            return [
+                candle(opened)
+                for opened in (first_monday, second_monday)
+                if start_time_ms <= opened <= end_time_ms
+            ][:limit]
+
+    report, _ = await archive._download_pair(
+        FakeClient(),
+        symbol="BTC-USDT",
+        timeframe="1w",
+        mode="initial",
+        start_ms=first_monday - 2 * 24 * 60 * 60 * 1000,
+        now_ms=current_monday,
+    )
+
+    assert requested_ranges[0][0] == first_monday
+    assert report["bar_count"] == 2
+    assert report["first_open_time"] == first_monday
