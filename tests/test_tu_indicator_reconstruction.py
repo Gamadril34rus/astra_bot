@@ -116,7 +116,7 @@ def test_tu_panel_matches_published_12_ma_plus_13_indicator_inventory() -> None:
     assert panel["status_calibrated"] is False
     assert panel["entry_eligible"] is False
     assert panel["candidate_buy_share_of_directional"] is None
-    assert panel["candidate_counts"]["unverified"] == 5
+    assert panel["candidate_counts"]["unverified"] == 9
 
 
 
@@ -138,7 +138,7 @@ def test_provider_status_projection_uses_observed_extreme_and_midline_rules() ->
     assert rows["RSI"]["status"] == "Buy"
     assert rows["UltimateOscillator"]["status"] == "Neutral"
     assert rows["StochRSI"]["status"] == "Overbought"
-    assert rows["Williams%R"]["status"] == "Neutral"
+    assert rows["Williams%R"]["status"] == "Unverified"
     assert rows["CCI"]["status"] == "Unverified"
     assert rows["AwesomeOscillator"]["status"] == "Unverified"
     assert rows["Momentum"]["status"] == "Unverified"
@@ -156,9 +156,6 @@ def test_provider_status_projection_uses_observed_extreme_and_midline_rules() ->
         ("StochRSI", 19.99, "Oversold"),
         ("StochRSI", 20.0, "Oversold"),
         ("StochRSI", 80.0, "Overbought"),
-        ("Williams%R", -80.0, "Oversold"),
-        ("Williams%R", -50.0, "Neutral"),
-        ("Williams%R", -20.0, "Overbought"),
     ],
 )
 def test_provider_extreme_only_status_boundaries(
@@ -169,6 +166,16 @@ def test_provider_extreme_only_status_boundaries(
     panel = build_tu_panel(adjusted)
     rows = {item["name"]: item for item in panel["technical_indicators"]}
     assert rows[name]["status"] == expected
+
+
+
+def test_williams_provider_status_remains_unverified_near_observed_sell_boundary() -> None:
+    raw = calculate_indicators(make_candles())
+    adjusted = [replace(item, value=-20.07) if item.name == "Williams%R" else item for item in raw]
+    panel = build_tu_panel(adjusted)
+    rows = {item["name"]: item for item in panel["technical_indicators"]}
+    assert rows["Williams%R"]["status"] == "Unverified"
+    assert "conflicts" in rows["Williams%R"]["status_provenance"]
 
 
 def test_tu_30m_1h_gate_fails_closed_for_uncalibrated_panel() -> None:
