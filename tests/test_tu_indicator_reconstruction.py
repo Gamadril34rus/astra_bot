@@ -106,13 +106,17 @@ def test_tu_panel_matches_published_12_ma_plus_13_indicator_inventory() -> None:
     ]
     by_name = {row["name"]: row for row in panel["technical_indicators"]}
     assert by_name["HMA"]["value"] is None
+    assert by_name["HMA"]["status"] == (
+        "Buy" if by_name["HMA"]["components"]["hma5"] > by_name["HMA"]["components"]["hma9"] else "Sell"
+    )
+    assert by_name["HMA"]["status_provenance"] == "hma5_vs_hma9_crossover_spotchecked_3_assets_5m"
     assert set(by_name["HMA"]["components"]) == {"hma5", "hma9"}
     assert by_name["BullBearPower"]["value"] is None
     assert set(by_name["BullBearPower"]["components"]) == {"bull_power", "bear_power"}
     assert panel["status_calibrated"] is False
     assert panel["entry_eligible"] is False
     assert panel["candidate_buy_share_of_directional"] is None
-    assert panel["candidate_counts"]["unverified"] == 2
+    assert panel["candidate_counts"]["unverified"] == 1
 
 
 def test_tu_30m_1h_gate_fails_closed_for_uncalibrated_panel() -> None:
