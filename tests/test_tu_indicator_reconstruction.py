@@ -193,6 +193,8 @@ def test_flat_market_has_deterministic_directional_statuses() -> None:
     assert by_name["CCI"].status == "Neutral"
     assert by_name["Williams%R"].value is None
     assert by_name["Williams%R"].status == "Neutral"
+    assert by_name["UltimateOscillator"].value is None
+    assert by_name["UltimateOscillator"].status == "Neutral"
     assert by_name["ADX"].value is None
     assert by_name["ADX"].status == "Neutral"
     assert all(item.formula for item in by_name.values())
