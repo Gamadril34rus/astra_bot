@@ -686,7 +686,6 @@ def test_tu_snapshot_comparison_separates_numeric_and_status_parity() -> None:
 
 def test_tu_snapshot_comparison_ignores_unverified_status_and_rejects_duplicates() -> None:
     analysis = analyse(make_candles(), symbol="BTC-USDT", timeframe="5m")
-    panel = analysis["tu_panel"]
     observed = {
         "moving_averages": [],
         "technical_indicators": [
