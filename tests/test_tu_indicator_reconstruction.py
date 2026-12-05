@@ -12,6 +12,7 @@ from astra_bot.research.tu_indicator_reconstruction import (
     _adx,
     _rsi,
     _wilder,
+    _buy_else_sell,
     _zone_direction,
     analyse,
     calculate_indicators,
@@ -245,6 +246,15 @@ def test_stochrsi_reports_smoothed_k_and_keeps_d_as_auxiliary_formula() -> None:
         (-51, -80, -20, -50, False, "Sell"),
     ],
 )
+def test_tu_directional_boundaries_match_grok_transfer() -> None:
+    assert _buy_else_sell(0.0) == "Sell"
+    assert _buy_else_sell(0.0001) == "Buy"
+
+    # Provider rules use strict greater-than for MA/MACD/PPO/AO/Momentum.
+    assert _buy_else_sell(-0.0) == "Sell"
+    assert _zone_direction(50.0, 20, 80, midpoint=50, midpoint_inclusive=True) == "Buy"
+
+
 def test_tu_oscillator_statuses_use_extreme_zones_and_middle_direction(
     value: float, low: float, high: float, midpoint: float, inclusive: bool, expected: str
 ) -> None:
