@@ -12,7 +12,7 @@ This module implements the ASTRA TU research specification as a calculation libr
 
 ## Data contract
 
-Pass candles in chronological or timestamp-sortable form. Each candle must contain a unique `timestamp` (or `open_time`), positive finite `open`, `high`, `low`, and `close`, and a `close_time`; `volume` is optional but, when supplied, must be finite and non-negative. `analyse()` can derive `close_time` from a numeric `open_time` and the explicit timeframe. A candle is included only when `close_time <= decision_time` (or the current UTC time when no decision time is supplied). Duplicate timestamps and invalid numeric market data are rejected, not silently discarded.
+Pass candles in chronological or timestamp-sortable form. Each candle must contain a unique `timestamp` (or `open_time`), positive finite `open`, `high`, `low`, and `close`, and a `close_time` strictly later than `timestamp`; `volume` is optional but, when supplied, must be finite and non-negative. `analyse()` can derive `close_time` from a numeric `open_time` and the explicit timeframe. A candle is included only when `close_time <= decision_time` (or the current UTC time when no decision time is supplied). Duplicate timestamps and invalid numeric market data are rejected, not silently discarded.
 
 There is no global candle-count gate. Each indicator reports `InsufficientData` independently when its own lookback is unavailable, so newer contracts and weekly charts remain inspectable. SMA/EMA200 first become calculable after 200 bars; the report separately flags whether EMA200 has the recommended 1,000-bar warm-up. A value with fewer than 1,000 bars is available but its initialization is less settled and must be treated cautiously.
 
