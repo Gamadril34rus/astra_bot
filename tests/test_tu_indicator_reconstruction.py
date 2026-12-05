@@ -156,10 +156,14 @@ def test_provider_status_projection_uses_observed_extreme_and_midline_rules() ->
         ("UltimateOscillator", 70.0, "Overbought"),
         ("StochRSI", 19.99, "Oversold"),
         ("StochRSI", 20.0, "Oversold"),
+        ("StochRSI", 31.34, "Sell"),
+        ("StochRSI", 49.99, "Sell"),
+        ("StochRSI", 50.0, "Neutral"),
+        ("StochRSI", 50.01, "Buy"),
         ("StochRSI", 80.0, "Overbought"),
     ],
 )
-def test_provider_extreme_only_status_boundaries(
+def test_provider_oscillator_status_boundaries_with_midline_direction(
     name: str, value: float, expected: str
 ) -> None:
     raw = calculate_indicators(make_candles())
