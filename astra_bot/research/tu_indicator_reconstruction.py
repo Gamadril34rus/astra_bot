@@ -187,6 +187,8 @@ def _normalise(candles: Iterable[Any], *, default_timeframe: str | None = None) 
             raise ValueError("invalid_volume")
     if "close_time" in frame and frame["close_time"].notna().all():
         frame["close_time"] = _utc_datetime(frame["close_time"])
+        if (frame["close_time"] <= frame["timestamp"]).any():
+            raise ValueError("invalid_candle_close_time")
     return frame.reset_index(drop=True)
 
 
