@@ -11,7 +11,6 @@ import pytest
 from astra_bot.research.tu_indicator_reconstruction import (
     _adx,
     _rsi,
-    _wilder,
     _buy_else_sell,
     _zone_direction,
     analyse,
@@ -186,15 +185,15 @@ def test_flat_market_has_deterministic_directional_statuses() -> None:
         "open": 100.0, "high": 100.0, "low": 100.0, "close": 100.0, "volume": 1.0,
     } for index in range(1100)]
     by_name = {item.name: item for item in calculate_indicators(rows)}
-    assert by_name["RSI"].value == 50.0
-    assert by_name["RSI"].status == "Buy"
+    assert by_name["RSI"].value is None
+    assert by_name["RSI"].status == "Neutral"
     assert by_name["StochRSI"].value is None
     assert by_name["StochRSI"].status == "Neutral"
     assert by_name["CCI"].value is None
     assert by_name["CCI"].status == "Neutral"
     assert by_name["Williams%R"].value is None
     assert by_name["Williams%R"].status == "Neutral"
-    assert by_name["ADX"].value == 0.0
+    assert by_name["ADX"].value is None
     assert by_name["ADX"].status == "Neutral"
     assert all(item.formula for item in by_name.values())
 
@@ -263,27 +262,27 @@ def test_tu_oscillator_statuses_use_extreme_zones_and_middle_direction(
     ) == expected
 
 
-def test_wilder_smoothing_uses_sma_seed_then_classic_recurrence() -> None:
-    values = pd.Series([float("nan"), 1.0, 2.0, 3.0, 4.0])
-    result = _wilder(values, 3)
-    assert result.iloc[:3].isna().all()
-    assert result.iloc[3] == pytest.approx(2.0)
-    assert result.iloc[4] == pytest.approx(8.0 / 3.0)
+def test_rsi_matches_grok_ewm_smoothing_without_sma_seed() -> None:
+    close = pd.Series([100.0 + ((index % 7) - 3) * 0.7 + index * 0.03 for index in range(80)])
+    delta = close.diff()
+    avg_gain = delta.clip(lower=0).ewm(alpha=1 / 14, adjust=False, min_periods=14).mean()
+    avg_loss = (-delta.clip(upper=0)).ewm(alpha=1 / 14, adjust=False, min_periods=14).mean()
+    expected = 100 - 100 / (1 + avg_gain / avg_loss.replace(0, float("nan")))
+    assert _rsi(close).iloc[-1] == pytest.approx(expected.iloc[-1])
 
 
-def test_adx_does_not_seed_until_directional_movement_is_warmed_up() -> None:
+def test_adx_matches_grok_ewm_and_keeps_zero_direction_undefined() -> None:
     high = pd.Series([101.0] * 60)
     low = pd.Series([99.0] * 60)
     close = pd.Series([100.0] * 60)
     adx, plus_di, minus_di = _adx(high, low, close)
-    # The first candle has no directional movement observation. Wilder's
-    # 14-value DM seed therefore starts at index 14, not index 13.
-    assert adx.iloc[:27].isna().all()
-    assert adx.iloc[27] == pytest.approx(0.0)
-    assert pd.isna(plus_di.iloc[13])
-    assert pd.isna(minus_di.iloc[13])
-    assert plus_di.iloc[14] == pytest.approx(0.0)
-    assert minus_di.iloc[14] == pytest.approx(0.0)
+    # The transfer uses EWM(alpha=1/14, adjust=False), with the first
+    # directional-movement observation represented as zero.
+    assert adx.isna().all()
+    assert pd.isna(plus_di.iloc[:13]).all()
+    assert pd.isna(minus_di.iloc[:13]).all()
+    assert plus_di.iloc[13] == pytest.approx(0.0)
+    assert minus_di.iloc[13] == pytest.approx(0.0)
 
 
 
