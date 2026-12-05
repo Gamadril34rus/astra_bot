@@ -24,9 +24,11 @@ TIMEFRAME_MS = {
     "1h": 3_600_000,
     "4h": 14_400_000,
     "1d": 86_400_000,
+    "1w": 604_800_000,
 }
 DEFAULT_SYMBOLS = ("BTC-USDT", "ETH-USDT", "SOL-USDT", "HYPE-USDT", "INJ-USDT")
-DEFAULT_TIMEFRAMES = ("15m", "1h", "4h")
+DEFAULT_TIMEFRAMES = ("5m", "15m", "30m", "1h", "4h", "1d", "1w")
+WEEK_ALIGNMENT_OFFSET_MS = 4 * 24 * 60 * 60 * 1000
 
 
 def load_archive_csv(path: Path, timeframe: str) -> tuple[list[dict[str, Any]], dict[str, Any]]:
@@ -49,7 +51,8 @@ def load_archive_csv(path: Path, timeframe: str) -> tuple[list[dict[str, Any]], 
                 opened = int(raw["open_time"])
                 if opened in seen:
                     raise ValueError(f"duplicate_open_time:{opened}:line={line_number}")
-                if opened < 0 or opened % interval:
+                alignment_offset = WEEK_ALIGNMENT_OFFSET_MS if timeframe == "1w" else 0
+                if opened < 0 or (opened - alignment_offset) % interval:
                     raise ValueError(f"misaligned_open_time:{opened}:line={line_number}")
                 seen.add(opened)
                 values = {
@@ -166,7 +169,7 @@ def main() -> int:
         allow_gaps=args.allow_gaps,
     )
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({
         "output": str(args.output),
         "result_count": report["result_count"],
