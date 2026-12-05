@@ -117,7 +117,7 @@ def test_tu_panel_matches_published_12_ma_plus_13_indicator_inventory() -> None:
     assert panel["status_calibrated"] is False
     assert panel["entry_eligible"] is False
     assert panel["candidate_buy_share_of_directional"] is None
-    assert panel["candidate_counts"]["unverified"] == 9
+    assert panel["candidate_counts"]["unverified"] == 10
 
 
 
@@ -138,7 +138,8 @@ def test_provider_status_projection_uses_observed_extreme_and_midline_rules() ->
 
     assert rows["RSI"]["status"] == "Buy"
     assert rows["UltimateOscillator"]["status"] == "Neutral"
-    assert rows["StochRSI"]["status"] == "Overbought"
+    assert rows["StochRSI"]["status"] == "Unverified"
+    assert "conflict" in rows["StochRSI"]["status_provenance"]
     assert rows["Williams%R"]["status"] == "Unverified"
     assert rows["CCI"]["status"] == "Unverified"
     assert rows["AwesomeOscillator"]["status"] == "Unverified"
@@ -154,13 +155,7 @@ def test_provider_status_projection_uses_observed_extreme_and_midline_rules() ->
         ("UltimateOscillator", 30.0, "Oversold"),
         ("UltimateOscillator", 50.0, "Neutral"),
         ("UltimateOscillator", 70.0, "Overbought"),
-        ("StochRSI", 19.99, "Oversold"),
-        ("StochRSI", 20.0, "Oversold"),
-        ("StochRSI", 31.34, "Sell"),
-        ("StochRSI", 49.99, "Sell"),
-        ("StochRSI", 50.0, "Neutral"),
-        ("StochRSI", 50.01, "Buy"),
-        ("StochRSI", 80.0, "Overbought"),
+
     ],
 )
 def test_provider_oscillator_status_boundaries_with_midline_direction(
@@ -171,6 +166,24 @@ def test_provider_oscillator_status_boundaries_with_midline_direction(
     panel = build_tu_panel(adjusted)
     rows = {item["name"]: item for item in panel["technical_indicators"]}
     assert rows[name]["status"] == expected
+
+
+@pytest.mark.parametrize("value", [0.0, 20.0, 31.34, 40.90, 48.13, 50.0, 64.41, 77.51, 81.49, 100.0])
+def test_provider_stochrsi_status_remains_unverified_across_all_zones(
+    value: float,
+) -> None:
+    raw = calculate_indicators(make_candles())
+    adjusted = [
+        replace(item, value=value) if item.name == "StochRSI" else item
+        for item in raw
+    ]
+    panel = build_tu_panel(adjusted)
+    row = next(
+        item for item in panel["technical_indicators"]
+        if item["name"] == "StochRSI"
+    )
+    assert row["status"] == "Unverified"
+    assert row["entry_eligible"] is False
 
 
 

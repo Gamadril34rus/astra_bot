@@ -440,14 +440,10 @@ def build_tu_panel(results: list[IndicatorResult]) -> dict[str, Any]:
         ),
         row(
             "StochRSI",
-            status=_zone_direction(
-                by_name["StochRSI"].value, 20, 80,
-                midpoint=50.0, midpoint_inclusive=False,
-                midpoint_neutral=True,
-            ),
+            status="Unverified",
             status_provenance=(
-                "public_panel_examples_support_20_80_extremes_and_50_midline;"
-                "boundary_and_formula_not_fully_calibrated"
+                "public_panel_examples_conflict_on_middle_band_status;"
+                "provider_thresholds_and_formula_not_calibrated"
             ),
         ),
         row("MACD", status="Unverified", status_provenance="macd_status_not_calibrated_against_provider"),
@@ -508,7 +504,7 @@ def build_tu_panel(results: list[IndicatorResult]) -> dict[str, Any]:
         "entry_eligible": False,
         "blocking_reasons": [
             "TU status thresholds are not fully verified against provider snapshots",
-            "PPO, MACD, CCI, Ichimoku, Williams %R, AO, Momentum, HMA, and BBP remain unverified",
+            "PPO, StochRSI, MACD, CCI, Ichimoku, Williams %R, AO, Momentum, HMA, and BBP remain unverified",
             "Bull Bear Power(13) composite formula/status is not verified",
         ],
     }
