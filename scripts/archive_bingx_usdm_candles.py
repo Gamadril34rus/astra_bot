@@ -24,7 +24,7 @@ LOGGER = logging.getLogger("bingx_candle_archive")
 ARCHIVE_DIR = Path("data/bingx_usdm")
 MANIFEST_PATH = ARCHIVE_DIR / "manifest.json"
 SYMBOLS = ("BTC-USDT", "ETH-USDT", "SOL-USDT", "HYPE-USDT", "INJ-USDT")
-DEFAULT_TIMEFRAMES = ("5m", "15m", "1h", "4h", "1d")
+DEFAULT_TIMEFRAMES = ("5m", "15m", "30m", "1h", "4h", "1d", "1w")
 TIMEFRAME_MS = {
     "1m": 60_000,
     "5m": 5 * 60_000,
