@@ -16,6 +16,7 @@ from astra_bot.research.tu_indicator_reconstruction import (
     analyse,
     build_tu_panel,
     calculate_indicators,
+    compare_tu_panel_snapshot,
     evaluate_tu_timeframe_agreement,
     summarise,
 )
@@ -640,3 +641,66 @@ def test_zero_denominator_indicators_remain_undefined_in_flat_market() -> None:
         assert results[name].status == "Neutral", name
 
     assert results["ADX"].components == {"plus_di": None, "minus_di": None}
+
+
+
+def test_tu_snapshot_comparison_separates_numeric_and_status_parity() -> None:
+    analysis = analyse(make_candles(), symbol="BTC-USDT", timeframe="5m")
+    panel = analysis["tu_panel"]
+    expected_ma = panel["moving_averages"][0]
+    expected_indicator = panel["technical_indicators"][0]
+    report = compare_tu_panel_snapshot(
+        analysis,
+        {
+            "source": "Traders Union public panel",
+            "observed_time_utc": "2026-12-05T08:13:00Z",
+            "moving_averages": [
+                {
+                    "name": expected_ma["name"],
+                    "value": expected_ma["value"] + 1.25,
+                    "status": expected_ma["status"],
+                }
+            ],
+            "technical_indicators": [
+                {
+                    "name": expected_indicator["name"],
+                    "value": expected_indicator["value"],
+                    "status": "Neutral",
+                },
+                {"name": "UnknownIndicator", "value": 1.0, "status": "Buy"},
+            ],
+        },
+    )
+
+    totals = report["totals"]
+    assert totals["matched_rows"] == 2
+    assert totals["numeric_comparable"] == 2
+    assert totals["status_comparable"] == 2
+    assert totals["status_matches"] == 1
+    assert totals["status_match_rate"] == pytest.approx(0.5)
+    assert report["groups"]["moving_averages"]["mean_absolute_error"] == pytest.approx(1.25)
+    assert report["groups"]["technical_indicators"]["rows"][1]["reason"] == "unknown_row"
+    assert report["calibration_changed"] is False
+    assert report["entry_eligible"] is False
+
+
+def test_tu_snapshot_comparison_ignores_unverified_status_and_rejects_duplicates() -> None:
+    analysis = analyse(make_candles(), symbol="BTC-USDT", timeframe="5m")
+    panel = analysis["tu_panel"]
+    observed = {
+        "moving_averages": [],
+        "technical_indicators": [
+            {
+                "name": "BullBearPower",
+                "value": -41.09,
+                "status": "Oversold",
+            }
+        ],
+    }
+    report = compare_tu_panel_snapshot(analysis, observed)
+    assert report["totals"]["status_comparable"] == 0
+    assert report["totals"]["status_match_rate"] is None
+
+    observed["technical_indicators"].append(dict(observed["technical_indicators"][0]))
+    with pytest.raises(ValueError, match="duplicate_observed_row_name"):
+        compare_tu_panel_snapshot(analysis, observed)
