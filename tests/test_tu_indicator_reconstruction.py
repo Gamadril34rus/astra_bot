@@ -14,6 +14,7 @@ from astra_bot.research.tu_indicator_reconstruction import (
     _buy_else_sell,
     _rsi,
     _zone_direction,
+    aggregate_tu_panel_snapshots,
     analyse,
     build_tu_panel,
     calculate_indicators,
@@ -773,3 +774,44 @@ def test_tu_snapshot_comparison_ignores_unverified_status_and_rejects_duplicates
     observed["technical_indicators"].append(dict(observed["technical_indicators"][0]))
     with pytest.raises(ValueError, match="duplicate_observed_row_name"):
         compare_tu_panel_snapshot(analysis, observed)
+
+
+
+def test_tu_snapshot_batch_aggregates_by_indicator_without_calibrating() -> None:
+    pairs = []
+    for symbol, timeframe in (("BTC-USDT", "30m"), ("ETH-USDT", "1h")):
+        analysis = analyse(make_candles(), symbol=symbol, timeframe=timeframe)
+        observed = {
+            "source": "Traders Union public panel",
+            "observed_time_utc": "2026-12-05T17:49:00Z",
+            "moving_averages": [
+                {key: row[key] for key in ("name", "value", "status")}
+                for row in analysis["tu_panel"]["moving_averages"]
+            ],
+            "technical_indicators": [
+                {key: row[key] for key in ("name", "value", "status")}
+                for row in analysis["tu_panel"]["technical_indicators"]
+            ],
+        }
+        pairs.append({"analysis": analysis, "observed_panel": observed})
+
+    report = aggregate_tu_panel_snapshots(pairs)
+    ma5 = report["indicators"]["moving_averages"]["SMA5"]
+    assert report["pair_count"] == 2
+    assert report["symbols"] == {"BTC-USDT": 1, "ETH-USDT": 1}
+    assert report["timeframes"] == {"30m": 1, "1h": 1}
+    assert ma5["samples"] == 2
+    assert ma5["numeric_samples"] == 2
+    assert ma5["mean_absolute_error"] == pytest.approx(0.0)
+    assert ma5["status_samples"] == 2
+    assert ma5["status_match_rate"] == pytest.approx(1.0)
+    assert ma5["symbols"] == {"BTC-USDT": 1, "ETH-USDT": 1}
+    assert report["calibration_changed"] is False
+    assert report["entry_eligible"] is False
+
+
+def test_tu_snapshot_batch_rejects_empty_or_incomplete_pairs() -> None:
+    with pytest.raises(ValueError, match="empty_snapshot_batch"):
+        aggregate_tu_panel_snapshots([])
+    with pytest.raises(ValueError, match="invalid_snapshot_pair:0"):
+        aggregate_tu_panel_snapshots([{"analysis": {}}])
