@@ -124,3 +124,23 @@ Sources: https://tradersunion.com/currencies/forecast/ethusd/signals/ ; https://
 A later BTC public panel snapshot at 17:16 UTC showed Williams %R -20.07 with Action=Sell. Since this sits just outside the conventional -20 overbought boundary, the provider-facing Williams status is now Unverified rather than forcing a threshold assumption. This is intentionally conservative: near-threshold behavior must be observed across synchronized snapshots before it can count as a vote.
 
 Source: https://tradersunion.com/currencies/forecast/btc-usd/signals/
+
+
+## Public TU panel refresh (2026-12-05, approximately 19:48 UTC)
+
+A fresh fetch of the public BTC/USD, ETH/USD, and SOL/USD signal pages exposed the detailed technical-indicator table and a selected-timeframe FAQ identifying the detailed values as 1h. The displayed page refresh times were not synchronized: BTC showed 19:48, while ETH and SOL showed 17:49. These observations must therefore remain separate evidence records and must not be treated as one simultaneous cross-asset calibration batch.
+
+Observed 1h examples:
+
+- BTC/USD: RSI(14) 38.50 Sell; MACD(12,26) -195.97 Sell; Stochastic RSI(14) 9.82 Oversold; Williams %R(14) -92.50 Oversold; Ultimate Oscillator(7,14,28) 37.31 Neutral; ADX(14) 18.45 Neutral; Momentum(20) 97.00 Neutral.
+- ETH/USD: RSI(14) 32.13 Sell; MACD(12,26) -8.57 Sell; Stochastic RSI(14) 0.00 Oversold; Williams %R(14) -94.61 Oversold; Ultimate Oscillator(7,14,28) 30.37 Neutral; ADX(14) 19.14 Neutral; Momentum(20) 96.00 Neutral.
+- SOL/USD: RSI(14) 41.05 Sell; MACD(12,26) -0.17 Sell; Stochastic RSI(14) 31.34 Sell; Williams %R(14) -76.34 Neutral; Ultimate Oscillator(7,14,28) 34.21 Neutral; ADX(14) 17.79 Neutral; Momentum(20) 98.00 Neutral.
+
+These examples support the common RSI direction rule (below 50 => Sell) but are not enough to establish full indicator formulas or status thresholds. In particular, Stochastic RSI values in the middle zone can be labelled Sell, so an extreme-only 20/80 mapping does not reproduce every current provider status. The Ultimate Oscillator values around 30-37 remain Neutral in these examples, consistent with the previously conservative extreme-only interpretation but insufficient to determine exact boundary inclusivity. Williams %R examples are consistent with oversold at deeply negative values, but do not resolve the near -20 contradiction. MACD values/statuses are directionally consistent here, but the public sample is too small to calibrate the complete MACD implementation. Keep all unproven rows Unverified for entry voting.
+
+The page includes a 30 min selector, but the extracted detailed table and FAQ identify the selected 1h timeframe; presence of a 30 min selector is not proof that the extracted numeric table belongs to 30m. No 30m values are inferred from this fetch.
+
+Sources:
+- https://tradersunion.com/currencies/forecast/btc-usd/signals/
+- https://tradersunion.com/currencies/forecast/ethusd/signals/
+- https://tradersunion.com/currencies/forecast/solana/signals/
