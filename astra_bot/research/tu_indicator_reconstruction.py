@@ -419,7 +419,7 @@ def build_tu_panel(results: list[IndicatorResult]) -> dict[str, Any]:
         for prefix in ("SMA", "EMA")
     ]
     technical_indicators = [
-        row("PPO"),
+        row("PPO", status="Unverified", status_provenance="ppo_status_not_calibrated_against_provider"),
         row(
             "UltimateOscillator",
             status=_extreme_only_status(by_name["UltimateOscillator"].value, 30, 70),
@@ -430,9 +430,9 @@ def build_tu_panel(results: list[IndicatorResult]) -> dict[str, Any]:
             status=_extreme_only_status(by_name["StochRSI"].value, 20, 80),
             status_provenance="public_panel_consistent_extreme_only_20_80_not_fully_calibrated",
         ),
-        row("MACD"),
-        row("CCI", status="Unverified", status_provenance="public_status_mapping_not_resolved"),
-        row("Ichimoku"),
+        row("MACD", status="Unverified", status_provenance="macd_status_not_calibrated_against_provider"),
+        row("CCI", status="Unverified", status_provenance="cci_status_mapping_not_resolved"),
+        row("Ichimoku", status="Unverified", status_provenance="ichimoku_status_not_calibrated_against_provider"),
         {
             "name": "HMA",
             "value": None,
@@ -451,10 +451,10 @@ def build_tu_panel(results: list[IndicatorResult]) -> dict[str, Any]:
         ),
         row(
             "Williams%R",
-            status=_extreme_only_status(by_name["Williams%R"].value, -80, -20),
-            status_provenance="public_panel_consistent_extreme_only_minus80_minus20_not_fully_calibrated",
+            status="Unverified",
+            status_provenance="near_threshold_public_snapshot_conflicts_with_simple_extreme_bucket",
         ),
-        row("ADX"),
+        row("ADX", status_provenance="adx_direction_spotchecked_3_assets_5m_not_fully_calibrated"),
         row("AwesomeOscillator", status="Unverified", status_provenance="ao_status_mapping_not_resolved"),
         row("Momentum", status="Unverified", status_provenance="momentum_status_mapping_not_resolved"),
         {
@@ -488,7 +488,7 @@ def build_tu_panel(results: list[IndicatorResult]) -> dict[str, Any]:
         "entry_eligible": False,
         "blocking_reasons": [
             "TU status thresholds are not fully verified against provider snapshots",
-            "CCI, AO, Momentum, and HMA status mappings are unresolved",
+            "PPO, MACD, CCI, Ichimoku, Williams %R, AO, Momentum, HMA, and BBP remain unverified",
             "Bull Bear Power(13) composite formula/status is not verified",
         ],
     }
