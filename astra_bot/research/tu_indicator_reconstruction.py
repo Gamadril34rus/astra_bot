@@ -13,7 +13,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-MIN_CANDLES = 1000
+EMA200_FULL_WARMUP_CANDLES = 1000
 MA_PERIODS = (5, 10, 20, 50, 100, 200)
 
 
@@ -210,8 +210,8 @@ def _closed(frame: pd.DataFrame, decision_time: Any | None) -> tuple[pd.DataFram
 def calculate_indicators(candles: Iterable[Any], *, decision_time: Any | None = None) -> list[IndicatorResult]:
     """Return 27 values. Require 1,000 closed candles to warm up EMA200."""
     frame, _ = _closed(_normalise(candles), decision_time)
-    if len(frame) < MIN_CANDLES:
-        raise ValueError(f"need_at_least_{MIN_CANDLES}_closed_candles;got_{len(frame)}")
+    # Let each indicator report InsufficientData independently. A global 1,000-bar
+    # gate made weekly and newly listed contracts impossible to inspect.
     close, high, low = frame["close"], frame["high"], frame["low"]
     price = float(close.iloc[-1])
     out: list[IndicatorResult] = []
