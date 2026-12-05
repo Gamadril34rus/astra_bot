@@ -208,7 +208,7 @@ def _closed(frame: pd.DataFrame, decision_time: Any | None) -> tuple[pd.DataFram
 
 
 def calculate_indicators(candles: Iterable[Any], *, decision_time: Any | None = None) -> list[IndicatorResult]:
-    """Return 27 values. Require 1,000 closed candles to warm up EMA200."""
+    """Return 27 values and mark unavailable lookbacks as InsufficientData."""
     frame, _ = _closed(_normalise(candles), decision_time)
     # Let each indicator report InsufficientData independently. A global 1,000-bar
     # gate made weekly and newly listed contracts impossible to inspect.
