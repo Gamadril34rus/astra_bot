@@ -450,8 +450,10 @@ def build_tu_panel(results: list[IndicatorResult]) -> dict[str, Any]:
         "inventory": {"moving_averages": 12, "technical_indicators": 13},
         "candidate_counts": counts,
         "candidate_buy_share_of_directional": (
-            counts["buy"] / directional if directional and counts["unverified"] == 0
-            and counts["insufficient_data"] == 0 else None
+            counts["buy"] / directional
+            if directional and counts["unverified"] == 0
+            and counts["insufficient_data"] == 0 and False
+            else None
         ),
         "status_calibrated": False,
         "entry_eligible": False,
