@@ -153,23 +153,38 @@ def _normalise(candles: Iterable[Any], *, default_timeframe: str | None = None) 
     if not rows:
         raise ValueError("empty_candles")
     frame = pd.DataFrame(rows)
+    if "timestamp" not in frame or frame["timestamp"].isna().any():
+        raise ValueError("missing_candle_timestamp")
     for key in ("open", "high", "low", "close"):
         if key not in frame or frame[key].isna().any():
             raise ValueError(f"missing_ohlcv_field:{key}")
         frame[key] = pd.to_numeric(frame[key], errors="raise")
+    ohlc = frame[["open", "high", "low", "close"]].to_numpy(dtype=float)
+    if not np.isfinite(ohlc).all():
+        raise ValueError("non_finite_ohlc")
     if (frame[["open", "high", "low", "close"]] <= 0).any().any():
         raise ValueError("non_positive_ohlc")
     if (frame["high"] < frame[["open", "close", "low"]].max(axis=1)).any():
         raise ValueError("invalid_candle_high")
     if (frame["low"] > frame[["open", "close", "high"]].min(axis=1)).any():
         raise ValueError("invalid_candle_low")
-    if frame["timestamp"].notna().all():
-        frame["timestamp"] = _utc_datetime(frame["timestamp"])
-        frame = frame.sort_values("timestamp").drop_duplicates("timestamp", keep="last")
+    frame["timestamp"] = _utc_datetime(frame["timestamp"])
+    if frame["timestamp"].isna().any():
+        raise ValueError("invalid_candle_timestamp")
+    if frame["timestamp"].duplicated().any():
+        raise ValueError("duplicate_candle_timestamp")
+    frame = frame.sort_values("timestamp")
     if "volume" not in frame:
         frame["volume"] = 0.0
     else:
-        frame["volume"] = pd.to_numeric(frame["volume"], errors="coerce").fillna(0.0)
+        raw_volume = frame["volume"]
+        numeric_volume = pd.to_numeric(raw_volume, errors="coerce")
+        if (raw_volume.notna() & numeric_volume.isna()).any():
+            raise ValueError("invalid_volume")
+        frame["volume"] = numeric_volume.fillna(0.0)
+        volume_values = frame["volume"].to_numpy(dtype=float)
+        if not np.isfinite(volume_values).all() or (volume_values < 0).any():
+            raise ValueError("invalid_volume")
     if "close_time" in frame and frame["close_time"].notna().all():
         frame["close_time"] = _utc_datetime(frame["close_time"])
     return frame.reset_index(drop=True)
@@ -362,7 +377,9 @@ def analyse(candles: Iterable[Any], *, symbol: str, timeframe: str, decision_tim
     rows = list(candles)
     frame, decision = _closed(_normalise(rows, default_timeframe=timeframe), decision_time)
     results = calculate_indicators(frame.to_dict("records"))
-    csv = frame[["open", "high", "low", "close", "volume"]].to_csv(index=False).encode()
+    # Include candle identity as well as prices: identical OHLCV values at
+    # different timestamps are different market snapshots.
+    csv = frame[["timestamp", "close_time", "open", "high", "low", "close", "volume"]].to_csv(index=False).encode()
     return {
         "symbol": symbol, "timeframe": timeframe, "indicators": [item.to_dict() for item in results],
         "summary": summarise(results),
