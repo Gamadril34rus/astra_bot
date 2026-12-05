@@ -146,9 +146,18 @@ def _normalise(candles: Iterable[Any], *, default_timeframe: str | None = None) 
         open_time = row["timestamp"]
         if timeframe in durations and isinstance(open_time, (int, float, np.integer, np.floating)):
             unit_multiplier = 1000 if abs(float(open_time)) >= 1e11 else 1
-            # Rebuild close_time from open_time + timeframe. The existing
-            # Candle model may carry a millisecond open_time but add seconds.
-            row["close_time"] = float(open_time) + durations[timeframe] * unit_multiplier
+            expected_delta = durations[timeframe] * unit_multiplier
+            supplied_close = row.get("close_time")
+            if supplied_close is None:
+                row["close_time"] = float(open_time) + expected_delta
+            elif isinstance(supplied_close, (int, float, np.integer, np.floating)):
+                supplied_delta = float(supplied_close) - float(open_time)
+                # Repair only the known Candle-model unit bug: millisecond
+                # open_time paired with a close_time incremented in seconds.
+                # Preserve all other supplied values so validation can reject
+                # malformed metadata instead of silently masking it.
+                if unit_multiplier == 1000 and supplied_delta == durations[timeframe]:
+                    row["close_time"] = float(open_time) + expected_delta
         rows.append(row)
     if not rows:
         raise ValueError("empty_candles")
