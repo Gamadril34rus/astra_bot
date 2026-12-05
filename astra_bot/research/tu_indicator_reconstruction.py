@@ -446,7 +446,14 @@ def build_tu_panel(results: list[IndicatorResult]) -> dict[str, Any]:
                 "provider_thresholds_and_formula_not_calibrated"
             ),
         ),
-        row("MACD", status="Unverified", status_provenance="macd_status_not_calibrated_against_provider"),
+        row(
+            "MACD",
+            status="Unverified",
+            status_provenance=(
+                "public_examples_match_macd_zero_line_direction;"
+                "near_zero_neutral_rule_and_formula_not_calibrated"
+            ),
+        ),
         row("CCI", status="Unverified", status_provenance="cci_status_mapping_not_resolved"),
         row("Ichimoku", status="Unverified", status_provenance="ichimoku_status_not_calibrated_against_provider"),
         {

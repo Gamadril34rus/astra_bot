@@ -144,6 +144,8 @@ def test_provider_status_projection_uses_observed_extreme_and_midline_rules() ->
     assert rows["CCI"]["status"] == "Unverified"
     assert rows["AwesomeOscillator"]["status"] == "Unverified"
     assert rows["Momentum"]["status"] == "Unverified"
+    assert rows["MACD"]["status"] == "Unverified"
+    assert "zero_line_direction" in rows["MACD"]["status_provenance"]
     assert rows["ADX"]["status"] == "Unverified"
     assert rows["ADX"]["components"]
     assert "di_components" in rows["ADX"]["status_provenance"]

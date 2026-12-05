@@ -174,3 +174,21 @@ Sources:
 - https://tradersunion.com/currencies/forecast/ibkr-usd/signals/
 - https://tradersunion.com/currencies/forecast/xbank-try/signals/
 - https://tradersunion.com/etfs/exw1/signals/
+
+
+## Additional public MACD/ADX observations (2026-12-06)
+
+A fresh pass over the public TU signal pages found four separately refreshed panels. The page FAQ identifies the selected technical-analysis timeframe as 1h, but the page refresh times differ, so these are independent observations, not a synchronized calibration batch:
+
+| Asset | TU panel refresh | MACD value/status | ADX value/status |
+|---|---:|---:|---:|
+| BTC/USD | 18:39 | 355.92 Buy | 38.47 Buy |
+| ETH/USD | 09:06 | 2.01 Buy | 12.02 Neutral |
+| SOL/USD | 20:51 | -0.62 Sell | 41.92 Sell |
+| SIGN/USD | 05:11 | -0.00002 Sell | 23.66512 Sell |
+
+Across these four examples, MACD's displayed value sign agrees with Buy/Sell. This strengthens a zero-line direction hypothesis, but none of the observations establishes the provider's treatment near zero or whether the underlying formula and candle source match ASTRA. Keep MACD provider-facing status `Unverified`; retain the raw MACD line, signal, and histogram.
+
+ADX demonstrates why its status must not be derived from ADX magnitude alone: the public panels show Neutral at 12.02, Sell at 23.66512, Buy at 38.47, and Sell at 41.92. The direction is evidently not a simple strength threshold, and the public row does not expose +DI/-DI. Keep ADX provider-facing status `Unverified`, while preserving the raw directional components for later aligned comparisons.
+
+Sources: [BTC/USD TU signals](https://tradersunion.com/currencies/forecast/btc-usd/signals/), [ETH/USD TU signals](https://tradersunion.com/currencies/forecast/ethusd/signals/), [SOL/USD TU signals](https://tradersunion.com/currencies/forecast/solana/signals/), [SIGN/USD TU signals](https://tradersunion.com/currencies/forecast/sign-usd/signals/).
