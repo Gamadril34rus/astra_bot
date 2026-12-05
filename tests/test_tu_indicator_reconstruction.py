@@ -15,7 +15,12 @@ from astra_bot.research.tu_indicator_reconstruction import (
     summarise,
 )
 from scripts.archive_bingx_usdm_candles import DEFAULT_TIMEFRAMES, TIMEFRAME_MS
-from scripts.replay_tu_indicator_archive import load_archive_csv, replay_archives
+from scripts.replay_tu_indicator_archive import (
+    DEFAULT_TIMEFRAMES as REPLAY_DEFAULT_TIMEFRAMES,
+    TIMEFRAME_MS as REPLAY_TIMEFRAME_MS,
+    load_archive_csv,
+    replay_archives,
+)
 
 
 def make_candles(count: int = 1100) -> list[dict[str, object]]:
@@ -64,9 +69,18 @@ def test_volume_is_optional_in_candle_input() -> None:
     assert len(results) == 27
 
 
-def test_insufficient_history_for_ma200_is_rejected() -> None:
-    with pytest.raises(ValueError, match="need_at_least_1000_closed_candles"):
-        calculate_indicators(make_candles(200))
+def test_short_history_marks_only_unavailable_indicators() -> None:
+    results = calculate_indicators(make_candles(199))
+    by_name = {item.name: item for item in results}
+    assert len(results) == 27
+    assert by_name["SMA200"].status == "InsufficientData"
+    assert by_name["EMA200"].status == "InsufficientData"
+    assert by_name["RSI"].value is not None
+
+    report = analyse(make_candles(250), symbol="BTC-USDT", timeframe="1w")
+    assert report["manifest"]["ema200_full_warmup_complete"] is False
+    assert report["manifest"]["ema200_full_warmup_bars"] == 1000
+    assert next(item for item in report["indicators"] if item["name"] == "EMA200")["value"] is not None
 
 
 def test_forming_candle_cannot_change_snapshot() -> None:
@@ -306,3 +320,31 @@ def test_archive_loader_rejects_duplicate_open_times(tmp_path: Path) -> None:
 def test_default_archive_covers_tu_timeframes_and_weekly_context() -> None:
     assert DEFAULT_TIMEFRAMES == ("5m", "15m", "30m", "1h", "4h", "1d", "1w")
     assert all(timeframe in TIMEFRAME_MS for timeframe in DEFAULT_TIMEFRAMES)
+
+def test_weekly_archive_uses_monday_utc_alignment(tmp_path: Path) -> None:
+    path = tmp_path / "BTCUSDT_1w.csv"
+    start = datetime(2026, 11, 16, tzinfo=timezone.utc)
+    with path.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(
+            handle, fieldnames=("open_time", "open", "high", "low", "close", "volume")
+        )
+        writer.writeheader()
+        for index in range(3):
+            opened = int((start + timedelta(weeks=index)).timestamp() * 1000)
+            writer.writerow({
+                "open_time": opened,
+                "open": 100 + index,
+                "high": 103 + index,
+                "low": 99 + index,
+                "close": 102 + index,
+                "volume": 10,
+            })
+    rows, coverage = load_archive_csv(path, "1w")
+    assert len(rows) == 3
+    assert coverage["gap_count"] == 0
+    assert rows[0]["close_time"] - rows[0]["timestamp"] == REPLAY_TIMEFRAME_MS["1w"]
+
+
+def test_replay_defaults_cover_all_seven_tu_timeframes() -> None:
+    assert REPLAY_DEFAULT_TIMEFRAMES == ("5m", "15m", "30m", "1h", "4h", "1d", "1w")
+    assert all(timeframe in REPLAY_TIMEFRAME_MS for timeframe in REPLAY_DEFAULT_TIMEFRAMES)
