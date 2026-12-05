@@ -10,8 +10,8 @@ import pandas as pd
 import pytest
 from astra_bot.research.tu_indicator_reconstruction import (
     _adx,
-    _rsi,
     _buy_else_sell,
+    _rsi,
     _zone_direction,
     analyse,
     calculate_indicators,
