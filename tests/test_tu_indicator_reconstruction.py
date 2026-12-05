@@ -806,6 +806,9 @@ def test_tu_snapshot_batch_aggregates_by_indicator_without_calibrating() -> None
     assert ma5["status_samples"] == 2
     assert ma5["status_match_rate"] == pytest.approx(1.0)
     assert ma5["symbols"] == {"BTC-USDT": 1, "ETH-USDT": 1}
+    assert set(ma5["by_symbol_timeframe"]) == {"BTC-USDT|30m", "ETH-USDT|1h"}
+    assert ma5["by_symbol_timeframe"]["BTC-USDT|30m"]["mean_absolute_error"] == pytest.approx(0.0)
+    assert ma5["by_symbol_timeframe"]["ETH-USDT|1h"]["status_match_rate"] == pytest.approx(1.0)
     assert report["calibration_changed"] is False
     assert report["entry_eligible"] is False
 
