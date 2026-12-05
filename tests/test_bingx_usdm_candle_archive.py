@@ -102,7 +102,7 @@ def test_daily_timeframes_follow_manifest(tmp_path: Path) -> None:
     manifest.write_text(json.dumps({"timeframes": ["1m", "5m"]}), encoding="utf-8")
     assert _resolve_timeframes(None, "daily", manifest) == ("1m", "5m")
 
-def test_initial_timeframes_default_to_active_zeus_set(tmp_path: Path) -> None:
+def test_initial_timeframes_default_to_research_set(tmp_path: Path) -> None:
     assert _resolve_timeframes(None, "initial", tmp_path / "missing.json") == DEFAULT_TIMEFRAMES
 
 
@@ -278,6 +278,7 @@ def test_archive_workflow_guards_run_before_archive_import_or_download() -> None
 
     assert "INITIATOR: ${{ github.actor }}" in workflow
     assert "REPOSITORY_OWNER: ${{ github.repository_owner }}" in workflow
+    assert 'BINGX_ARCHIVE_QPS: "0.6"' in workflow
     assert 'if [[ "$ARCHIVE_MODE" == "initial" && "$INITIATOR" != "$REPOSITORY_OWNER" ]]; then' in workflow
     assert 'if [[ "$ARCHIVE_MODE" == "daily" && ! -f data/bingx_usdm/manifest.json ]]; then' in workflow
 
