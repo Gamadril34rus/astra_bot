@@ -47,6 +47,7 @@ jobs:
           ARCHIVE_TIMEFRAMES: ${{ inputs.timeframes || '' }}
           INITIATOR: ${{ github.actor }}
           REPOSITORY_OWNER: ${{ github.repository_owner }}
+          BINGX_ARCHIVE_QPS: "0.5"
         run: |
           set -euo pipefail
           if [[ -z "$ARCHIVE_MODE" ]]; then
