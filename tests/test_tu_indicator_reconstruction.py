@@ -734,12 +734,18 @@ def test_tu_snapshot_comparison_separates_numeric_and_status_parity() -> None:
 
     totals = report["totals"]
     assert totals["matched_rows"] == 2
+    assert totals["expected_rows"] == 25
+    assert totals["observed_rows"] == 3
+    assert totals["missing_rows"] == 23
+    assert totals["unknown_rows"] == 1
+    assert totals["row_coverage_rate"] == pytest.approx(2 / 25)
     assert totals["numeric_comparable"] == 2
     assert totals["status_comparable"] == 2
     assert totals["status_matches"] == 1
     assert totals["status_match_rate"] == pytest.approx(0.5)
     assert report["groups"]["moving_averages"]["mean_absolute_error"] == pytest.approx(1.25)
     assert report["groups"]["technical_indicators"]["rows"][1]["reason"] == "unknown_row"
+    assert report["groups"]["technical_indicators"]["missing_rows"] == 12
     assert report["calibration_changed"] is False
     assert report["entry_eligible"] is False
 

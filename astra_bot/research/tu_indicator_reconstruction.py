@@ -414,7 +414,10 @@ def build_tu_panel(results: list[IndicatorResult]) -> dict[str, Any]:
         }
 
     moving_averages = [
-        row(f"{prefix}{period}")
+        row(
+            f"{prefix}{period}",
+            status_provenance="ma_price_vs_average_direction_spotchecked_36_of_36_5m_not_fully_calibrated",
+        )
         for period in MA_PERIODS
         for prefix in ("SMA", "EMA")
     ]
@@ -511,6 +514,10 @@ def compare_tu_panel_snapshot(
     comparisons: dict[str, Any] = {}
     totals = {
         "matched_rows": 0,
+        "expected_rows": 0,
+        "observed_rows": 0,
+        "missing_rows": 0,
+        "unknown_rows": 0,
         "status_comparable": 0,
         "status_matches": 0,
         "numeric_comparable": 0,
@@ -528,8 +535,11 @@ def compare_tu_panel_snapshot(
         observed_names = [row.get("name") for row in observed_rows]
         if len(set(observed_names)) != len(observed_names):
             raise ValueError(f"duplicate_observed_row_name:{group}")
+        totals["expected_rows"] += len(expected_rows)
+        totals["observed_rows"] += len(observed_rows)
 
         rows: list[dict[str, Any]] = []
+        group_unknown_rows = 0
         group_status_matches = 0
         group_status_comparable = 0
         group_numeric_errors: list[float] = []
@@ -539,6 +549,7 @@ def compare_tu_panel_snapshot(
             expected = expected_by_name.get(name)
             if expected is None:
                 rows.append({"name": name, "matched": False, "reason": "unknown_row"})
+                group_unknown_rows += 1
                 continue
 
             expected_value = _finite(expected.get("value"))
@@ -592,9 +603,26 @@ def compare_tu_panel_snapshot(
                 totals["absolute_percent_error_sum"] += percent_error
                 group_percent_errors.append(percent_error)
 
+        missing_names = [
+            name for name in expected_by_name if name not in observed_names
+        ]
+        for name in missing_names:
+            rows.append({"name": name, "matched": False, "reason": "missing_observation"})
+        missing_count = len(missing_names)
+        matched_count = sum(row["matched"] for row in rows)
+        totals["missing_rows"] += missing_count
+        totals["unknown_rows"] += group_unknown_rows
+
         comparisons[group] = {
             "rows": rows,
-            "matched_rows": sum(row["matched"] for row in rows),
+            "expected_rows": len(expected_rows),
+            "observed_rows": len(observed_rows),
+            "matched_rows": matched_count,
+            "missing_rows": missing_count,
+            "unknown_rows": group_unknown_rows,
+            "row_coverage_rate": (
+                matched_count / len(expected_rows) if expected_rows else None
+            ),
             "status_comparable": group_status_comparable,
             "status_matches": group_status_matches,
             "status_match_rate": (
@@ -621,6 +649,10 @@ def compare_tu_panel_snapshot(
         "groups": comparisons,
         "totals": {
             **totals,
+            "row_coverage_rate": (
+                totals["matched_rows"] / totals["expected_rows"]
+                if totals["expected_rows"] else None
+            ),
             "status_match_rate": (
                 totals["status_matches"] / totals["status_comparable"]
                 if totals["status_comparable"] else None
