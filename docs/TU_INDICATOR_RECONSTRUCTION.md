@@ -6,13 +6,13 @@ This module implements the ASTRA TU research specification as a calculation libr
 
 - Input: caller-supplied BingX USDT-M perpetual OHLCV candles.
 - Output: 27 indicator rows: 12 moving averages (SMA/EMA 5, 10, 20, 50, 100, 200) and 15 technical-indicator rows (including HMA5/9).
-- Every row contains a value, a status, a group, its parameters, and a formula description. Multi-line indicators additionally expose their component values: MACD line/signal/histogram, PPO line/signal/histogram, StochRSI raw %K/%K/%D, ADX +DI/-DI, and Ichimoku lines plus the visible cloud bounds. The manifest includes the last closed candle timestamp and a hash of the exact OHLCV snapshot.
+- Every row contains a value, a status, a group, its parameters, and a formula description. Multi-line indicators additionally expose their component values: MACD line/signal/histogram, PPO line/signal/histogram, StochRSI raw %K/%K/%D, ADX +DI/-DI, and Ichimoku lines plus the visible cloud bounds. The manifest includes the last closed candle timestamp and a SHA-256 hash over candle timestamps, close times, and OHLCV values.
 - The snapshot summary is explicitly a hypothesis. Traders Union's exact weights and Forecast aggregation are unpublished.
 - No exchange fetch, credentials, order placement, signal routing, leverage, sizing, or REAL/VST setting is part of this module.
 
 ## Data contract
 
-Pass candles in chronological or timestamp-sortable form. Each candle must contain positive `open`, `high`, `low`, and `close`; `volume` is optional. For a point-in-time decision, every candle must also contain `close_time`. A candle is included only when `close_time <= decision_time`.
+Pass candles in chronological or timestamp-sortable form. Each candle must contain a unique `timestamp` (or `open_time`), positive finite `open`, `high`, `low`, and `close`, and a `close_time`; `volume` is optional but, when supplied, must be finite and non-negative. `analyse()` can derive `close_time` from a numeric `open_time` and the explicit timeframe. A candle is included only when `close_time <= decision_time` (or the current UTC time when no decision time is supplied). Duplicate timestamps and invalid numeric market data are rejected, not silently discarded.
 
 There is no global candle-count gate. Each indicator reports `InsufficientData` independently when its own lookback is unavailable, so newer contracts and weekly charts remain inspectable. SMA/EMA200 first become calculable after 200 bars; the report separately flags whether EMA200 has the recommended 1,000-bar warm-up. A value with fewer than 1,000 bars is available but its initialization is less settled and must be treated cautiously.
 
