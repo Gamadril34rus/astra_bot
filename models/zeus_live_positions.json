@@ -1,4 +1,24 @@
 {
-  "positions": {},
-  "ts": 1796473368.5457625
+  "positions": {
+    "BTC-USDT|short": {
+      "symbol": "BTC-USDT",
+      "side": "short",
+      "qty": "0.08439501",
+      "stop": "50781.314469047626",
+      "tp": "37538.86704202380570",
+      "entry": "42237.8",
+      "leverage": 6,
+      "pending_verify": false,
+      "signal_id": "zeus_channel_boundary|BTC-USDT|short|1796472000000",
+      "ts": 1796486623.8332918,
+      "be_moved": false,
+      "initial_stop": "50781.314469047626",
+      "tp_frac": "0.3",
+      "opened_at_ms": 1796486623833,
+      "plan_qty": "0.08439501",
+      "qty_ratio": 1.0,
+      "tp1": "37538.86704202380570"
+    }
+  },
+  "ts": 1796486623.8333082
 }
