@@ -5,9 +5,9 @@ This module implements the ASTRA TU research specification as a calculation libr
 ## Scope
 
 - Input: caller-supplied BingX USDT-M perpetual OHLCV candles.
-- Output: 27 indicator rows: 12 moving averages (SMA/EMA 5, 10, 20, 50, 100, 200) and 15 technical-indicator rows (including HMA5/9).
+- Raw research output: 27 rows, preserving the 12 SMA/EMA values and 15 component calculations from the supplied Grok handoff.\n- TU-comparable panel projection: 12 moving-average rows plus the 13 technical-indicator rows listed in TU's published methodology. HMA5/HMA9 and Bull Power/Bear Power are retained as components but collapsed into one HMA(5,9) row and one Bull Bear Power(13) row.
 - Every row contains a value, a status, a group, its parameters, and a formula description. Multi-line indicators additionally expose their component values: MACD line/signal/histogram, PPO line/signal/histogram, StochRSI raw %K/%K/%D, ADX +DI/-DI, and Ichimoku lines plus the visible cloud bounds. The manifest includes the last closed candle timestamp and a SHA-256 hash over candle timestamps, close times, and OHLCV values.
-- The snapshot summary is explicitly a hypothesis. Traders Union's exact weights and Forecast aggregation are unpublished.
+- The snapshot summary is explicitly a hypothesis. Traders Union's exact weights and Forecast aggregation are unpublished. The separate `tu_panel` projection reflects the provider's published row inventory, but HMA(5,9) and Bull Bear Power(13) composite values/statuses are not verified; all provider-panel statuses remain non-entry-eligible until calibrated against contemporaneous TU snapshots.
 - No exchange fetch, credentials, order placement, signal routing, leverage, sizing, or REAL/VST setting is part of this module.
 
 ## Data contract
@@ -85,3 +85,14 @@ Forecast aggregation.
 4. Only after calibration, run a walk-forward event-driven backtest with BingX fees, funding, slippage, and out-of-sample splits.
 
 A successful unit test proves deterministic code behavior, not equivalence to TU or profitability. This module must remain research-only until those validation steps are complete.
+
+
+## Provider panel projection and 30m/1h gate
+
+The public TU methodology lists 12 moving-average outputs (SMA/EMA 5, 10, 20, 50, 100, 200) and 13 technical-indicator rows: PPO, Ultimate Oscillator, Stochastic RSI, MACD, CCI, Ichimoku, HMA(5,9), RSI, Williams %R, ADX, Awesome Oscillator, Momentum, and Bull Bear Power(13). The raw 27-row Grok parity output is retained unchanged for provenance, while `build_tu_panel()` projects it into this 12+13 provider-facing inventory.
+
+HMA(5,9) and Bull Bear Power(13) are composite rows. The two HMA values and Bull/Bear components are preserved, but the composite displayed values and statuses are deliberately `Unverified` rather than guessed. The remaining statuses are still marked as handoff-derived and unverified against TU. The panel therefore sets `status_calibrated=false` and `entry_eligible=false`.
+
+`evaluate_tu_timeframe_agreement()` implements the intended research gate: a directional share of at least 62% among non-neutral Buy/Sell votes on both 30m and 1h, with the same direction on both timeframes. It fails closed unless both snapshots explicitly declare a calibrated, entry-eligible provider panel and contain no unverified or insufficient rows. This function is not connected to any trading or signal-routing path.
+
+Published methodology reference: https://tradersunion.com/market-analysis-methodology1/
