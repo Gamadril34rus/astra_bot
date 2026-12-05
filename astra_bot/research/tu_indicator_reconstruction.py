@@ -118,11 +118,17 @@ def _direction(value: Any) -> str:
     return "InsufficientData" if number is None else "Buy" if number > 0 else "Sell" if number < 0 else "Neutral"
 
 
-def _threshold(value: Any, low: float, high: float) -> str:
+def _zone_direction(value: Any, low: float, high: float, midpoint: float = 50.0, *, midpoint_inclusive: bool = True) -> str:
+    """TU-style oscillator bucket: extreme zones first, direction in the middle."""
     number = _finite(value)
     if number is None:
         return "InsufficientData"
-    return "Oversold" if number <= low else "Overbought" if number >= high else "Neutral"
+    if number <= low:
+        return "Oversold"
+    if number >= high:
+        return "Overbought"
+    is_buy = number >= midpoint if midpoint_inclusive else number > midpoint
+    return "Buy" if is_buy else "Sell"
 
 
 def _utc_datetime(values: pd.Series) -> pd.Series:
@@ -240,13 +246,13 @@ def calculate_indicators(candles: Iterable[Any], *, decision_time: Any | None = 
             add(f"{prefix}{period}", "moving_averages", {"period": period}, value, status)
 
     rsi = _rsi(close).iloc[-1]
-    status = _threshold(rsi, 30, 70)
+    status = _zone_direction(rsi, 30, 70)
     add("RSI", "oscillators", {"period": 14}, rsi, status,
         "100 - 100/(1 + WilderAvgGain(14)/WilderAvgLoss(14))")
 
     macd = _ema(close, 12) - _ema(close, 26)
-    macd_signal = _ema(macd, 6)
-    add("MACD", "oscillators", {"fast": 12, "slow": 26, "signal": 6}, macd.iloc[-1],
+    macd_signal = _ema(macd, 9)
+    add("MACD", "oscillators", {"fast": 12, "slow": 26, "signal": 9}, macd.iloc[-1],
         "InsufficientData" if pd.isna(macd_signal.iloc[-1]) else _direction(macd.iloc[-1] - macd_signal.iloc[-1]),
         "EMA(12) - EMA(26); signal=EMA(MACD,6); status from MACD-signal")
 
@@ -257,24 +263,24 @@ def calculate_indicators(candles: Iterable[Any], *, decision_time: Any | None = 
     stoch_raw = ((rsi_series - stoch_min) / stoch_range.replace(0, np.nan) * 100).mask(stoch_range == 0, 50.0)
     stoch_k = stoch_raw.rolling(3).mean()
     stoch_d = stoch_k.rolling(3).mean()
-    stoch = stoch_d.iloc[-1]
-    status = _threshold(stoch, 20, 80)
+    stoch = stoch_k.iloc[-1]
+    status = _zone_direction(stoch, 20, 80)
     add("StochRSI", "oscillators", {"period": 14, "k": 3, "d": 3}, stoch, status,
-        "raw %K=100*(RSI14-LLV(RSI14,14))/(HHV(RSI14,14)-LLV); smoothed %K=SMA(raw %K,3); displayed %D=SMA(%K,3)")
+        "raw %K=100*(RSI14-LLV(RSI14,14))/(HHV(RSI14,14)-LLV); displayed %K=SMA(raw %K,3); auxiliary %D=SMA(%K,3)")
 
     typical = (high + low + close) / 3
     tp_sma = _sma(typical, 20)
     mad = typical.rolling(20).apply(lambda x: np.abs(x - x.mean()).mean(), raw=True)
     cci_series = ((typical - tp_sma) / (0.015 * mad.replace(0, np.nan))).mask(mad == 0, 0.0)
     cci = cci_series.iloc[-1]
-    status = _threshold(cci, -100, 100)
+    status = _zone_direction(cci, -100, 100, midpoint=0.0, midpoint_inclusive=False)
     add("CCI", "oscillators", {"period": 20}, cci, status,
         "(TypicalPrice - SMA(TypicalPrice,20))/(0.015*MeanAbsoluteDeviation(20))")
 
     hh, ll = high.rolling(14).max(), low.rolling(14).min()
     williams_series = (-100 * (hh - close) / (hh - ll).replace(0, np.nan)).mask(hh == ll, -50.0)
     williams = williams_series.iloc[-1]
-    status = _threshold(williams, -80, -20)
+    status = _zone_direction(williams, -80, -20, midpoint=-50.0, midpoint_inclusive=False)
     add("Williams%R", "oscillators", {"period": 14}, williams, status,
         "-100*(HighestHigh(14)-Close)/(HighestHigh(14)-LowestLow(14))")
 
@@ -287,7 +293,7 @@ def calculate_indicators(candles: Iterable[Any], *, decision_time: Any | None = 
     tr = _tr(high, low, close)
     avgs = [bp.rolling(period).sum() / tr.rolling(period).sum() for period in (7, 14, 28)]
     uo = (100 * (4 * avgs[0] + 2 * avgs[1] + avgs[2]) / 7).iloc[-1]
-    status = _threshold(uo, 30, 70)
+    status = _zone_direction(uo, 30, 70)
     add("UltimateOscillator", "oscillators", {"p1": 7, "p2": 14, "p3": 28}, uo, status,
         "100*(4*Avg(BP/TR,7)+2*Avg(BP/TR,14)+Avg(BP/TR,28))/7; BP=Close-min(Low,PreviousClose)")
 
@@ -295,15 +301,17 @@ def calculate_indicators(candles: Iterable[Any], *, decision_time: Any | None = 
     add("AwesomeOscillator", "oscillators", {"fast": 5, "slow": 34}, ao, _direction(ao),
         "SMA((High+Low)/2,5) - SMA((High+Low)/2,34)")
 
-    ppo = 100 * (_ema(close, 6) - _ema(close, 9)) / _ema(close, 9)
-    add("PPO", "oscillators", {"fast": 6, "slow": 9}, ppo.iloc[-1], _direction(ppo.iloc[-1]),
-        "100 * (EMA(6) - EMA(9)) / EMA(9)")
+    ppo = 100 * (_ema(close, 12) - _ema(close, 26)) / _ema(close, 26)
+    ppo_signal = _ema(ppo, 9)
+    ppo_status = "InsufficientData" if pd.isna(ppo_signal.iloc[-1]) else _direction(ppo.iloc[-1] - ppo_signal.iloc[-1])
+    add("PPO", "oscillators", {"fast": 12, "slow": 26, "signal": 9}, ppo.iloc[-1], ppo_status,
+        "PPO=100*(EMA(12)-EMA(26))/EMA(26); signal=EMA(PPO,9); status from PPO-signal")
 
     for period in (5, 9):
         hma = _hma(close, period).iloc[-1]
         number = _finite(hma)
         status = "InsufficientData" if number is None else "Buy" if price > number else "Sell" if price < number else "Neutral"
-        add(f"HMA{period}", "moving_averages", {"period": period}, hma, status)
+        add(f"HMA{period}", "oscillators", {"period": period}, hma, status)
 
     adx, plus_di, minus_di = _adx(high, low, close)
     adx_value = _finite(adx.iloc[-1])
