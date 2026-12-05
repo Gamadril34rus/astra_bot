@@ -55,18 +55,20 @@ def test_complete_indicator_panel_and_explicit_groups() -> None:
     results = calculate_indicators(make_candles())
     assert len(results) == 27
     summary = summarise(results)
-    assert summary["moving_averages"]["total"] == 14
-    assert summary["technical_indicators"]["total"] == 13
+    assert summary["moving_averages"]["total"] == 12
+    assert summary["technical_indicators"]["total"] == 15
     assert summary["is_official_tu_formula"] is False
     assert summary["aggregation"] == "not_calculated_correlated_indicators_are_not_independent_votes"
     by_name = {item.name: item for item in results}
-    assert by_name["MACD"].params == {"fast": 12, "slow": 26, "signal": 6}
-    assert by_name["PPO"].params == {"fast": 6, "slow": 9}
+    assert by_name["MACD"].params == {"fast": 12, "slow": 26, "signal": 9}
+    assert by_name["PPO"].params == {"fast": 12, "slow": 26, "signal": 9}
+    assert by_name["HMA5"].group == "oscillators"
+    assert by_name["HMA9"].group == "oscillators"
     assert by_name["MACD"].formula
     assert by_name["PPO"].formula
     assert all(not item.formula.startswith("standard_") for item in results)
-    assert sum(summary["provider_comparable_counts"]["moving_averages"].values()) == 14
-    assert sum(summary["provider_comparable_counts"]["indicators"].values()) == 13
+    assert sum(summary["provider_comparable_counts"]["moving_averages"].values()) == 12
+    assert sum(summary["provider_comparable_counts"]["indicators"].values()) == 15
     assert all(item.value is not None for item in results)
 
 
@@ -193,7 +195,7 @@ def test_analysis_derives_close_time_for_bingx_archive_rows() -> None:
     assert result["manifest"]["last_closed_candle_time_utc"] == "2026-02-15T20:00:00+00:00"
 
 
-def test_stochrsi_returns_smoothed_d_line_not_only_k() -> None:
+def test_stochrsi_reports_smoothed_k_and_keeps_d_as_auxiliary_formula() -> None:
     rows = make_candles()
     close = pd.Series([float(row["close"]) for row in rows])
     rsi = _rsi(close)
@@ -205,9 +207,9 @@ def test_stochrsi_returns_smoothed_d_line_not_only_k() -> None:
     expected_d = expected_k.rolling(3).mean()
 
     result = next(item for item in calculate_indicators(rows) if item.name == "StochRSI")
-    assert result.value == pytest.approx(float(expected_d.iloc[-1]))
+    assert result.value == pytest.approx(float(expected_k.iloc[-1]))
     assert result.params == {"period": 14, "k": 3, "d": 3}
-    assert "%D=SMA(%K,3)" in result.formula
+    assert "displayed %K=SMA(raw %K,3)" in result.formula
     assert abs(float(expected_d.iloc[-1]) - float(expected_k.iloc[-1])) > 1e-6
 
 
