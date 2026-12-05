@@ -123,6 +123,15 @@ def test_forming_candle_cannot_change_snapshot() -> None:
     assert calculate_indicators(changed, decision_time=decision) == baseline
 
 
+@pytest.mark.parametrize("offset_hours", [0, -1])
+def test_normaliser_rejects_close_time_not_after_open_time(offset_hours: int) -> None:
+    rows = make_candles()
+    opened = datetime.fromisoformat(str(rows[-1]["timestamp"]))
+    rows[-1]["close_time"] = (opened + timedelta(hours=offset_hours)).isoformat()
+    with pytest.raises(ValueError, match="invalid_candle_close_time"):
+        calculate_indicators(rows)
+
+
 def test_decision_time_requires_close_time_metadata() -> None:
     rows = make_candles()
     for row in rows:
