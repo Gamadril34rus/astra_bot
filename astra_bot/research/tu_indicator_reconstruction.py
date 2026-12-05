@@ -368,9 +368,10 @@ def build_tu_panel(results: list[IndicatorResult]) -> dict[str, Any]:
     """Project Grok-parity calculations into TU's published 13-row panel.
 
     HMA(5,9) and Bull Bear Power(13) are composites in TU's published
-    inventory. Their exact displayed-value/status aggregation is not
-    sufficiently documented, so they remain explicitly unverified and
-    cannot be used as directional votes.
+    inventory. HMA direction is projected from the HMA5/HMA9 crossover,
+    which matched three live asset spot-checks; its displayed composite
+    value remains unavailable. Bull Bear Power's composite status/value
+    remains explicitly unverified and cannot be used as a directional vote.
     """
     by_name = {item.name: item for item in results}
 
