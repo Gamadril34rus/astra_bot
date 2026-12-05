@@ -91,6 +91,61 @@ def test_multiline_indicators_expose_component_values() -> None:
     )
 
 
+
+def test_tu_panel_matches_published_12_ma_plus_13_indicator_inventory() -> None:
+    raw = calculate_indicators(make_candles())
+    panel = build_tu_panel(raw)
+    assert len(panel["moving_averages"]) == 12
+    assert len(panel["technical_indicators"]) == 13
+    assert [row["name"] for row in panel["technical_indicators"]] == [
+        "PPO", "UltimateOscillator", "StochRSI", "MACD", "CCI", "Ichimoku",
+        "HMA", "RSI", "Williams%R", "ADX", "AwesomeOscillator", "Momentum",
+        "BullBearPower",
+    ]
+    by_name = {row["name"]: row for row in panel["technical_indicators"]}
+    assert by_name["HMA"]["value"] is None
+    assert set(by_name["HMA"]["components"]) == {"hma5", "hma9"}
+    assert by_name["BullBearPower"]["value"] is None
+    assert set(by_name["BullBearPower"]["components"]) == {"bull_power", "bear_power"}
+    assert panel["status_calibrated"] is False
+    assert panel["entry_eligible"] is False
+    assert panel["candidate_buy_share_of_directional"] is None
+    assert panel["candidate_counts"]["unverified"] == 2
+
+
+def test_tu_30m_1h_gate_fails_closed_for_uncalibrated_panel() -> None:
+    panel = build_tu_panel(calculate_indicators(make_candles()))
+    result = evaluate_tu_timeframe_agreement(panel, panel)
+    assert result["eligible"] is False
+    assert result["direction"] is None
+    assert result["timeframes"]["30m"]["blocking_reason"] == "provider_panel_not_calibrated"
+
+
+def test_tu_30m_1h_gate_requires_same_direction_and_62_percent() -> None:
+    def calibrated(buy: int, sell: int) -> dict[str, object]:
+        return {
+            "status_calibrated": True,
+            "entry_eligible": True,
+            "candidate_counts": {
+                "buy": buy, "sell": sell, "neutral": 0, "unverified": 0,
+                "insufficient_data": 0, "total": 13,
+            },
+        }
+
+    assert evaluate_tu_timeframe_agreement(calibrated(31, 19), calibrated(32, 18))["eligible"] is True
+    assert evaluate_tu_timeframe_agreement(calibrated(30, 20), calibrated(32, 18))["eligible"] is False
+    conflict = evaluate_tu_timeframe_agreement(calibrated(32, 18), calibrated(18, 32))
+    assert conflict["eligible"] is False
+    assert conflict["blocking_reason"] == "timeframe_directions_do_not_agree"
+
+
+def test_analysis_exposes_provider_comparable_panel_separately_from_raw_rows() -> None:
+    report = analyse(make_candles(), symbol="BTC-USDT", timeframe="1h")
+    assert len(report["indicators"]) == 27
+    assert len(report["tu_panel"]["technical_indicators"]) == 13
+    assert report["tu_panel"]["entry_eligible"] is False
+
+
 def test_volume_is_optional_in_candle_input() -> None:
     rows = make_candles()
     for row in rows:
