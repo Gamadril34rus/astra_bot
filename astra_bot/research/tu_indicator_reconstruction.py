@@ -271,10 +271,10 @@ def calculate_indicators(candles: Iterable[Any], *, decision_time: Any | None = 
     stoch_min = rsi_series.rolling(14).min()
     stoch_max = rsi_series.rolling(14).max()
     stoch_range = stoch_max - stoch_min
-    stoch_raw = ((rsi_series - stoch_min) / stoch_range.replace(0, np.nan) * 100).mask(stoch_range == 0, 50.0)
+    stoch_raw = 100 * (rsi_series - stoch_min) / stoch_range.replace(0, np.nan)
     stoch_k = stoch_raw.rolling(3).mean()
     stoch = stoch_k.iloc[-1]
-    status = _zone_direction(stoch, 20, 80)
+    status = "Neutral" if _finite(stoch) is None and _finite(stoch_range.iloc[-1]) == 0 else _zone_direction(stoch, 20, 80)
     add("StochRSI", "oscillators", {"period": 14, "k": 3, "d": 3}, stoch, status,
         "raw %K=100*(RSI14-LLV(RSI14,14))/(HHV(RSI14,14)-LLV); displayed %K=SMA(raw %K,3); auxiliary %D=SMA(%K,3)",
         {"raw_k": stoch_raw.iloc[-1], "k": stoch_k.iloc[-1], "d": stoch_k.rolling(3).mean().iloc[-1]})
@@ -282,16 +282,16 @@ def calculate_indicators(candles: Iterable[Any], *, decision_time: Any | None = 
     typical = (high + low + close) / 3
     tp_sma = _sma(typical, 20)
     mad = typical.rolling(20).apply(lambda x: np.abs(x - x.mean()).mean(), raw=True)
-    cci_series = ((typical - tp_sma) / (0.015 * mad.replace(0, np.nan))).mask(mad == 0, 0.0)
+    cci_series = (typical - tp_sma) / (0.015 * mad.replace(0, np.nan))
     cci = cci_series.iloc[-1]
-    status = _zone_direction(cci, -100, 100, midpoint=0.0, midpoint_inclusive=False)
+    status = "Neutral" if _finite(cci) is None and _finite(mad.iloc[-1]) == 0 else _zone_direction(cci, -100, 100, midpoint=0.0, midpoint_inclusive=False)
     add("CCI", "oscillators", {"period": 20}, cci, status,
         "(TypicalPrice - SMA(TypicalPrice,20))/(0.015*MeanAbsoluteDeviation(20))")
 
     hh, ll = high.rolling(14).max(), low.rolling(14).min()
-    williams_series = (-100 * (hh - close) / (hh - ll).replace(0, np.nan)).mask(hh == ll, -50.0)
+    williams_series = -100 * (hh - close) / (hh - ll).replace(0, np.nan)
     williams = williams_series.iloc[-1]
-    status = _zone_direction(williams, -80, -20, midpoint=-50.0, midpoint_inclusive=False)
+    status = "Neutral" if _finite(williams) is None and _finite((hh - ll).iloc[-1]) == 0 else _zone_direction(williams, -80, -20, midpoint=-50.0, midpoint_inclusive=False)
     add("Williams%R", "oscillators", {"period": 14}, williams, status,
         "-100*(HighestHigh(14)-Close)/(HighestHigh(14)-LowestLow(14))")
 
