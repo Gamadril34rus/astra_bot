@@ -706,7 +706,11 @@ def test_tu_snapshot_comparison_separates_numeric_and_status_parity() -> None:
     analysis = analyse(make_candles(), symbol="BTC-USDT", timeframe="5m")
     panel = analysis["tu_panel"]
     expected_ma = panel["moving_averages"][0]
-    expected_indicator = panel["technical_indicators"][0]
+    expected_indicator = next(
+        row
+        for row in panel["technical_indicators"]
+        if row["status"] not in ("Unverified", "InsufficientData")
+    )
     report = compare_tu_panel_snapshot(
         analysis,
         {
