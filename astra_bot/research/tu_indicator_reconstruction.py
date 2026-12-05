@@ -119,6 +119,11 @@ def _direction(value: Any) -> str:
     return "InsufficientData" if number is None else "Buy" if number > 0 else "Sell" if number < 0 else "Neutral"
 
 
+def _buy_else_sell(value: Any) -> str:
+    number = _finite(value)
+    return "InsufficientData" if number is None else "Buy" if number > 0 else "Sell"
+
+
 def _zone_direction(value: Any, low: float, high: float, midpoint: float = 50.0, *, midpoint_inclusive: bool = True) -> str:
     """TU-style oscillator bucket: extreme zones first, direction in the middle."""
     number = _finite(value)
@@ -247,7 +252,7 @@ def calculate_indicators(candles: Iterable[Any], *, decision_time: Any | None = 
         for prefix, series in (("SMA", _sma(close, period)), ("EMA", _ema(close, period))):
             value = series.iloc[-1]
             number = _finite(value)
-            status = "InsufficientData" if number is None else "Buy" if price > number else "Sell" if price < number else "Neutral"
+            status = "InsufficientData" if number is None else "Buy" if price > number else "Sell"
             add(f"{prefix}{period}", "moving_averages", {"period": period}, value, status)
 
     rsi = _rsi(close).iloc[-1]
@@ -258,7 +263,7 @@ def calculate_indicators(candles: Iterable[Any], *, decision_time: Any | None = 
     macd = _ema(close, 12) - _ema(close, 26)
     macd_signal = _ema(macd, 9)
     add("MACD", "oscillators", {"fast": 12, "slow": 26, "signal": 9}, macd.iloc[-1],
-        "InsufficientData" if pd.isna(macd_signal.iloc[-1]) else _direction(macd.iloc[-1] - macd_signal.iloc[-1]),
+        "InsufficientData" if pd.isna(macd_signal.iloc[-1]) else "Buy" if macd.iloc[-1] > macd_signal.iloc[-1] else "Sell",
         "EMA(12) - EMA(26); signal=EMA(MACD,9); status from MACD-signal",
         {"macd": macd.iloc[-1], "signal": macd_signal.iloc[-1], "histogram": macd.iloc[-1] - macd_signal.iloc[-1]})
 
@@ -291,7 +296,7 @@ def calculate_indicators(candles: Iterable[Any], *, decision_time: Any | None = 
         "-100*(HighestHigh(14)-Close)/(HighestHigh(14)-LowestLow(14))")
 
     momentum = (close / close.shift(20) * 100).iloc[-1]
-    add("Momentum", "oscillators", {"period": 20}, momentum, _direction(momentum - 100),
+    add("Momentum", "oscillators", {"period": 20}, momentum, "InsufficientData" if _finite(momentum) is None else "Buy" if momentum > 100 else "Sell",
         "100 * Close / Close.shift(20); positive vs 100 is upward momentum")
 
     previous = close.shift(1)
@@ -304,12 +309,12 @@ def calculate_indicators(candles: Iterable[Any], *, decision_time: Any | None = 
         "100*(4*Avg(BP/TR,7)+2*Avg(BP/TR,14)+Avg(BP/TR,28))/7; BP=Close-min(Low,PreviousClose)")
 
     ao = (_sma((high + low) / 2, 5) - _sma((high + low) / 2, 34)).iloc[-1]
-    add("AwesomeOscillator", "oscillators", {"fast": 5, "slow": 34}, ao, _direction(ao),
+    add("AwesomeOscillator", "oscillators", {"fast": 5, "slow": 34}, ao, _buy_else_sell(ao),
         "SMA((High+Low)/2,5) - SMA((High+Low)/2,34)")
 
     ppo = 100 * (_ema(close, 12) - _ema(close, 26)) / _ema(close, 26)
     ppo_signal = _ema(ppo, 9)
-    ppo_status = "InsufficientData" if pd.isna(ppo_signal.iloc[-1]) else _direction(ppo.iloc[-1] - ppo_signal.iloc[-1])
+    ppo_status = "InsufficientData" if pd.isna(ppo_signal.iloc[-1]) else "Buy" if ppo.iloc[-1] > ppo_signal.iloc[-1] else "Sell"
     add("PPO", "oscillators", {"fast": 12, "slow": 26, "signal": 9}, ppo.iloc[-1], ppo_status,
         "PPO=100*(EMA(12)-EMA(26))/EMA(26); signal=EMA(PPO,9); status from PPO-signal",
         {"ppo": ppo.iloc[-1], "signal": ppo_signal.iloc[-1], "histogram": ppo.iloc[-1] - ppo_signal.iloc[-1]})
@@ -317,20 +322,20 @@ def calculate_indicators(candles: Iterable[Any], *, decision_time: Any | None = 
     for period in (5, 9):
         hma = _hma(close, period).iloc[-1]
         number = _finite(hma)
-        status = "InsufficientData" if number is None else "Buy" if price > number else "Sell" if price < number else "Neutral"
+        status = "InsufficientData" if number is None else "Buy" if price > number else "Sell"
         add(f"HMA{period}", "oscillators", {"period": period}, hma, status)
 
     adx, plus_di, minus_di = _adx(high, low, close)
     adx_value = _finite(adx.iloc[-1])
-    status = "InsufficientData" if adx_value is None else "Neutral" if adx_value < 20 else _direction(plus_di.iloc[-1] - minus_di.iloc[-1])
+    status = "InsufficientData" if adx_value is None else "Neutral" if adx_value < 20 else "Buy" if plus_di.iloc[-1] > minus_di.iloc[-1] else "Sell"
     add("ADX", "oscillators", {"period": 14}, adx.iloc[-1], status,
         "WilderAvg(14, 100*abs(plusDI-minusDI)/(plusDI+minusDI)); status direction from plusDI vs minusDI when ADX>=20",
         {"plus_di": plus_di.iloc[-1], "minus_di": minus_di.iloc[-1]})
 
     ema13 = _ema(close, 13)
-    add("BullPower", "oscillators", {"period": 13}, (high - ema13).iloc[-1], _direction((high - ema13).iloc[-1]),
+    add("BullPower", "oscillators", {"period": 13}, (high - ema13).iloc[-1], _buy_else_sell((high - ema13).iloc[-1]),
         "High - EMA(Close,13)")
-    add("BearPower", "oscillators", {"period": 13}, (low - ema13).iloc[-1], _direction((low - ema13).iloc[-1]),
+    add("BearPower", "oscillators", {"period": 13}, (low - ema13).iloc[-1], "InsufficientData" if _finite((low - ema13).iloc[-1]) is None else "Sell" if (low - ema13).iloc[-1] < 0 else "Buy",
         "Low - EMA(Close,13)")
 
     tenkan = (high.rolling(9).max() + low.rolling(9).min()) / 2
