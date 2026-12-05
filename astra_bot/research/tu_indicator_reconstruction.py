@@ -536,7 +536,8 @@ def analyse(candles: Iterable[Any], *, symbol: str, timeframe: str, decision_tim
     csv = frame[["timestamp", "close_time", "open", "high", "low", "close", "volume"]].to_csv(index=False).encode()
     return {
         "symbol": symbol, "timeframe": timeframe, "indicators": [item.to_dict() for item in results],
-        "summary": summarise(results),\n        "tu_panel": build_tu_panel(results),
+        "summary": summarise(results),
+        "tu_panel": build_tu_panel(results),
         "manifest": {"exchange": "BingX", "market": "USDT-M Perpetual", "symbol": symbol, "timeframe": timeframe,
                      "closed_candle_count": len(frame), "decision_time_utc": decision,
                      "last_closed_candle_time_utc": frame["close_time"].iloc[-1].isoformat(),
