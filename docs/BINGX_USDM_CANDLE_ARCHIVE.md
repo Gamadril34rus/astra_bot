@@ -16,8 +16,12 @@ BingXClient. It is perpetual-futures OHLCV, not Binance spot candles.
   config, not the active Zeus decision timeframe tuple, and multiplies history
   size/API cost substantially. 3m and other exchange intervals are not in the
   active strategy config.
-- Initial history request starts at 2021-01-01 UTC. The actual first bar is the
+- Initial history request starts at 2021-01-01 UTC. Empty pages before a contract's
+  listing are recorded and skipped; the first non-empty page must be a contiguous
+  suffix, and every later page must be complete. The actual first bar is the
   earliest bar BingX returns for each contract.
+- Native weekly bars are aligned to Monday 00:00 UTC. The archive cursor and replay
+  validator use that explicit weekly anchor rather than Unix-epoch multiples.
 - Only closed candles are written. The current still-open candle is excluded.
 - CSV rows are keyed by candle open_time (milliseconds UTC) and kept in ascending
   order. Existing values are immutable; a changed value for an existing timestamp
