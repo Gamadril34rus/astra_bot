@@ -357,6 +357,149 @@ def calculate_indicators(candles: Iterable[Any], *, decision_time: Any | None = 
     return out
 
 
+
+TU_TECHNICAL_PANEL_ORDER = (
+    "PPO", "UltimateOscillator", "StochRSI", "MACD", "CCI", "Ichimoku",
+    "HMA", "RSI", "Williams%R", "ADX", "AwesomeOscillator", "Momentum", "BullBearPower",
+)
+
+
+def build_tu_panel(results: list[IndicatorResult]) -> dict[str, Any]:
+    """Project Grok-parity calculations into TU's published 13-row panel.
+
+    HMA(5,9) and Bull Bear Power(13) are composites in TU's published
+    inventory. Their exact displayed-value/status aggregation is not
+    sufficiently documented, so they remain explicitly unverified and
+    cannot be used as directional votes.
+    """
+    by_name = {item.name: item for item in results}
+
+    def row(name: str, *, panel_name: str | None = None) -> dict[str, Any]:
+        item = by_name[name]
+        return {
+            "name": panel_name or name,
+            "value": item.value,
+            "status": item.status,
+            "components": dict(item.components or {}),
+            "status_provenance": "grok_handoff_unverified_against_tu",
+            "entry_eligible": False,
+        }
+
+    moving_averages = [
+        row(f"{prefix}{period}")
+        for period in MA_PERIODS
+        for prefix in ("SMA", "EMA")
+    ]
+    technical_indicators = [
+        row("PPO"),
+        row("UltimateOscillator"),
+        row("StochRSI"),
+        row("MACD"),
+        row("CCI"),
+        row("Ichimoku"),
+        {
+            "name": "HMA",
+            "value": None,
+            "status": "Unverified",
+            "components": {
+                "hma5": by_name["HMA5"].value,
+                "hma9": by_name["HMA9"].value,
+            },
+            "status_provenance": "composite_formula_not_verified",
+            "entry_eligible": False,
+        },
+        row("RSI"),
+        row("Williams%R"),
+        row("ADX"),
+        row("AwesomeOscillator"),
+        row("Momentum"),
+        {
+            "name": "BullBearPower",
+            "value": None,
+            "status": "Unverified",
+            "components": {
+                "bull_power": by_name["BullPower"].value,
+                "bear_power": by_name["BearPower"].value,
+            },
+            "status_provenance": "composite_formula_not_verified",
+            "entry_eligible": False,
+        },
+    ]
+    statuses = [item["status"] for item in technical_indicators]
+    counts = {
+        "buy": sum(status in ("Buy", "Oversold") for status in statuses),
+        "sell": sum(status in ("Sell", "Overbought") for status in statuses),
+        "neutral": sum(status == "Neutral" for status in statuses),
+        "unverified": sum(status == "Unverified" for status in statuses),
+        "insufficient_data": sum(status == "InsufficientData" for status in statuses),
+        "total": len(technical_indicators),
+    }
+    directional = counts["buy"] + counts["sell"]
+    return {
+        "moving_averages": moving_averages,
+        "technical_indicators": technical_indicators,
+        "inventory": {"moving_averages": 12, "technical_indicators": 13},
+        "candidate_counts": counts,
+        "candidate_buy_share_of_directional": (
+            counts["buy"] / directional if directional and counts["unverified"] == 0
+            and counts["insufficient_data"] == 0 else None
+        ),
+        "status_calibrated": False,
+        "entry_eligible": False,
+        "blocking_reasons": [
+            "TU status thresholds are not fully verified against provider snapshots",
+            "HMA(5,9) composite value/status is not verified",
+            "Bull Bear Power(13) composite value/status is not verified",
+        ],
+    }
+
+
+def evaluate_tu_timeframe_agreement(
+    snapshot_30m: dict[str, Any],
+    snapshot_1h: dict[str, Any],
+    *,
+    threshold: float = 0.62,
+) -> dict[str, Any]:
+    """Research-only 30m/1h confluence gate; fails closed until panel parity is calibrated."""
+    if not 0 < threshold <= 1:
+        raise ValueError("threshold_must_be_between_zero_and_one")
+
+    def direction(snapshot: dict[str, Any]) -> tuple[str | None, float | None, str | None]:
+        if snapshot.get("status_calibrated") is not True or snapshot.get("entry_eligible") is not True:
+            return None, None, "provider_panel_not_calibrated"
+        counts = snapshot.get("candidate_counts") or {}
+        if counts.get("unverified", 0) or counts.get("insufficient_data", 0):
+            return None, None, "incomplete_indicator_panel"
+        buy, sell = counts.get("buy", 0), counts.get("sell", 0)
+        total = buy + sell
+        if total <= 0:
+            return None, None, "no_directional_votes"
+        buy_share = buy / total
+        sell_share = sell / total
+        if buy_share >= threshold:
+            return "Buy", buy_share, None
+        if sell_share >= threshold:
+            return "Sell", sell_share, None
+        return None, max(buy_share, sell_share), "directional_share_below_threshold"
+
+    d30, p30, e30 = direction(snapshot_30m)
+    d1h, p1h, e1h = direction(snapshot_1h)
+    eligible = d30 is not None and d30 == d1h
+    return {
+        "eligible": eligible,
+        "direction": d30 if eligible else None,
+        "threshold": threshold,
+        "timeframes": {
+            "30m": {"direction": d30, "directional_share": p30, "blocking_reason": e30},
+            "1h": {"direction": d1h, "directional_share": p1h, "blocking_reason": e1h},
+        },
+        "blocking_reason": None if eligible else (
+            "timeframe_directions_do_not_agree" if d30 and d1h and d30 != d1h
+            else "one_or_both_timeframes_not_eligible"
+        ),
+        "research_only": True,
+    }
+
 def summarise(results: list[IndicatorResult]) -> dict[str, Any]:
     """Transparent count hypothesis, explicitly not the official TU forecast."""
     def count(group: str) -> dict[str, int]:
@@ -393,7 +536,7 @@ def analyse(candles: Iterable[Any], *, symbol: str, timeframe: str, decision_tim
     csv = frame[["timestamp", "close_time", "open", "high", "low", "close", "volume"]].to_csv(index=False).encode()
     return {
         "symbol": symbol, "timeframe": timeframe, "indicators": [item.to_dict() for item in results],
-        "summary": summarise(results),
+        "summary": summarise(results),\n        "tu_panel": build_tu_panel(results),
         "manifest": {"exchange": "BingX", "market": "USDT-M Perpetual", "symbol": symbol, "timeframe": timeframe,
                      "closed_candle_count": len(frame), "decision_time_utc": decision,
                      "last_closed_candle_time_utc": frame["close_time"].iloc[-1].isoformat(),
