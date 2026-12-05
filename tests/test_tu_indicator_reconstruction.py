@@ -73,6 +73,24 @@ def test_complete_indicator_panel_and_explicit_groups() -> None:
     assert all(item.value is not None for item in results)
 
 
+def test_multiline_indicators_expose_component_values() -> None:
+    by_name = {item.name: item for item in calculate_indicators(make_candles())}
+
+    assert set(by_name["MACD"].components or {}) == {"macd", "signal", "histogram"}
+    assert set(by_name["PPO"].components or {}) == {"ppo", "signal", "histogram"}
+    assert set(by_name["StochRSI"].components or {}) == {"raw_k", "k", "d"}
+    assert set(by_name["ADX"].components or {}) == {"plus_di", "minus_di"}
+    assert set(by_name["Ichimoku"].components or {}) == {
+        "tenkan", "kijun", "senkou_a_visible", "senkou_b_visible",
+        "cloud_top", "cloud_bottom",
+    }
+    assert all(
+        value is not None
+        for name in ("MACD", "PPO", "StochRSI", "ADX", "Ichimoku")
+        for value in (by_name[name].components or {}).values()
+    )
+
+
 def test_volume_is_optional_in_candle_input() -> None:
     rows = make_candles()
     for row in rows:
