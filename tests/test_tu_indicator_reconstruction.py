@@ -19,10 +19,16 @@ from astra_bot.research.tu_indicator_reconstruction import (
 from scripts.archive_bingx_usdm_candles import DEFAULT_TIMEFRAMES, TIMEFRAME_MS
 from scripts.replay_tu_indicator_archive import (
     DEFAULT_TIMEFRAMES as REPLAY_DEFAULT_TIMEFRAMES,
+)
+from scripts.replay_tu_indicator_archive import (
     TIMEFRAME_MS as REPLAY_TIMEFRAME_MS,
+)
+from scripts.replay_tu_indicator_archive import (
     load_archive_csv,
-    main as replay_main,
     replay_archives,
+)
+from scripts.replay_tu_indicator_archive import (
+    main as replay_main,
 )
 
 
