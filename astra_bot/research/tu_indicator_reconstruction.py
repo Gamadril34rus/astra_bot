@@ -373,5 +373,7 @@ def analyse(candles: Iterable[Any], *, symbol: str, timeframe: str, decision_tim
         "manifest": {"exchange": "BingX", "market": "USDT-M Perpetual", "symbol": symbol, "timeframe": timeframe,
                      "closed_candle_count": len(frame), "decision_time_utc": decision,
                      "last_closed_candle_time_utc": frame["close_time"].iloc[-1].isoformat(),
-                     "sha256": hashlib.sha256(csv).hexdigest()},
+                     "sha256": hashlib.sha256(csv).hexdigest(),
+                     "ema200_full_warmup_bars": EMA200_FULL_WARMUP_CANDLES,
+                     "ema200_full_warmup_complete": len(frame) >= EMA200_FULL_WARMUP_CANDLES},
     }
