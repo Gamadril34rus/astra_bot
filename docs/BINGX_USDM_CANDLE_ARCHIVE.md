@@ -23,10 +23,14 @@ BingXClient. It is perpetual-futures OHLCV, not Binance spot candles.
   order. Existing values are immutable; a changed value for an existing timestamp
   is a hard error, not a silent overwrite.
 - The manifest records actual coverage, last closed bar, gaps, and API page counts.
+- The initial default set is intentionally paced at 0.5 requests/second (`BINGX_ARCHIVE_QPS`), below the documented 1 request/second kline endpoint limit. With 500 bars/page and a 2021-01-01 start, the five-symbol default set is approximately 8,990 pages / 5 hours as of 2026-12-05; the workflow timeout is 6 hours. Actual runtime depends on listing dates, response latency, and cooldown retries. Sources: [BingX API kline reference](https://github.com/BingX-API/api-ai-skills/blob/main/skills/swap-market/api-reference.md#6-kline--candlestick-data), [BingX API rate-limit update](https://bingx.com/en/support/articles/31103871611289-bingx-api-rate-limitini-y%C3%BCkseltiyor).
 
 ## Operation
 
 Workflow: .github/workflows/bingx-usdm-candle-archive.yml
+
+The workflow explicitly sets `BINGX_ARCHIVE_QPS=0.5`. The downloader's local default
+remains 0.2 requests/second for manual/local runs unless the environment overrides it.
 
 1. A scheduled run is strictly incremental. If the manifest exists, it appends
    only missing closed bars using the timeframe set recorded in the manifest.
