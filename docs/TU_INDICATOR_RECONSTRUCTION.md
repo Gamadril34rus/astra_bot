@@ -61,7 +61,7 @@ Formula conventions are recorded on every output row. Momentum is implemented as
 
 ## Status and aggregation caveats
 
-The periods above follow the supplied ASTRA TU research handoff. StochRSI is calculated as raw %K over RSI(14), then %K=SMA(raw %K,3) and %D=SMA(%K,3); the reported panel value is smoothed %K. RSI, StochRSI, CCI, Williams %R, and Ultimate Oscillator retain overbought/oversold labels at their conventional boundaries and use directional classification in the middle range. These are working assumptions until verified against a contemporaneous TU panel. ADX below 20 is Neutral; otherwise direction follows +DI versus -DI.
+The periods above follow the supplied ASTRA TU research handoff. StochRSI is calculated as raw %K over RSI(14), then %K=SMA(raw %K,3) and %D=SMA(%K,3); the reported panel value is smoothed %K. RSI, StochRSI, CCI, Williams %R, and Ultimate Oscillator retain overbought/oversold labels at their conventional boundaries and use directional classification in the middle range. Midpoint and equality handling follows the handoff's strict comparisons: RSI/StochRSI/UO use >=50 for Buy, CCI uses >0 for Buy, Williams %R uses >-50 for Buy; MA/MACD/PPO/AO/Momentum use strict greater-than for Buy and otherwise Sell. ADX below 20 is Neutral; otherwise +DI must be strictly greater than -DI for Buy. Bull Power is Buy only above zero; Bear Power is Sell only below zero. These are handoff-matched assumptions until verified against a contemporaneous TU panel.
 
 No combined Forecast is produced. Correlated impulse indicators (MACD, PPO, Momentum, and AO) are not independent votes; counts are reported by TU-comparable panel only. Market direction, risk, sentiment, and structure must remain separate blocks.
 
