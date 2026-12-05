@@ -443,7 +443,6 @@ def build_tu_panel(results: list[IndicatorResult]) -> dict[str, Any]:
         "insufficient_data": sum(status == "InsufficientData" for status in statuses),
         "total": len(technical_indicators),
     }
-    directional = counts["buy"] + counts["sell"]
     return {
         "moving_averages": moving_averages,
         "technical_indicators": technical_indicators,
