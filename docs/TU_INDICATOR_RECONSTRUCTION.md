@@ -5,7 +5,8 @@ This module implements the ASTRA TU research specification as a calculation libr
 ## Scope
 
 - Input: caller-supplied BingX USDT-M perpetual OHLCV candles.
-- Raw research output: 27 rows, preserving the 12 SMA/EMA values and 15 component calculations from the supplied Grok handoff.\n- TU-comparable panel projection: 12 moving-average rows plus the 13 technical-indicator rows listed in TU's published methodology. HMA5/HMA9 and Bull Power/Bear Power are retained as components but collapsed into one HMA(5,9) row and one Bull Bear Power(13) row.
+- Raw research output: 27 rows, preserving the 12 SMA/EMA values and 15 component calculations from the supplied Grok handoff.
+- TU-comparable panel projection: 12 moving-average rows plus the 13 technical-indicator rows listed in TU's published methodology. HMA5/HMA9 and Bull Power/Bear Power are retained as components but collapsed into one HMA(5,9) row and one Bull Bear Power(13) row.
 - Every row contains a value, a status, a group, its parameters, and a formula description. Multi-line indicators additionally expose their component values: MACD line/signal/histogram, PPO line/signal/histogram, StochRSI raw %K/%K/%D, ADX +DI/-DI, and Ichimoku lines plus the visible cloud bounds. The manifest includes the last closed candle timestamp and a SHA-256 hash over candle timestamps, close times, and OHLCV values.
 - The snapshot summary is explicitly a hypothesis. Traders Union's exact weights and Forecast aggregation are unpublished. The separate `tu_panel` projection reflects the provider's published row inventory, but HMA(5,9) and Bull Bear Power(13) composite values/statuses are not verified; all provider-panel statuses remain non-entry-eligible until calibrated against contemporaneous TU snapshots.
 - No exchange fetch, credentials, order placement, signal routing, leverage, sizing, or REAL/VST setting is part of this module.
