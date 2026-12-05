@@ -188,12 +188,12 @@ def test_flat_market_has_deterministic_directional_statuses() -> None:
     by_name = {item.name: item for item in calculate_indicators(rows)}
     assert by_name["RSI"].value == 50.0
     assert by_name["RSI"].status == "Buy"
-    assert by_name["StochRSI"].value == 50.0
-    assert by_name["StochRSI"].status == "Buy"
-    assert by_name["CCI"].value == 0.0
-    assert by_name["CCI"].status == "Sell"
-    assert by_name["Williams%R"].value == -50.0
-    assert by_name["Williams%R"].status == "Sell"
+    assert by_name["StochRSI"].value is None
+    assert by_name["StochRSI"].status == "Neutral"
+    assert by_name["CCI"].value is None
+    assert by_name["CCI"].status == "Neutral"
+    assert by_name["Williams%R"].value is None
+    assert by_name["Williams%R"].status == "Neutral"
     assert by_name["ADX"].value == 0.0
     assert by_name["ADX"].status == "Neutral"
     assert all(item.formula for item in by_name.values())
