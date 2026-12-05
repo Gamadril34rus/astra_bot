@@ -417,6 +417,9 @@ def test_tu_directional_boundaries_match_grok_transfer() -> None:
     # Provider rules use strict greater-than for MA/MACD/PPO/AO/Momentum.
     assert _buy_else_sell(-0.0) == "Sell"
     assert _zone_direction(50.0, 20, 80, midpoint=50, midpoint_inclusive=True) == "Buy"
+    assert _zone_direction(
+        50.0, 20, 80, midpoint=50, midpoint_inclusive=False, midpoint_neutral=True
+    ) == "Neutral"
 
 
 @pytest.mark.parametrize(

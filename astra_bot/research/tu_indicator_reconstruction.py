@@ -96,8 +96,16 @@ def _buy_else_sell(value: Any) -> str:
     return "InsufficientData" if number is None else "Buy" if number > 0 else "Sell"
 
 
-def _zone_direction(value: Any, low: float, high: float, midpoint: float = 50.0, *, midpoint_inclusive: bool = True) -> str:
-    """Handoff-only oscillator bucket: extreme zones plus a directional middle."""
+def _zone_direction(
+    value: Any,
+    low: float,
+    high: float,
+    midpoint: float = 50.0,
+    *,
+    midpoint_inclusive: bool = True,
+    midpoint_neutral: bool = False,
+) -> str:
+    """Classify extreme zones and a directional middle without hiding equality."""
     number = _finite(value)
     if number is None:
         return "InsufficientData"
@@ -105,6 +113,8 @@ def _zone_direction(value: Any, low: float, high: float, midpoint: float = 50.0,
         return "Oversold"
     if number >= high:
         return "Overbought"
+    if midpoint_neutral and number == midpoint:
+        return "Neutral"
     is_buy = number >= midpoint if midpoint_inclusive else number > midpoint
     return "Buy" if is_buy else "Sell"
 
@@ -433,6 +443,7 @@ def build_tu_panel(results: list[IndicatorResult]) -> dict[str, Any]:
             status=_zone_direction(
                 by_name["StochRSI"].value, 20, 80,
                 midpoint=50.0, midpoint_inclusive=False,
+                midpoint_neutral=True,
             ),
             status_provenance=(
                 "public_panel_examples_support_20_80_extremes_and_50_midline;"
