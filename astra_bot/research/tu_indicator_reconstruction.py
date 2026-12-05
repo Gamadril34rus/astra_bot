@@ -518,7 +518,7 @@ def build_tu_panel(results: list[IndicatorResult]) -> dict[str, Any]:
         "entry_eligible": False,
         "blocking_reasons": [
             "TU status thresholds are not fully verified against provider snapshots",
-            "PPO, StochRSI, MACD, CCI, Ichimoku, Williams %R, AO, Momentum, HMA, and BBP remain unverified",
+            "PPO, StochRSI, MACD, CCI, Ichimoku, Williams %R, ADX, AO, Momentum, HMA, and BBP remain unverified",
             "Bull Bear Power(13) composite formula/status is not verified",
         ],
     }

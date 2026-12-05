@@ -116,6 +116,7 @@ def test_tu_panel_matches_published_12_ma_plus_13_indicator_inventory() -> None:
     assert set(by_name["BullBearPower"]["components"]) == {"bull_power", "bear_power"}
     assert panel["status_calibrated"] is False
     assert panel["entry_eligible"] is False
+    assert any("ADX" in reason for reason in panel["blocking_reasons"])
     assert panel["candidate_buy_share_of_directional"] is None
     assert panel["candidate_counts"]["unverified"] == 11
 

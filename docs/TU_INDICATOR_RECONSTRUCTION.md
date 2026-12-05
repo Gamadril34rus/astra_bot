@@ -192,3 +192,34 @@ Across these four examples, MACD's displayed value sign agrees with Buy/Sell. Th
 ADX demonstrates why its status must not be derived from ADX magnitude alone: the public panels show Neutral at 12.02, Sell at 23.66512, Buy at 38.47, and Sell at 41.92. The direction is evidently not a simple strength threshold, and the public row does not expose +DI/-DI. Keep ADX provider-facing status `Unverified`, while preserving the raw directional components for later aligned comparisons.
 
 Sources: [BTC/USD TU signals](https://tradersunion.com/currencies/forecast/btc-usd/signals/), [ETH/USD TU signals](https://tradersunion.com/currencies/forecast/ethusd/signals/), [SOL/USD TU signals](https://tradersunion.com/currencies/forecast/solana/signals/), [SIGN/USD TU signals](https://tradersunion.com/currencies/forecast/sign-usd/signals/).
+
+## Additional public indicator observations (2026-12-06)
+
+Four independently refreshed public TU panels (BTC/USD, ETH/USD, SOL/USD, SIGN/USD) provide more examples for the still-unverified indicators. The page FAQ identifies the detailed panel as 1h, but refresh times differ substantially (BTC 18:39, ETH 09:06, SOL 20:51, SIGN 05:11). These are evidence records, not a synchronized cross-asset calibration batch.
+
+| Asset | CCI | PPO | Momentum | AO | HMA | BBP | Ichimoku |
+|---|---|---|---|---|---|---|---|
+| BTC/USD | 7.48 Neutral | 0.73 Buy | 103 Neutral | 864.12 Neutral | 43946.49 Buy | 58.72 Overbought | 43597.13 Buy |
+| ETH/USD | 69.54 Buy | 0.11 Buy | 100 Neutral | 3.88 Buy | 1411.72 Sell | 3.97 Overbought | 1405.72 Buy |
+| SOL/USD | -72.10 Sell | -0.82 Sell | 97 Sell | -1.16 Neutral | 61.62 Sell | -0.24 Sell | 61.87 Neutral |
+| SIGN/USD | -63.44639 Sell | -0.14050 Sell | 99 Neutral | -0.00004 Sell | 0.00878 Buy | -0.00001 Sell | 0.00883 Sell |
+
+Interpretation limits:
+
+- CCI observations are compatible with zone-based classification but do not establish threshold inclusivity or the provider's middle-zone rule.
+- PPO sign agrees with Buy/Sell in these four examples, but no near-zero Neutral example establishes whether TU uses the zero line, PPO-vs-signal, or another rule.
+- Momentum values near 100 are often Neutral; 97 is Sell, but the sparse sample does not establish whether the provider uses a prior-value comparison, a ratio threshold, or a trend condition.
+- AO is not sign-only: positive BTC AO is Neutral, positive ETH AO is Buy, negative SOL AO is Neutral, and near-zero negative SIGN AO is Sell. Its prior-bar/crossover behavior remains unknown.
+- HMA values do not expose enough context to identify whether TU compares price to HMA, HMA(5) to HMA(9), slope, or a composite condition.
+- BBP and Ichimoku likewise require their component values and trend context; a single displayed value cannot reveal the full status rule.
+- The TU methodology publishes indicator names and parameter periods but does not publish these per-indicator classification formulas or final weighting. Similar-looking rules from another platform must not be substituted as TU rules.
+
+All seven rows remain provider-facing `Unverified`. The raw 27-row handoff calculation is preserved; no status hypothesis is promoted into the 30m/1h gate. A valid calibration batch still requires explicit symbol, timeframe, and exact last-closed-candle UTC timestamp for both TU and BingX observations.
+
+Sources:
+- https://tradersunion.com/currencies/forecast/btc-usd/signals/
+- https://tradersunion.com/currencies/forecast/ethusd/signals/
+- https://tradersunion.com/currencies/forecast/solana/signals/
+- https://tradersunion.com/currencies/forecast/sign-usd/signals/
+- https://tradersunion.com/market-analysis-methodology1/
+
