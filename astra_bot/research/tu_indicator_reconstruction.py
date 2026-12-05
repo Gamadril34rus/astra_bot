@@ -276,7 +276,7 @@ def calculate_indicators(candles: Iterable[Any], *, decision_time: Any | None = 
     tr = _tr(high, low, close)
     avgs = [bp.rolling(period).sum() / tr.rolling(period).sum() for period in (7, 14, 28)]
     uo = (100 * (4 * avgs[0] + 2 * avgs[1] + avgs[2]) / 7).iloc[-1]
-    status = _zone_direction(uo, 30, 70)
+    status = "Neutral" if _finite(uo) is None and len(close) >= 28 else _zone_direction(uo, 30, 70)
     add("UltimateOscillator", "oscillators", {"p1": 7, "p2": 14, "p3": 28}, uo, status,
         "100*(4*Avg(BP/TR,7)+2*Avg(BP/TR,14)+Avg(BP/TR,28))/7; BP=Close-min(Low,PreviousClose)")
 
