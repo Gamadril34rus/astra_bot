@@ -144,3 +144,17 @@ Sources:
 - https://tradersunion.com/currencies/forecast/btc-usd/signals/
 - https://tradersunion.com/currencies/forecast/ethusd/signals/
 - https://tradersunion.com/currencies/forecast/solana/signals/
+
+
+## Alignment is validated, not trusted
+
+A batch pair marked `alignment_verified=true` must include the provider's
+explicit asset symbol, timeframe, and last-closed-candle UTC timestamp. The
+aggregator checks that the provider and BingX symbols resolve to the same base
+asset (for example BTC/USD and BTC-USDT), that the timeframe is identical, and
+that both sources refer to the exact same closed-bar timestamp. Missing or
+mismatched metadata is a hard error. An observation timestamp is not a
+substitute for the candle timestamp. Pairs without the explicit verification
+flag remain visible as evidence but do not enter aggregate metrics. This
+prevents an accidental boolean from turning unsynchronized screenshots into
+calibration data.

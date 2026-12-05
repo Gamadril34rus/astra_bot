@@ -800,7 +800,12 @@ def test_tu_snapshot_batch_aggregates_by_indicator_without_calibrating() -> None
                 for row in analysis["tu_panel"]["technical_indicators"]
             ],
         }
-        observed["alignment_verified"] = True
+        observed.update({
+            "symbol": symbol.replace("-USDT", "/USD"),
+            "timeframe": timeframe,
+            "last_closed_candle_time_utc": analysis["manifest"]["last_closed_candle_time_utc"],
+            "alignment_verified": True,
+        })
         pairs.append({"analysis": analysis, "observed_panel": observed})
 
     report = aggregate_tu_panel_snapshots(pairs)
@@ -854,3 +859,52 @@ def test_tu_snapshot_batch_excludes_unaligned_pairs_from_metrics() -> None:
     assert report["excluded_unaligned_pair_count"] == 1
     assert report["indicators"]["moving_averages"] == {}
     assert report["comparisons"][0]["alignment_verified"] is False
+
+
+@pytest.mark.parametrize(
+    ("field", "value", "error"),
+    [
+        ("symbol", None, "alignment_metadata_missing"),
+        ("timeframe", "30m", "alignment_metadata_mismatch"),
+        ("last_closed_candle_time_utc", "2026-12-05T00:00:00Z", "alignment_metadata_mismatch"),
+    ],
+)
+def test_tu_snapshot_batch_refuses_unproven_or_mismatched_alignment(
+    field: str, value: str | None, error: str
+) -> None:
+    analysis = analyse(make_candles(), symbol="BTC-USDT", timeframe="1h")
+    observed = {
+        "source": "Traders Union public panel",
+        "symbol": "BTC/USD",
+        "timeframe": "1h",
+        "last_closed_candle_time_utc": analysis["manifest"]["last_closed_candle_time_utc"],
+        "moving_averages": [],
+        "technical_indicators": [],
+        "alignment_verified": True,
+    }
+    if value is None:
+        observed.pop(field)
+    else:
+        observed[field] = value
+    with pytest.raises(ValueError, match=error):
+        aggregate_tu_panel_snapshots([
+            {"analysis": analysis, "observed_panel": observed}
+        ])
+
+
+def test_tu_snapshot_batch_accepts_equivalent_asset_quote_formats_only_with_exact_bar_time() -> None:
+    analysis = analyse(make_candles(), symbol="BTC-USDT", timeframe="1h")
+    observed = {
+        "source": "Traders Union public panel",
+        "symbol": "BTC/USD",
+        "timeframe": "1h",
+        "last_closed_candle_time_utc": analysis["manifest"]["last_closed_candle_time_utc"].replace("+00:00", "Z"),
+        "moving_averages": [],
+        "technical_indicators": [],
+        "alignment_verified": True,
+    }
+    report = aggregate_tu_panel_snapshots([
+        {"analysis": analysis, "observed_panel": observed}
+    ])
+    assert report["included_pair_count"] == 1
+    assert report["comparisons"][0]["alignment_validation"]["verified"] is True

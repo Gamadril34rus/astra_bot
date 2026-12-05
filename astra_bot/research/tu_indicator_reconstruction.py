@@ -689,14 +689,47 @@ def compare_tu_panel_snapshot(
     }
 
 
+def _canonical_asset(symbol: Any) -> str | None:
+    """Return a base-asset key for common exchange/provider symbol formats."""
+    if not isinstance(symbol, str) or not symbol.strip():
+        return None
+    compact = "".join(character for character in symbol.upper() if character.isalnum())
+    for quote in ("USDT", "USDC", "BUSD", "USD"):
+        if compact.endswith(quote) and len(compact) > len(quote):
+            return compact[:-len(quote)]
+    return compact or None
+
+
+def _utc_iso_timestamp(value: Any) -> str | None:
+    """Normalize an explicit timestamp to UTC; never infer missing alignment."""
+    if not isinstance(value, str) or not value.strip():
+        return None
+    try:
+        timestamp = pd.Timestamp(value)
+    except (TypeError, ValueError):
+        return None
+    if pd.isna(timestamp):
+        return None
+    timestamp = (
+        timestamp.tz_localize("UTC")
+        if timestamp.tzinfo is None
+        else timestamp.tz_convert("UTC")
+    )
+    return timestamp.isoformat()
+
+
 def aggregate_tu_panel_snapshots(
     pairs: Iterable[dict[str, Any]],
 ) -> dict[str, Any]:
     """Aggregate only caller-verified aligned panel comparisons.
 
-    Set observed_panel["alignment_verified"] only after confirming matching
-    asset, timeframe, and last-closed-candle timestamp for both sources.
-    Unverified pairs remain visible in comparisons but are excluded from metrics.
+    Set observed_panel["alignment_verified"] only when the capture includes
+    explicit `symbol`, `timeframe`, and `last_closed_candle_time_utc` fields.
+    The aggregator independently checks the base asset (so BTC/USD and
+    BTC-USDT can match), exact timeframe, and exact UTC last-closed candle time.
+    Missing or mismatched metadata raises an error instead of trusting a caller
+    boolean. Unverified pairs remain visible in comparisons but are excluded
+    from metrics.
     """
     samples = list(pairs)
     if not samples:
@@ -717,7 +750,48 @@ def aggregate_tu_panel_snapshots(
         if not isinstance(analysis, dict) or not isinstance(observed, dict):
             raise ValueError(f"invalid_snapshot_pair:{index}")
         report = compare_tu_panel_snapshot(analysis, observed)
-        report["alignment_verified"] = observed.get("alignment_verified") is True
+        alignment_requested = observed.get("alignment_verified") is True
+        alignment_validation = {
+            "requested": alignment_requested,
+            "verified": False,
+            "checks": {},
+        }
+        if alignment_requested:
+            manifest = analysis.get("manifest") or {}
+            expected_symbol = _canonical_asset(analysis.get("symbol"))
+            observed_symbol = _canonical_asset(observed.get("symbol"))
+            expected_timeframe = analysis.get("timeframe")
+            observed_timeframe = observed.get("timeframe")
+            expected_close = _utc_iso_timestamp(manifest.get("last_closed_candle_time_utc"))
+            observed_close = _utc_iso_timestamp(observed.get("last_closed_candle_time_utc"))
+            required = {
+                "symbol": (expected_symbol, observed_symbol),
+                "timeframe": (expected_timeframe, observed_timeframe),
+                "last_closed_candle_time_utc": (expected_close, observed_close),
+            }
+            missing = [
+                key for key, (expected, actual) in required.items()
+                if expected is None or actual is None
+            ]
+            if missing:
+                raise ValueError(
+                    f"alignment_metadata_missing:{index}:{','.join(missing)}"
+                )
+            mismatches = [
+                key for key, (expected, actual) in required.items()
+                if expected != actual
+            ]
+            alignment_validation["checks"] = {
+                key: {"expected": expected, "observed": actual, "matched": expected == actual}
+                for key, (expected, actual) in required.items()
+            }
+            if mismatches:
+                raise ValueError(
+                    f"alignment_metadata_mismatch:{index}:{','.join(mismatches)}"
+                )
+            alignment_validation["verified"] = True
+        report["alignment_validation"] = alignment_validation
+        report["alignment_verified"] = alignment_validation["verified"]
         reports.append(report)
         if not report["alignment_verified"]:
             excluded_unaligned_pair_count += 1
