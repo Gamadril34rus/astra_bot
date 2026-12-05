@@ -382,7 +382,9 @@ async def _download_pair(
         cursor_start = page_last_open + interval_ms
 
     if not incoming:
-        raise RuntimeError(f"BingX returned no closed candles for initial archive {symbol} {timeframe}")
+        raise RuntimeError(
+            f"BingX returned no closed candles for {symbol} {timeframe} mode={mode}"
+        )
 
     conflicts: list[dict[str, Any]] = []
     merged = _merge_rows(existing, incoming, conflicts=conflicts)
