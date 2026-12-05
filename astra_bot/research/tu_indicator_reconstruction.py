@@ -25,6 +25,7 @@ class IndicatorResult:
     formula: str
     value: float | None
     status: str
+    components: dict[str, float | None] | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -225,6 +226,7 @@ def calculate_indicators(candles: Iterable[Any], *, decision_time: Any | None = 
     def add(
         name: str, group: str, params: dict[str, int], value: Any, status: str,
         formula: str = "",
+        components: dict[str, Any] | None = None,
     ) -> None:
         if not formula:
             period = params.get("period")
@@ -236,7 +238,10 @@ def calculate_indicators(candles: Iterable[Any], *, decision_time: Any | None = 
                 formula = f"WMA(2*WMA(close,{max(1, period // 2)})-WMA(close,{period}),sqrt({period}))"
             else:
                 formula = f"standard_{name}_formula; parameters={params}"
-        out.append(IndicatorResult(name, group, params, formula, _finite(value), status))
+        out.append(IndicatorResult(
+            name, group, params, formula, _finite(value), status,
+            {key: _finite(component) for key, component in (components or {}).items()},
+        ))
 
     for period in MA_PERIODS:
         for prefix, series in (("SMA", _sma(close, period)), ("EMA", _ema(close, period))):
@@ -254,7 +259,8 @@ def calculate_indicators(candles: Iterable[Any], *, decision_time: Any | None = 
     macd_signal = _ema(macd, 9)
     add("MACD", "oscillators", {"fast": 12, "slow": 26, "signal": 9}, macd.iloc[-1],
         "InsufficientData" if pd.isna(macd_signal.iloc[-1]) else _direction(macd.iloc[-1] - macd_signal.iloc[-1]),
-        "EMA(12) - EMA(26); signal=EMA(MACD,9); status from MACD-signal")
+        "EMA(12) - EMA(26); signal=EMA(MACD,9); status from MACD-signal",
+        {"macd": macd.iloc[-1], "signal": macd_signal.iloc[-1], "histogram": macd.iloc[-1] - macd_signal.iloc[-1]})
 
     rsi_series = _rsi(close)
     stoch_min = rsi_series.rolling(14).min()
@@ -265,7 +271,8 @@ def calculate_indicators(candles: Iterable[Any], *, decision_time: Any | None = 
     stoch = stoch_k.iloc[-1]
     status = _zone_direction(stoch, 20, 80)
     add("StochRSI", "oscillators", {"period": 14, "k": 3, "d": 3}, stoch, status,
-        "raw %K=100*(RSI14-LLV(RSI14,14))/(HHV(RSI14,14)-LLV); displayed %K=SMA(raw %K,3); auxiliary %D=SMA(%K,3)")
+        "raw %K=100*(RSI14-LLV(RSI14,14))/(HHV(RSI14,14)-LLV); displayed %K=SMA(raw %K,3); auxiliary %D=SMA(%K,3)",
+        {"raw_k": stoch_raw.iloc[-1], "k": stoch_k.iloc[-1], "d": stoch_k.rolling(3).mean().iloc[-1]})
 
     typical = (high + low + close) / 3
     tp_sma = _sma(typical, 20)
@@ -304,7 +311,8 @@ def calculate_indicators(candles: Iterable[Any], *, decision_time: Any | None = 
     ppo_signal = _ema(ppo, 9)
     ppo_status = "InsufficientData" if pd.isna(ppo_signal.iloc[-1]) else _direction(ppo.iloc[-1] - ppo_signal.iloc[-1])
     add("PPO", "oscillators", {"fast": 12, "slow": 26, "signal": 9}, ppo.iloc[-1], ppo_status,
-        "PPO=100*(EMA(12)-EMA(26))/EMA(26); signal=EMA(PPO,9); status from PPO-signal")
+        "PPO=100*(EMA(12)-EMA(26))/EMA(26); signal=EMA(PPO,9); status from PPO-signal",
+        {"ppo": ppo.iloc[-1], "signal": ppo_signal.iloc[-1], "histogram": ppo.iloc[-1] - ppo_signal.iloc[-1]})
 
     for period in (5, 9):
         hma = _hma(close, period).iloc[-1]
@@ -316,7 +324,8 @@ def calculate_indicators(candles: Iterable[Any], *, decision_time: Any | None = 
     adx_value = _finite(adx.iloc[-1])
     status = "InsufficientData" if adx_value is None else "Neutral" if adx_value < 20 else _direction(plus_di.iloc[-1] - minus_di.iloc[-1])
     add("ADX", "oscillators", {"period": 14}, adx.iloc[-1], status,
-        "WilderAvg(14, 100*abs(plusDI-minusDI)/(plusDI+minusDI)); status direction from plusDI vs minusDI when ADX>=20")
+        "WilderAvg(14, 100*abs(plusDI-minusDI)/(plusDI+minusDI)); status direction from plusDI vs minusDI when ADX>=20",
+        {"plus_di": plus_di.iloc[-1], "minus_di": minus_di.iloc[-1]})
 
     ema13 = _ema(close, 13)
     add("BullPower", "oscillators", {"period": 13}, (high - ema13).iloc[-1], _direction((high - ema13).iloc[-1]),
@@ -338,7 +347,10 @@ def calculate_indicators(candles: Iterable[Any], *, decision_time: Any | None = 
     else:
         status = "Neutral"
     add("Ichimoku", "oscillators", {"tenkan": 9, "kijun": 26, "senkou_b": 52}, kijun.iloc[-1], status,
-        "Tenkan=(HH9+LL9)/2; Kijun=(HH26+LL26)/2; SenkouA=(Tenkan+Kijun)/2 shifted +26; SenkouB=(HH52+LL52)/2 shifted +26; status=Close vs visible cloud")
+        "Tenkan=(HH9+LL9)/2; Kijun=(HH26+LL26)/2; SenkouA=(Tenkan+Kijun)/2 shifted +26; SenkouB=(HH52+LL52)/2 shifted +26; status=Close vs visible cloud",
+        {"tenkan": tenkan.iloc[-1], "kijun": kijun.iloc[-1], "senkou_a_visible": span_a.iloc[-1],
+         "senkou_b_visible": span_b.iloc[-1], "cloud_top": max(cloud) if all(value is not None for value in cloud) else None,
+         "cloud_bottom": min(cloud) if all(value is not None for value in cloud) else None})
     return out
 
 
