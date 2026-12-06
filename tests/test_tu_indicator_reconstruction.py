@@ -944,3 +944,20 @@ def test_tu_snapshot_batch_accepts_equivalent_asset_quote_formats_only_with_exac
     ])
     assert report["included_pair_count"] == 1
     assert report["comparisons"][0]["alignment_validation"]["verified"] is True
+
+
+@pytest.mark.parametrize(
+    ("values", "expected"),
+    [
+        (list(range(1, 41)), 100.0),
+        (list(range(40, 0, -1)), 0.0),
+    ],
+)
+def test_rsi_handles_one_sided_price_moves(values: list[int], expected: float) -> None:
+    result = _rsi(pd.Series(values, dtype=float), period=14)
+    assert result.iloc[-1] == pytest.approx(expected)
+
+
+def test_rsi_keeps_flat_market_undefined() -> None:
+    result = _rsi(pd.Series([100.0] * 40), period=14)
+    assert pd.isna(result.iloc[-1])

@@ -58,7 +58,10 @@ def _rsi(close: pd.Series, period: int = 14) -> pd.Series:
     avg_gain = gain.ewm(alpha=1 / period, adjust=False, min_periods=period).mean()
     avg_loss = loss.ewm(alpha=1 / period, adjust=False, min_periods=period).mean()
     rs = avg_gain / avg_loss.replace(0, np.nan)
-    return 100 - 100 / (1 + rs)
+    rsi = 100 - 100 / (1 + rs)
+    # With gains but no losses, RSI is 100; with losses but no gains,
+    # the ratio already yields 0. Keep the 0/0 flat-market case undefined.
+    return rsi.mask((avg_loss == 0) & (avg_gain > 0), 100.0)
 
 
 def _wma(series: pd.Series, period: int) -> pd.Series:
