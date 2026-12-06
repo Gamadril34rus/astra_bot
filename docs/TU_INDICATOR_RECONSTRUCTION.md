@@ -279,3 +279,29 @@ The observation reinforces several cautions rather than calibrating new rules: p
 The page also displays generic multi-timeframe overview labels, but not separate timestamped indicator values for each timeframe. The 30m selector is not a 30m numeric capture. Do not infer a 30m/1h confluence from this page.
 
 Source: https://tradersunion.com/currencies/forecast/btc-usd/signals/
+
+## Additional BTC 1h panel observation (2026-12-06, Russian page refresh 01:43)
+
+A separate extraction of the Russian BTC/USD signal page showed the detailed 1h technical-indicator panel refreshed at 01:43. The page FAQ identifies the detailed table as the selected 1h timeframe. The extraction does not disclose the refresh-time timezone or the exact last-closed candle timestamp. This is therefore an unaligned observation: it remains visible as qualitative evidence but is excluded from synchronized TU/BingX calibration metrics.
+
+| Indicator | Value | TU action |
+|---|---:|---|
+| CCI(20) | 165.11 | Overbought |
+| Awesome Oscillator(5,34) | 406.06 | Buy |
+| Ultimate Oscillator(7,14,28) | 53.37 | Neutral |
+| PPO(12,26,9) | 0.21 | Buy |
+| Williams %R(14) | -18.78 | Overbought |
+| Bull Bear Power(13) | 259.45 | Overbought |
+| HMA(5,9) | 43665.33 | Sell |
+| MACD(12,26) | 136.26 | Buy |
+| Ichimoku(52) | 43175.56 | Buy |
+| Stochastic RSI(14) | 98.78 | Overbought |
+| RSI(14) | 61.49 | Buy |
+| ADX(14) | 20.53 | Buy |
+| Momentum(20) | 101.00 | Neutral |
+
+This capture adds further counterexamples to simple provider-status mappings. Williams %R -18.78 is Overbought, while a previous BTC observation at -20.07 was Sell and another at -28.67 was Neutral; the boundary and transition behavior remain unresolved. AO +406.06 is Buy, whereas another BTC capture showed the larger positive value +627.04 as Neutral, so AO cannot be classified by sign alone. ADX 20.53 is Buy while other observations around 18–19 were Neutral, but this is insufficient to identify a threshold and does not reveal the provider's directional inputs. HMA 43665.33 is Sell, further warning against inferring a composite status from a simplistic HMA5/HMA9 crossover. StochRSI 98.78 is Overbought, but its middle-band labels remain contradictory. These records are not timestamp-aligned and must not be pooled as a calibration batch.
+
+No provider-facing status rule is promoted from this observation. Keep uncertain rows `Unverified`, with `status_calibrated=false` and `entry_eligible=false`. The 30m selector and generic multi-timeframe overview do not expose separate timestamped 30m/1h numeric rows; no confluence is inferred.
+
+Source: https://tradersunion.com/ru/currencies/forecast/btc-usd/signals/
