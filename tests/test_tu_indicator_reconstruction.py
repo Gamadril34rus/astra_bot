@@ -985,6 +985,14 @@ def test_rsi_provider_projection_handles_monotonic_and_flat_prices(
         item for item in panel["technical_indicators"] if item["name"] == "RSI"
     )
     assert rsi_row["status"] == expected_status
+    if direction == 0:
+        uo_row = next(
+            item
+            for item in panel["technical_indicators"]
+            if item["name"] == "UltimateOscillator"
+        )
+        assert uo_row["value"] is None
+        assert uo_row["status"] == "Neutral"
     assert rsi_row["entry_eligible"] is False
     assert panel["status_calibrated"] is False
     assert panel["entry_eligible"] is False
