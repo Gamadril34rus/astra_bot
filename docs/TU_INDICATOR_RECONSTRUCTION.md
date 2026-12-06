@@ -252,3 +252,30 @@ This adds another counterexample to simplistic status mappings: StochRSI 79.28 i
 The page also renders multi-timeframe selector labels (15m, 30m, 1h, 4h, 1d, 1w) and overview blocks. In the text extraction, those overview blocks show generic Neutral labels rather than timestamped per-timeframe indicator values. They are not usable as a synchronized 30m/1h numeric capture. The detailed table remains a single selected-timeframe observation, and its 20:45 page refresh time is not a substitute for the exact closed-candle timestamp required by the alignment validator. Keep all uncertain provider rows Unverified and keep the 30m/1h gate closed.
 
 Source: https://tradersunion.com/currencies/forecast/btc-usd/signals/
+
+
+## Additional BTC 1h panel observation (2026-12-06, page refresh 03:55)
+
+A fresh extraction of the public BTC/USD signal page showed the detailed 1h technical-indicator panel refreshed at 03:55. The page FAQ identifies the detailed table as the selected 1h timeframe. The extracted page does not disclose the refresh-time timezone or the exact last-closed candle timestamp; therefore this record is not aligned to a BingX candle and must not enter the synchronized calibration batch.
+
+| Indicator | Value | TU action |
+|---|---:|---|
+| PPO(12,26,9) | 0.53 | Buy |
+| Ultimate Oscillator(7,14,28) | 42.95 | Neutral |
+| Awesome Oscillator(5,34) | 627.04 | Neutral |
+| Bull Bear Power(13) | 184.36 | Overbought |
+| HMA(5,9) | 44349.87 | Neutral |
+| Williams %R(14) | -28.67 | Neutral |
+| CCI(20) | 79.83 | Buy |
+| MACD(12,26) | 294.59 | Buy |
+| Ichimoku(52) | 43950.49 | Buy |
+| Stochastic RSI(14) | 60.94 | Neutral |
+| RSI(14) | 66.65 | Buy |
+| ADX(14) | 42.05 | Buy |
+| Momentum(20) | 101.00 | Neutral |
+
+The observation reinforces several cautions rather than calibrating new rules: positive AO at 627.04 is Neutral, so AO is not sign-only; CCI 79.83 is Buy, which does not establish a conventional +100 threshold; StochRSI 60.94 is Neutral and adds another middle-zone example; Williams %R -28.67 is Neutral; Momentum 101 remains Neutral. RSI 66.65 is Buy, consistent with the provisional 50-midline direction hypothesis. PPO and MACD are positive/Buy in this sample, but this alone does not establish their complete status rules or near-zero handling. Keep all unproven provider-facing rows Unverified and retain `status_calibrated=false`, `entry_eligible=false`.
+
+The page also displays generic multi-timeframe overview labels, but not separate timestamped indicator values for each timeframe. The 30m selector is not a 30m numeric capture. Do not infer a 30m/1h confluence from this page.
+
+Source: https://tradersunion.com/currencies/forecast/btc-usd/signals/
