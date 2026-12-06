@@ -991,7 +991,9 @@ def test_rsi_provider_projection_handles_monotonic_and_flat_prices(
             for item in panel["technical_indicators"]
             if item["name"] == "UltimateOscillator"
         )
-        assert uo_row["value"] is None
+        # The fixture has a flat close series but retains intrabar range,
+        # so UO is mathematically defined at 50 and must remain Neutral.
+        assert uo_row["value"] == pytest.approx(50.0)
         assert uo_row["status"] == "Neutral"
     assert rsi_row["entry_eligible"] is False
     assert panel["status_calibrated"] is False
