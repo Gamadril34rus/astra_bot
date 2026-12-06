@@ -438,7 +438,12 @@ def build_tu_panel(results: list[IndicatorResult]) -> dict[str, Any]:
         row("PPO", status="Unverified", status_provenance="ppo_status_not_calibrated_against_provider"),
         row(
             "UltimateOscillator",
-            status=_extreme_only_status(by_name["UltimateOscillator"].value, 30, 70),
+            status=(
+                "Neutral"
+                if by_name["UltimateOscillator"].value is None
+                and by_name["UltimateOscillator"].status == "Neutral"
+                else _extreme_only_status(by_name["UltimateOscillator"].value, 30, 70)
+            ),
             status_provenance="public_panel_consistent_extreme_only_30_70_not_fully_calibrated",
         ),
         row(
@@ -472,7 +477,11 @@ def build_tu_panel(results: list[IndicatorResult]) -> dict[str, Any]:
         },
         row(
             "RSI",
-            status=_midline_direction(by_name["RSI"].value),
+            status=(
+                "Neutral"
+                if by_name["RSI"].value is None and by_name["RSI"].status == "Neutral"
+                else _midline_direction(by_name["RSI"].value)
+            ),
             status_provenance="public_panel_consistent_50_midline_not_fully_calibrated",
         ),
         row(
