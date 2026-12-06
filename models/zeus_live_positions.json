@@ -1,4 +1,24 @@
 {
-  "positions": {},
-  "ts": 1796574156.2775202
+  "positions": {
+    "ETH-USDT|short": {
+      "symbol": "ETH-USDT",
+      "side": "short",
+      "qty": "34.50869964",
+      "stop": "1463.3991",
+      "tp": "1442.389905",
+      "entry": "1446.31",
+      "leverage": 6,
+      "pending_verify": false,
+      "signal_id": "zeus_channel_boundary|ETH-USDT|short|1796572800000",
+      "ts": 1796590978.4474516,
+      "be_moved": false,
+      "initial_stop": "1463.3991",
+      "tp_frac": "0.3",
+      "opened_at_ms": 1796590978447,
+      "plan_qty": "34.50869964",
+      "qty_ratio": 1.0,
+      "tp1": "1442.389905"
+    }
+  },
+  "ts": 1796590978.447488
 }
