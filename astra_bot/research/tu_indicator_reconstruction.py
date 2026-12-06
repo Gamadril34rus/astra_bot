@@ -718,14 +718,11 @@ def _utc_iso_timestamp(value: Any) -> str | None:
         timestamp = pd.Timestamp(value)
     except (TypeError, ValueError):
         return None
-    if pd.isna(timestamp):
+    if pd.isna(timestamp) or timestamp.tzinfo is None:
+        # A naive timestamp has no proven timezone. Treating it as UTC would
+        # silently turn an unknown local/provider time into false alignment.
         return None
-    timestamp = (
-        timestamp.tz_localize("UTC")
-        if timestamp.tzinfo is None
-        else timestamp.tz_convert("UTC")
-    )
-    return timestamp.isoformat()
+    return timestamp.tz_convert("UTC").isoformat()
 
 
 def aggregate_tu_panel_snapshots(

@@ -150,6 +150,8 @@ Sources:
 
 A batch pair marked `alignment_verified=true` must include the provider's
 explicit asset symbol, timeframe, and last-closed-candle UTC timestamp. The
+provider timestamp must be timezone-aware ISO-8601 (explicit `Z` or UTC offset);
+timezone-naive timestamps are rejected rather than silently interpreted as UTC. The
 aggregator checks that the provider and BingX symbols resolve to the same base
 asset (for example BTC/USD and BTC-USDT), that the timeframe is identical, and
 that both sources refer to the exact same closed-bar timestamp. Missing or

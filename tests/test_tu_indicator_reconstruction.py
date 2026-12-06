@@ -911,6 +911,23 @@ def test_tu_snapshot_batch_refuses_unproven_or_mismatched_alignment(
         ])
 
 
+def test_tu_snapshot_batch_rejects_timezone_naive_last_closed_candle_time() -> None:
+    analysis = analyse(make_candles(), symbol="BTC-USDT", timeframe="1h")
+    observed = {
+        "source": "Traders Union public panel",
+        "symbol": "BTC/USD",
+        "timeframe": "1h",
+        "last_closed_candle_time_utc": analysis["manifest"]["last_closed_candle_time_utc"].replace("+00:00", ""),
+        "moving_averages": [],
+        "technical_indicators": [],
+        "alignment_verified": True,
+    }
+    with pytest.raises(ValueError, match="alignment_metadata_missing:0:last_closed_candle_time_utc"):
+        aggregate_tu_panel_snapshots([
+            {"analysis": analysis, "observed_panel": observed}
+        ])
+
+
 def test_tu_snapshot_batch_accepts_equivalent_asset_quote_formats_only_with_exact_bar_time() -> None:
     analysis = analyse(make_candles(), symbol="BTC-USDT", timeframe="1h")
     observed = {
