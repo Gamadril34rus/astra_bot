@@ -961,3 +961,30 @@ def test_rsi_handles_one_sided_price_moves(values: list[int], expected: float) -
 def test_rsi_keeps_flat_market_undefined() -> None:
     result = _rsi(pd.Series([100.0] * 40), period=14)
     assert pd.isna(result.iloc[-1])
+
+
+@pytest.mark.parametrize(
+    ("direction", "expected_status"),
+    [(1, "Buy"), (-1, "Sell"), (0, "Neutral")],
+)
+def test_rsi_provider_projection_handles_monotonic_and_flat_prices(
+    direction: int, expected_status: str
+) -> None:
+    rows = make_candles(count=80)
+    price = 100.0
+    for row in rows:
+        if direction:
+            price *= 1 + direction * 0.001
+        row["open"] = price
+        row["high"] = price * 1.001
+        row["low"] = price * 0.999
+        row["close"] = price
+
+    panel = build_tu_panel(calculate_indicators(rows))
+    rsi_row = next(
+        item for item in panel["technical_indicators"] if item["name"] == "RSI"
+    )
+    assert rsi_row["status"] == expected_status
+    assert rsi_row["entry_eligible"] is False
+    assert panel["status_calibrated"] is False
+    assert panel["entry_eligible"] is False
