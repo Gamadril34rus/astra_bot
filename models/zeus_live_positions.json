@@ -17,7 +17,14 @@
       "opened_at_ms": 1796598189143,
       "plan_qty": "18.46679439",
       "qty_ratio": 1.0,
-      "tp1": "1410.844994999999910"
+      "tp1": "1410.844994999999910",
+      "initial_stop_v1": true,
+      "tp_parity_v1": true,
+      "early_tp1": true,
+      "peak_low": "1438.65",
+      "be_earned": true,
+      "migrate_stop_v1": true,
+      "current_regime": "STRONG_BEAR_TREND"
     },
     "SOL-USDT|short": {
       "symbol": "SOL-USDT",
@@ -36,8 +43,14 @@
       "opened_at_ms": 1796598195733,
       "plan_qty": "288.46893787",
       "qty_ratio": 1.0,
-      "tp1": "59.50825"
+      "tp1": "59.50825",
+      "initial_stop_v1": true,
+      "tp_parity_v1": true,
+      "early_tp1": true,
+      "peak_low": "61.016",
+      "be_earned": true,
+      "current_regime": "RANGE"
     }
   },
-  "ts": 1796598195.733969
+  "ts": 1796598773.726347
 }
