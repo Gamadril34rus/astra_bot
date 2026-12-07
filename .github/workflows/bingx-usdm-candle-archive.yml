@@ -33,7 +33,7 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: master
+          ref: ${{ github.ref }}
       - uses: actions/setup-python@0b93645e9fea7318ecaed2b359559ac225c90a2b
         with:
           python-version: "3.11"
@@ -74,10 +74,16 @@ jobs:
           fi
           python scripts/archive_bingx_usdm_candles.py "${args[@]}"
       - name: Commit append-only archive
+        env:
+          TARGET_BRANCH: ${{ github.ref_name }}
         run: |
           set -euo pipefail
           git config user.name "astra-bot"
           git config user.email "bot@users.noreply.github.com"
+          if [[ -z "$TARGET_BRANCH" ]]; then
+            echo "::error::Could not determine target branch"
+            exit 1
+          fi
           git add data/bingx_usdm/
           if git diff --cached --quiet; then
             echo "No candle archive changes"
@@ -85,9 +91,9 @@ jobs:
           fi
           git commit -m "data: update BingX USDT-M candle archive"
           for attempt in 1 2 3; do
-            git fetch origin master
-            git rebase --autostash origin/master
-            if git push origin HEAD:master; then
+            git fetch origin "refs/heads/${TARGET_BRANCH}:refs/remotes/origin/${TARGET_BRANCH}"
+            git rebase --autostash "refs/remotes/origin/${TARGET_BRANCH}"
+            if git push origin "HEAD:refs/heads/${TARGET_BRANCH}"; then
               exit 0
             fi
             sleep 5
