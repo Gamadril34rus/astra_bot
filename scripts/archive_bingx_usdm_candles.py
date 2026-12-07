@@ -35,7 +35,7 @@ TIMEFRAME_MS = {
     "1d": 24 * 60 * 60_000,
     "1w": 7 * 24 * 60 * 60_000,
 }
-PAGE_SIZE = 500
+PAGE_SIZE = 1440
 COOLDOWN_DELAYS = (300.0, 300.0, 300.0)
 CSV_FIELDS = (
     "open_time",
