@@ -3,11 +3,11 @@
     "HYPE-USDT|short": {
       "symbol": "HYPE-USDT",
       "side": "short",
-      "qty": "136.5552",
-      "stop": "60.9769620",
-      "tp": "59.58983519999999780",
+      "qty": 95.5886,
+      "stop": "60.39876599999999900",
+      "tp": "57.2025959999999940",
       "entry": "61.038",
-      "leverage": 5,
+      "leverage": 6,
       "pending_verify": false,
       "signal_id": "zeus_multi_top_breakdown|HYPE-USDT|short|1796637600000",
       "ts": 1796647939.1994271,
@@ -17,9 +17,14 @@
       "tp_parity_v1": true,
       "be_earned": true,
       "tp_frac": "0.3",
-      "peak_low": "59.998",
+      "peak_low": "59.200",
       "current_regime": "WEAK_BEAR_TREND",
-      "tp1": "59.58983519999999780"
+      "tp1": "59.58983519999999780",
+      "initial_stop_v1": true,
+      "early_tp1": true,
+      "early_tp_repair_v1": true,
+      "runner_tp_rr": 1.5,
+      "runner_tp_healed_v1": true
     },
     "BTC-USDT|short": {
       "symbol": "BTC-USDT",
@@ -48,5 +53,5 @@
       "early_tp_repair_v1": true
     }
   },
-  "ts": 1796647942.5482435
+  "ts": 1796648599.2053785
 }
