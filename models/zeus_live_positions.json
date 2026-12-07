@@ -42,7 +42,13 @@
       "opened_at_ms": 1796659440157,
       "plan_qty": "11.35271106",
       "qty_ratio": 1.0,
-      "tp1": "1518.19876200000014"
+      "tp1": "1518.19876200000014",
+      "initial_stop_v1": true,
+      "tp_parity_v1": true,
+      "early_tp1": true,
+      "peak_high": "1473.07",
+      "migrate_stop_v1": true,
+      "current_regime": "RANGE"
     },
     "BTC-USDT|long": {
       "symbol": "BTC-USDT",
@@ -61,7 +67,13 @@
       "opened_at_ms": 1796659455763,
       "plan_qty": "0.30078852",
       "qty_ratio": 1.0,
-      "tp1": "49434.99646"
+      "tp1": "49434.99646",
+      "initial_stop_v1": true,
+      "tp_parity_v1": true,
+      "early_tp1": true,
+      "peak_high": "47892.5",
+      "be_earned": true,
+      "current_regime": "RANGE"
     },
     "HYPE-USDT|short": {
       "symbol": "HYPE-USDT",
@@ -80,8 +92,14 @@
       "opened_at_ms": 1796659461775,
       "plan_qty": "178.98042280",
       "qty_ratio": 1.0,
-      "tp1": "56.8613447999999972"
+      "tp1": "56.8613447999999972",
+      "initial_stop_v1": true,
+      "tp_parity_v1": true,
+      "early_tp1": true,
+      "peak_low": "59.302",
+      "be_earned": true,
+      "current_regime": "WEAK_BEAR_TREND"
     }
   },
-  "ts": 1796659461.7753415
+  "ts": 1796659987.8781645
 }
