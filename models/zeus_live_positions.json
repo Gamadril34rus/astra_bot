@@ -23,7 +23,7 @@
       "early_tp1": true,
       "peak_high": "1473.07",
       "migrate_stop_v1": true,
-      "current_regime": "RANGE",
+      "current_regime": "WEAK_BEAR_TREND",
       "be_earned": true
     },
     "BTC-USDT|long": {
@@ -54,28 +54,24 @@
     "HYPE-USDT|short": {
       "symbol": "HYPE-USDT",
       "side": "short",
-      "qty": "178.9804228",
-      "stop": "63.32971428571429",
+      "qty": "178.9804",
+      "stop": "59.5743660",
       "tp": "56.8613447999999972",
       "entry": "59.634",
-      "leverage": 6,
+      "leverage": 5,
       "pending_verify": false,
       "signal_id": "zeus_multi_top_breakdown|HYPE-USDT|short|1796644800000",
-      "ts": 1796659461.7753248,
-      "be_moved": false,
+      "ts": 1796673764.027636,
+      "be_moved": true,
       "initial_stop": "63.594936000000004",
-      "tp_frac": "0.3",
       "opened_at_ms": 1796659461775,
-      "plan_qty": "178.98042280",
-      "qty_ratio": 1.0,
-      "tp1": "56.8613447999999972",
-      "initial_stop_v1": true,
       "tp_parity_v1": true,
-      "early_tp1": true,
-      "peak_low": "58.023",
       "be_earned": true,
-      "current_regime": "WEAK_BEAR_TREND"
+      "tp_frac": "0.3",
+      "peak_low": "58.023",
+      "current_regime": "RANGE",
+      "tp1": "56.8613447999999972"
     }
   },
-  "ts": 1796673164.8936167
+  "ts": 1796673792.1815393
 }
