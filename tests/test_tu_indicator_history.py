@@ -88,6 +88,7 @@ def test_history_metadata_never_claims_tu_calibration() -> None:
     assert metadata["bar_count"] == 1_100
     assert metadata["indicator_value_columns"] == 27
     assert metadata["indicator_status_columns"] == 27
+    assert metadata["tu_status_columns"] == 25
     assert metadata["status_calibrated"] is False
     assert metadata["entry_eligible"] is False
 
@@ -103,6 +104,6 @@ def test_tu_panel_projection_matches_existing_snapshot_for_last_bar() -> None:
     assert history["entry_eligible"].eq(False).all()
 
 
-def test_history_has_thirteen_tu_status_series() -> None:
+def test_history_has_all_twenty_five_tu_panel_status_series() -> None:
     history = calculate_indicator_history(make_candles(120))
-    assert sum(column.startswith("tu_status__") for column in history.columns) == 13
+    assert sum(column.startswith("tu_status__") for column in history.columns) == 25
