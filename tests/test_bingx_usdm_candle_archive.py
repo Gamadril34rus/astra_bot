@@ -454,6 +454,12 @@ async def test_weekly_archive_requests_monday_utc_aligned_bars(
     assert report["first_open_time"] == first_monday
 
 
+def test_archive_page_size_respects_observed_bingx_kline_response_cap() -> None:
+    import scripts.archive_bingx_usdm_candles as archive
+
+    assert archive.PAGE_SIZE == 1000
+
+
 def test_daily_archive_adds_native_5m_without_dropping_existing_intervals(
     tmp_path: Path,
 ) -> None:
