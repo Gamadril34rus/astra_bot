@@ -12,6 +12,7 @@ import numpy as np
 import pandas as pd
 
 from astra_bot.research.tu_indicator_reconstruction import (
+    EMA200_FULL_WARMUP_CANDLES,
     MA_PERIODS,
     _adx,
     _closed,
@@ -228,6 +229,9 @@ def calculate_indicator_history(
     rsi_tu.loc[rsi.isna() & statuses["RSI"].eq("Neutral")] = "Neutral"
     out["tu_status__RSI"] = rsi_tu
 
+    out["ema200_full_warmup_complete"] = (
+        np.arange(1, len(out) + 1) >= EMA200_FULL_WARMUP_CANDLES
+    )
     out["tu_status_calibrated"] = False
     out["entry_eligible"] = False
     return out
@@ -242,6 +246,11 @@ def history_metadata(history: pd.DataFrame) -> dict[str, Any]:
         "indicator_value_columns": sum(column.startswith("value__") for column in history),
         "indicator_status_columns": sum(column.startswith("status__") for column in history),
         "tu_status_columns": sum(column.startswith("tu_status__") for column in history),
+        "ema200_available_bars": int(history["value__EMA200"].notna().sum()),
+        "ema200_full_warmup_complete": bool(
+            history["ema200_full_warmup_complete"].iloc[-1]
+        ) if len(history) else False,
+        "ema200_recommended_warmup_bars": EMA200_FULL_WARMUP_CANDLES,
         "status_calibrated": False,
         "entry_eligible": False,
     }
