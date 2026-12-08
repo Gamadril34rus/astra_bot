@@ -54,7 +54,7 @@ def main() -> int:
         "errors": result["errors"],
         "entry_eligible": False,
     }, ensure_ascii=False))
-    return 0 if len(result["successful_symbols"]) == len(symbols) else 1
+    return 0 if result["successful_symbols"] else 1
 
 
 if __name__ == "__main__":
