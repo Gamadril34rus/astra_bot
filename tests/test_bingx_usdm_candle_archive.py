@@ -280,6 +280,8 @@ def test_archive_workflow_guards_run_before_archive_import_or_download() -> None
     assert "REPOSITORY_OWNER: ${{ github.repository_owner }}" in workflow
     assert "Bootstrapping research branch from verified BingX archive artifact 13881448651" in workflow
     assert "actions: read" in workflow
+    assert 'for timeframe in 15m 1h; do' in workflow
+    assert 'cp -a "$RUNNER_TEMP/bingx-candles-seed/data/bingx_usdm/."' not in workflow
     assert 'BINGX_ARCHIVE_QPS: "0.6"' in workflow
     assert 'if [[ "$ARCHIVE_MODE" == "initial" && "$INITIATOR" != "$REPOSITORY_OWNER" ]]; then' in workflow
     assert 'if [[ "$ARCHIVE_MODE" == "daily" && ! -f data/bingx_usdm/manifest.json ]]; then' in workflow
