@@ -683,3 +683,97 @@ async def test_new_archive_starts_requests_at_first_listed_candle(
     assert report["prelisting_bars_skipped"] == 100
     assert report["prelisting_empty_pages"] == 0
     assert report["bar_count"] == 3
+
+
+@pytest.mark.asyncio
+async def test_new_native_5m_archive_discovers_provider_history_boundary(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from decimal import Decimal
+    from types import SimpleNamespace
+
+    import scripts.archive_bingx_usdm_candles as archive
+
+    monkeypatch.setattr(archive, "ARCHIVE_DIR", tmp_path)
+    monkeypatch.setattr(archive, "PAGE_SIZE", 4)
+    interval = archive.TIMEFRAME_MS["5m"]
+    first_available = 100 * interval
+    monkeypatch.setitem(archive.CONTRACT_LAUNCH_TIME_MS, "BTC-USDT", 0)
+
+    def candle(open_time: int):
+        return SimpleNamespace(
+            open_time=open_time,
+            open=Decimal("100"),
+            high=Decimal("102"),
+            low=Decimal("99"),
+            close=Decimal("101"),
+            volume=Decimal("10"),
+            quote_volume=Decimal("1000"),
+            trades_count=10,
+            taker_buy_volume=None,
+            taker_buy_quote_volume=None,
+        )
+
+    class RetentionClient:
+        def __init__(self) -> None:
+            self.probe_count = 0
+            self.download_starts: list[int] = []
+
+        async def fetch_kline_page(
+            self, _symbol, _timeframe, *, start_time_ms, end_time_ms, limit
+        ):
+            if end_time_ms - start_time_ms < interval:
+                self.probe_count += 1
+                if start_time_ms < first_available:
+                    return []
+                return [candle(start_time_ms)]
+            self.download_starts.append(start_time_ms)
+            return [
+                candle(opened)
+                for opened in range(start_time_ms, end_time_ms + 1, interval)
+                if opened >= first_available
+            ][:limit]
+
+    client = RetentionClient()
+    report, _ = await archive._download_pair(
+        client,
+        symbol="BTC-USDT",
+        timeframe="5m",
+        mode="daily",
+        start_ms=0,
+        now_ms=first_available + 8 * interval + 1,
+    )
+
+    assert report["first_open_time"] == first_available
+    assert report["provider_history_start_time_ms"] == first_available
+    assert report["provider_history_bars_skipped"] == 100
+    assert report["provider_history_discovery_probes"] > 0
+    assert report["prelisting_bars_skipped"] == 0
+    assert client.download_starts[0] == first_available
+
+
+@pytest.mark.asyncio
+async def test_5m_history_discovery_fails_when_latest_closed_candle_is_missing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import scripts.archive_bingx_usdm_candles as archive
+
+    monkeypatch.setattr(archive, "ARCHIVE_DIR", tmp_path)
+    interval = archive.TIMEFRAME_MS["5m"]
+    monkeypatch.setitem(archive.CONTRACT_LAUNCH_TIME_MS, "BTC-USDT", 0)
+
+    class EmptyClient:
+        async def fetch_kline_page(
+            self, _symbol, _timeframe, *, start_time_ms, end_time_ms, limit
+        ):
+            return []
+
+    with pytest.raises(RuntimeError, match="first_listed_open_ms"):
+        await archive._download_pair(
+            EmptyClient(),
+            symbol="BTC-USDT",
+            timeframe="5m",
+            mode="daily",
+            start_ms=0,
+            now_ms=4 * interval,
+        )
