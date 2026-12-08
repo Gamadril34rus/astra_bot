@@ -88,11 +88,7 @@ jobs:
           PYTHONPATH: ${{ github.workspace }}
         run: |
           set -euo pipefail
-          python scripts/replay_tu_indicator_history.py \
-            --archive-dir data/bingx_usdm \
-            --output-dir data/bingx_usdm/indicator_history \
-            --manifest data/bingx_usdm/indicator_history_manifest.json \
-            --timeframes "15m,30m,1h,4h,1d"
+          python scripts/replay_tu_indicator_history.py --archive-dir data/bingx_usdm --output-dir data/bingx_usdm/indicator_history --manifest data/bingx_usdm/indicator_history_manifest.json --timeframes "15m,30m,1h,4h,1d"
       - name: Replay available BingX archive
         env:
           PYTHONPATH: ${{ github.workspace }}
