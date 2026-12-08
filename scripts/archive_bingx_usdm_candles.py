@@ -288,6 +288,79 @@ def _requires_strict_5m_rebuild(
     )
 
 
+async def _find_first_available_candle_open_time(
+    client: BingXClient,
+    *,
+    symbol: str,
+    timeframe: str,
+    lower_bound_ms: int,
+    upper_bound_ms: int,
+) -> tuple[int, int]:
+    """Discover the earliest contiguous provider candle using exact-time probes.
+
+    BingX may retain less history for a native interval than the contract age.
+    Probe exact candle timestamps with limit=1, binary-search the first available
+    timestamp, and verify its immediate predecessor is unavailable. The regular
+    downloader then validates every candle from that boundary forward.
+    """
+    interval_ms = TIMEFRAME_MS[timeframe]
+    first_index = (lower_bound_ms + interval_ms - 1) // interval_ms
+    last_index = upper_bound_ms // interval_ms
+    if first_index > last_index:
+        raise RuntimeError(
+            f"no closed {timeframe} candle range for {symbol}: "
+            f"lower_bound_ms={lower_bound_ms} upper_bound_ms={upper_bound_ms}"
+        )
+
+    probes = 0
+
+    async def has_exact_candle(index: int) -> bool:
+        nonlocal probes
+        opened = index * interval_ms
+        page = await _call_with_cooldown(
+            lambda: client.fetch_kline_page(
+                symbol,
+                timeframe,
+                start_time_ms=opened,
+                end_time_ms=opened + interval_ms - 1,
+                limit=1,
+            ),
+            label=f"BingX {symbol} {timeframe} history probe {opened}",
+        )
+        probes += 1
+        return any(int(candle.open_time) == opened for candle in page)
+
+    # The upper endpoint must be available; otherwise this is not evidence of
+    # a historical-retention boundary but a current provider/data failure.
+    if not await has_exact_candle(last_index):
+        raise RuntimeError(
+            f"no recent accessible BingX {timeframe} candle for {symbol}; "
+            f"first_listed_open_ms={lower_bound_ms} "
+            f"last_probe_open_ms={last_index * interval_ms}"
+        )
+
+    low, high = first_index, last_index
+    while low < high:
+        middle = (low + high) // 2
+        if await has_exact_candle(middle):
+            high = middle
+        else:
+            low = middle + 1
+
+    first_available_ms = low * interval_ms
+    if not await has_exact_candle(low):
+        raise RuntimeError(
+            f"BingX {timeframe} history boundary probe was unstable for {symbol}: "
+            f"first_candidate_open_ms={first_available_ms}"
+        )
+    if low > first_index and await has_exact_candle(low - 1):
+        raise RuntimeError(
+            f"BingX {timeframe} history boundary is not monotonic for {symbol}: "
+            f"candidate_open_ms={first_available_ms}"
+        )
+    return first_available_ms, probes
+
+
 async def _download_pair(
     client: BingXClient,
     *,
@@ -348,6 +421,27 @@ async def _download_pair(
         + alignment_offset
         - interval_ms
     )
+    provider_history_start_ms = None
+    provider_history_bars_skipped = 0
+    provider_history_discovery_probes = 0
+    if timeframe == "5m" and new_archive and cursor_start <= last_closed_open:
+        # Contract listing age is not the same as API retention. Discover the
+        # native 5m history boundary instead of treating old empty pages as gaps
+        # or silently fabricating/synthesizing candles.
+        (
+            provider_history_start_ms,
+            provider_history_discovery_probes,
+        ) = await _find_first_available_candle_open_time(
+            client,
+            symbol=symbol,
+            timeframe=timeframe,
+            lower_bound_ms=cursor_start,
+            upper_bound_ms=last_closed_open,
+        )
+        provider_history_bars_skipped = (
+            provider_history_start_ms - cursor_start
+        ) // interval_ms
+        cursor_start = provider_history_start_ms
     incoming: dict[int, dict[str, str]] = {}
     pages = 0
     prelisting_empty_pages = 0
@@ -457,6 +551,13 @@ async def _download_pair(
             "first_listed_open_time_ms": first_listed_open_ms,
             "prelisting_empty_pages": prelisting_empty_pages,
             "prelisting_bars_skipped": prelisting_bars_skipped,
+            "provider_history_start_time_ms": provider_history_start_ms,
+            "provider_history_start_time_utc": (
+                _iso_ms(provider_history_start_ms)
+                if provider_history_start_ms is not None else None
+            ),
+            "provider_history_bars_skipped": provider_history_bars_skipped,
+            "provider_history_discovery_probes": provider_history_discovery_probes,
             "optional_fields_refresh": refresh_optional_fields,
             "forced_full_rebuild": force_rebuild,
         }
