@@ -277,13 +277,12 @@ async def _download_pair(
     interval_ms = TIMEFRAME_MS[timeframe]
     path = _archive_path(symbol, timeframe)
     existing = _read_rows(path)
-    if mode == "daily" and not existing:
-        raise RuntimeError(
-            f"missing initial archive for {symbol} {timeframe}; "
-            "run workflow_dispatch with mode=initial first"
-        )
+    new_archive = not existing
 
-    if mode == "initial":
+    # A timeframe added to an existing daily archive has no prior CSV yet.
+    # Seed only that new symbol/timeframe from the configured start date while
+    # preserving strict incremental checks for every already archived series.
+    if mode == "initial" or new_archive:
         floor_ms = start_ms
     elif refresh_optional_fields and existing:
         # Re-fetch the full archived window to backfill newly supported fields.
@@ -339,12 +338,13 @@ async def _download_pair(
             # Contracts launched after the requested archive start return valid
             # empty pages before listing. Accept only a contiguous suffix on the
             # first non-empty page; every later page must be complete.
-            if mode == "initial" and not incoming and not actual_times:
+            allow_prelisting_pages = mode == "initial" or new_archive
+            if allow_prelisting_pages and not incoming and not actual_times:
                 prelisting_empty_pages += 1
                 prelisting_bars_skipped += len(expected_times)
                 cursor_start = page_last_open + interval_ms
                 continue
-            if mode == "initial" and not incoming and actual_times:
+            if allow_prelisting_pages and not incoming and actual_times:
                 first_index = (
                     expected_times.index(actual_times[0])
                     if actual_times[0] in expected_times else -1
