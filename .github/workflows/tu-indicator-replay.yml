@@ -121,5 +121,8 @@ jobs:
           path: |
             data/bingx_usdm/tu_indicator_replay.json
             data/bingx_usdm/derived_timeframes_manifest.json
+            data/bingx_usdm/*_30m.csv
+            data/bingx_usdm/*_4h.csv
+            data/bingx_usdm/*_1d.csv
             tu-indicator-replay-summary.md
           retention-days: 90
