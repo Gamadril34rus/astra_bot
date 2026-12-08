@@ -36,14 +36,15 @@ Workflow: .github/workflows/bingx-usdm-candle-archive.yml
 The workflow explicitly sets `BINGX_ARCHIVE_QPS=0.6`. The downloader's local default
 remains 0.2 requests/second for manual/local runs unless the environment overrides it.
 
-GitHub scheduled workflows run only from the repository's default branch. To update
-a research branch before merge, the repository owner must use **Actions → BingX USDT-M
-candle archive → Run workflow**, select that branch, and choose `mode=daily`.
-On `research/tu-indicator-reconstruction`, the existing manifest allows this
-incremental run to add native 5m candles without performing a full-history backfill.
-The TU replay workflow then runs on the resulting branch push. Its report lists the
-actual replay timeframes; if any of the five native 5m files are missing, it emits a
-warning and excludes 5m rather than synthesizing it from 15m.
+GitHub scheduled workflows run only from the repository's default branch. On
+`research/tu-indicator-reconstruction`, a push that changes the archive workflow or
+downloader explicitly starts a daily incremental archive run; the existing manifest
+allows it to add native 5m candles without performing a full-history backfill.
+For later manual refreshes without a code change, the repository owner can use
+**Actions → BingX USDT-M candle archive → Run workflow**, select this branch, and
+choose `mode=daily`. The TU replay workflow then runs on the resulting archive push.
+Its report lists the actual replay timeframes; if any of the five native 5m files
+are missing, it emits a warning and excludes 5m rather than synthesizing it from 15m.
 
 1. A scheduled run is strictly incremental. If the manifest exists, it appends
    only missing closed bars using the timeframe set recorded in the manifest,
