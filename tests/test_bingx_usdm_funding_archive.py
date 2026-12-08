@@ -47,3 +47,24 @@ def test_conflicting_existing_duplicate_is_rejected(tmp_path):
 
 def test_decimal_rates_compare_numerically():
     assert Decimal("0.000100") == Decimal("0.0001")
+
+
+def test_load_symbol_retries_null_wide_window_as_seven_day_chunks(monkeypatch):
+    calls = []
+
+    def fake_request(symbol, start, end):
+        calls.append((start, end))
+        if end - start + 1 > 7 * 24 * 60 * 60 * 1000:
+            return None
+        return []
+
+    monkeypatch.setattr(module, "request_window", fake_request)
+    monkeypatch.setattr(module.time, "sleep", lambda _seconds: None)
+    start = 1_760_000_000_000
+    rows, windows = module.load_symbol(
+        "BTC-USDT", start, start + 14 * 24 * 60 * 60 * 1000 - 1
+    )
+    assert rows == []
+    assert windows == 3
+    assert len(calls) == 3
+    assert all(end - begin + 1 <= 7 * 24 * 60 * 60 * 1000 for begin, end in calls[1:])
