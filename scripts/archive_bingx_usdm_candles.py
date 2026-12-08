@@ -35,7 +35,7 @@ TIMEFRAME_MS = {
     "1d": 24 * 60 * 60_000,
     "1w": 7 * 24 * 60 * 60_000,
 }
-PAGE_SIZE = 1440
+PAGE_SIZE = 1000  # BingX production responses were capped at 1000 rows for 1440-row requests.
 COOLDOWN_DELAYS = (300.0, 300.0, 300.0)
 # 5m must be fetched natively from BingX for the 1h-structure/5m-entry
 # research variant; it cannot be reconstructed from 15m candles.
