@@ -28,7 +28,7 @@ jobs:
       - name: Install Playwright and Chromium
         run: |
           python -m pip install --upgrade pip
-          pip install 'playwright>=1.55,<2'
+          pip install 'playwright>=1.55,<2' PyYAML
           python -m playwright install --with-deps chromium
       - name: Capture current TU 30m/1h detailed panels
         env:
