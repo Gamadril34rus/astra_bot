@@ -28,6 +28,25 @@ async def capture_once(symbols: tuple[str, ...]) -> dict[str, Any]:
     }
 
 
+def write_capture(
+    result: dict[str, Any],
+    output: Path,
+    *,
+    journal: Path | None = None,
+) -> None:
+    """Atomically refresh latest.json and append every capture to JSONL."""
+    encoded = json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True) + "\\n"
+    output.parent.mkdir(parents=True, exist_ok=True)
+    temporary = output.with_suffix(output.suffix + ".tmp")
+    temporary.write_text(encoded, encoding="utf-8")
+    temporary.replace(output)
+    if journal is not None:
+        journal.parent.mkdir(parents=True, exist_ok=True)
+        with journal.open("a", encoding="utf-8") as handle:
+            handle.write(json.dumps(result, ensure_ascii=False, sort_keys=True) + "\\n")
+            handle.flush()
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--symbols", default=",".join(TU_SLUGS))
@@ -35,6 +54,17 @@ def main() -> int:
         "--output",
         type=Path,
         default=Path("data/tu_panel_captures/latest.json"),
+    )
+    parser.add_argument(
+        "--journal",
+        type=Path,
+        default=Path("data/tu_panel_captures/panel_snapshots.jsonl"),
+        help="append-only history of every successful or partial capture",
+    )
+    parser.add_argument(
+        "--no-journal",
+        action="store_true",
+        help="do not append the capture to the JSONL journal",
     )
     args = parser.parse_args()
     symbols = tuple(
@@ -53,6 +83,7 @@ def main() -> int:
         "successful_symbols": result["successful_symbols"],
         "errors": result["errors"],
         "entry_eligible": False,
+        "journal": str(journal) if journal is not None else None,
     }, ensure_ascii=False))
     return 0 if result["successful_symbols"] else 1
 
