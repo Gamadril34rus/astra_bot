@@ -77,10 +77,10 @@ jobs:
           else
             [[ "$ARCHIVE_ARTIFACT_ID" =~ ^[0-9]+$ ]]
             archive_zip="$RUNNER_TEMP/bingx-candles.zip"
-            curl --fail --location --retry 3 \\
-              -H "Authorization: Bearer $GH_TOKEN" \\
-              -H "Accept: application/vnd.github+json" \\
-              "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/$ARCHIVE_ARTIFACT_ID/zip" \\
+            curl --fail --location --retry 3 \
+              -H "Authorization: Bearer $GH_TOKEN" \
+              -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/$ARCHIVE_ARTIFACT_ID/zip" \
               --output "$archive_zip"
             mkdir -p "$RUNNER_TEMP/bingx-candles"
             unzip -q "$archive_zip" -d "$RUNNER_TEMP/bingx-candles"
