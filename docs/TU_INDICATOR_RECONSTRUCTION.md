@@ -370,3 +370,19 @@ liquidation, position sizing, or portfolio drawdown. It also does not establish
 numerical or status parity with Traders Union. A later strategy backtest must use
 only information available at each decision timestamp and separately apply the
 BingX USDT-M execution-cost and funding model.
+
+## Live detailed TU panel capture
+
+The read-only adapter now reads the visible page tables rather than relying on the old data-* selectors: six MA periods are expanded into 12 SMA/EMA rows, and the technical table is parsed into its 13 named indicator rows, each with the displayed numeric value and status. The aggregate MA/technical vote counts and Forecast are retained separately. Unknown or duplicate row labels, non-finite values, missing rows, and unsupported statuses fail closed.
+
+Run locally in an environment that can access Traders Union:
+
+```bash
+pip install playwright PyYAML
+python -m playwright install chromium
+python scripts/capture_tu_indicator_panels.py --output data/tu_panel_captures/latest.json
+```
+
+The optional GitHub Actions capture workflow is manual-only. A direct Playwright attempt from GitHub-hosted runners was blocked by Cloudflare for all five TU pages; the failure is recorded as an access limitation, not missing market data. Public rendered page fetches can expose the default active timeframe, but they do not prove that the 30m/1h controls were switched.
+
+Each capture stores its own UTC fetch time and the page's displayed Real-time Data clock label. TU does not expose a provider candle-close UTC timestamp in this table, so provider_bar_close_time_utc remains null and alignment_verified=false. A fetch timestamp is not a substitute for a bar-close timestamp. These captures can be used to investigate formulas and status labels, but they cannot yet pass the synchronized TU/BingX calibration gate or feed strategy votes. status_calibrated=false and entry_eligible=false remain hard-coded.
