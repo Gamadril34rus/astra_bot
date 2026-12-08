@@ -36,6 +36,7 @@ def diagnose_null_window(symbol:str,start:int,end:int)->dict:
     probes = {}
     variants = {
         "start_only": {"symbol":symbol,"startTime":start,"limit":10},
+        "start_end_1day": {"symbol":symbol,"startTime":start,"endTime":min(start+24*60*60*1000-1,end),"limit":10},
         "end_only": {"symbol":symbol,"endTime":end,"limit":10},
         "latest": {"symbol":symbol,"limit":10},
     }
@@ -48,11 +49,23 @@ def diagnose_null_window(symbol:str,start:int,end:int)->dict:
             data = payload.get("data") if isinstance(payload,dict) else None
             if isinstance(data,dict):
                 data = data.get("data",data.get("list",data.get("rows")))
+            timestamps = []
+            if isinstance(data, list):
+                for row in data:
+                    if isinstance(row, dict):
+                        raw_ts = row.get("fundingTime", row.get("funding_time", row.get("time")))
+                        try:
+                            timestamps.append(int(raw_ts))
+                        except (TypeError, ValueError):
+                            pass
             probes[name] = {
                 "code": payload.get("code") if isinstance(payload,dict) else None,
                 "msg": payload.get("msg") if isinstance(payload,dict) else None,
                 "data_type": type(data).__name__,
                 "records": len(data) if isinstance(data,list) else None,
+                "min_funding_time": min(timestamps) if timestamps else None,
+                "max_funding_time": max(timestamps) if timestamps else None,
+                "sample": data[:2] if isinstance(data,list) else None,
             }
         except Exception as exc:
             probes[name] = {"error":str(exc)}
