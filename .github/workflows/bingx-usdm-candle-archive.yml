@@ -1,6 +1,12 @@
 name: BingX USDT-M candle archive
 
 on:
+  push:
+    branches:
+      - research/tu-indicator-reconstruction
+    paths:
+      - ".github/workflows/bingx-usdm-candle-archive.yml"
+      - "scripts/archive_bingx_usdm_candles.py"
   workflow_dispatch:
     inputs:
       mode:
