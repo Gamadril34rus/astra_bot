@@ -560,6 +560,7 @@ async def _download_pair(
             "provider_history_discovery_probes": provider_history_discovery_probes,
             "optional_fields_refresh": refresh_optional_fields,
             "forced_full_rebuild": force_rebuild,
+            "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
         }
     )
     return coverage, len(incoming)

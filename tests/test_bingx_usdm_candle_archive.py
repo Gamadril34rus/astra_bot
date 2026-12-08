@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 
@@ -752,6 +753,8 @@ async def test_new_native_5m_archive_discovers_provider_history_boundary(
     assert report["provider_history_discovery_probes"] > 0
     assert report["prelisting_bars_skipped"] == 0
     assert client.download_starts[0] == first_available
+    archive_path = archive._archive_path("BTC-USDT", "5m")
+    assert report["sha256"] == hashlib.sha256(archive_path.read_bytes()).hexdigest()
 
 
 @pytest.mark.asyncio
