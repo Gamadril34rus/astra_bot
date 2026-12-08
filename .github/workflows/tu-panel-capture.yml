@@ -37,6 +37,7 @@ jobs:
           set -euo pipefail
           python scripts/capture_tu_indicator_panels.py --output "$RUNNER_TEMP/tu-panel-capture.json"
       - name: Write capture summary
+        if: always()
         run: |
           python - <<'PY'
           import json
@@ -60,6 +61,7 @@ jobs:
           }))
           PY
       - name: Upload TU panel evidence
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: tu-panel-capture-${{ github.run_id }}
