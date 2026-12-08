@@ -159,6 +159,25 @@ def write_csv(path: Path, rows: list[dict[str, str]]) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def verify_source_manifest(
+    archive_dir: Path, symbol: str, source_sha256: str
+) -> None:
+    """Require the 15m CSV hash to match the BingX archive manifest."""
+    manifest_path = archive_dir / "manifest.json"
+    if not manifest_path.is_file():
+        raise FileNotFoundError(f"source_manifest_missing:{manifest_path}")
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    entry = (manifest.get("archives") or {}).get(f"{symbol}:15m")
+    if not isinstance(entry, dict):
+        raise ValueError(f"source_manifest_entry_missing:{symbol}:15m")
+    expected = entry.get("sha256")
+    if not isinstance(expected, str) or expected != source_sha256:
+        raise ValueError(
+            f"source_manifest_sha256_mismatch:{symbol}:15m:"
+            f"expected={expected!r}:actual={source_sha256}"
+        )
+
+
 def derive_archive(
     archive_dir: Path,
     *,
@@ -176,6 +195,7 @@ def derive_archive(
     for symbol in symbols:
         source_path = archive_dir / f"{symbol.replace('-', '')}_15m.csv"
         source_rows, source_sha = read_15m_csv(source_path)
+        verify_source_manifest(archive_dir, symbol, source_sha)
         for timeframe in timeframes:
             rows, stats = derive_rows(source_rows, timeframe)
             output_path = archive_dir / f"{symbol.replace('-', '')}_{timeframe}.csv"
