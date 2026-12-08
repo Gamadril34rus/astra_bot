@@ -7,6 +7,7 @@ import asyncio
 import json
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
 from astra_bot.decision.tu_signal_source import TU_SLUGS, poll_tu_indicator_panels
 
@@ -35,7 +36,7 @@ def write_capture(
     journal: Path | None = None,
 ) -> None:
     """Atomically refresh latest.json and append every capture to JSONL."""
-    encoded = json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True) + "\\n"
+    encoded = json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
     output.parent.mkdir(parents=True, exist_ok=True)
     temporary = output.with_suffix(output.suffix + ".tmp")
     temporary.write_text(encoded, encoding="utf-8")
@@ -73,11 +74,8 @@ def main() -> int:
     if not symbols:
         parser.error("--symbols must contain at least one symbol")
     result = asyncio.run(capture_once(symbols))
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(
-        json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
-        encoding="utf-8",
-    )
+    journal = None if args.no_journal or not result["successful_symbols"] else args.journal
+    write_capture(result, args.output, journal=journal)
     print(json.dumps({
         "output": str(args.output),
         "successful_symbols": result["successful_symbols"],
