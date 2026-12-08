@@ -140,3 +140,14 @@ jobs:
           name: bingx-usdm-candle-coverage
           path: data/bingx_usdm/manifest.json
           retention-days: 90
+
+  tu_replay:
+    name: TU indicator archive replay
+    needs: archive
+    uses: ./.github/workflows/tu-indicator-replay.yml
+    with:
+      timeframes: ""
+      archive_artifact_id: "13881448651"
+    permissions:
+      actions: read
+      contents: read

@@ -27,6 +27,18 @@ on:
         type: string
         default: "13881448651"
         required: true
+  workflow_call:
+    inputs:
+      timeframes:
+        description: "Optional comma-separated archived BingX timeframes; blank auto-adds native 5m when all five archives exist"
+        type: string
+        default: ""
+        required: false
+      archive_artifact_id:
+        description: "Fallback GitHub Actions artifact ID containing data/bingx_usdm candle CSVs"
+        type: string
+        default: "13881448651"
+        required: false
 
 permissions:
   actions: read
