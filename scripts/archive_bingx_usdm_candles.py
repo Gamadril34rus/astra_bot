@@ -334,6 +334,7 @@ async def _download_pair(
         * interval_ms
         + alignment_offset
     )
+    prelisting_bars_skipped = 0
     allow_prelisting_pages = mode == "initial" or new_archive
     if allow_prelisting_pages and cursor_start < first_listed_open_ms:
         # Contract listing metadata is authoritative; do not spend hundreds of
@@ -350,7 +351,6 @@ async def _download_pair(
     incoming: dict[int, dict[str, str]] = {}
     pages = 0
     prelisting_empty_pages = 0
-    prelisting_bars_skipped = 0
 
     while cursor_start <= last_closed_open:
         page_last_open = min(
