@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import csv
+import json
 from pathlib import Path
 
 import pytest
@@ -124,7 +125,7 @@ def test_source_sha_must_match_archive_manifest(tmp_path: Path) -> None:
         },
     }
     (tmp_path / "manifest.json").write_text(
-        __import__("json").dumps(manifest),
+        json.dumps(manifest),
         encoding="utf-8",
     )
     verify_source_manifest(tmp_path, "BTC-USDT", "a" * 64)
