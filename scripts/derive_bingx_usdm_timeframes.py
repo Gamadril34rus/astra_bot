@@ -29,7 +29,6 @@ CSV_FIELDS = (
     "volume", "quote_volume", "trades_count", "taker_buy_volume",
     "taker_buy_quote_volume",
 )
-SUM_FIELDS = ("volume", "quote_volume", "taker_buy_volume", "taker_buy_quote_volume")
 
 
 def _decimal(value: Any, *, field: str, allow_blank: bool = False) -> Decimal | None:
@@ -72,7 +71,11 @@ def read_15m_csv(path: Path) -> tuple[list[dict[str, str]], str]:
         seen.add(opened)
         for field in ("open", "high", "low", "close", "volume", "quote_volume"):
             number = _decimal(row[field], field=field)
-            if number is None or number <= 0 and field in ("open", "high", "low", "close") or number < 0:
+            if number is None:
+                raise ValueError(f"invalid_source_{field}:{opened}")
+            if field in ("open", "high", "low", "close") and number <= 0:
+                raise ValueError(f"invalid_source_{field}:{opened}")
+            if number < 0:
                 raise ValueError(f"invalid_source_{field}:{opened}")
         if _decimal(row["high"], field="high") < max(
             _decimal(row[field], field=field) for field in ("open", "close", "low")
