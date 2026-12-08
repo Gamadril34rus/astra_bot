@@ -74,7 +74,7 @@ jobs:
       - name: Replay available BingX archive
         env:
           PYTHONPATH: ${{ github.workspace }}
-          REQUESTED_TIMEFRAMES: ${{ inputs.timeframes || '15m,1h' }}
+          REQUESTED_TIMEFRAMES: ${{ inputs.timeframes || '15m,30m,1h,4h,1d' }}
         run: |
           set -euo pipefail
           python scripts/replay_tu_indicator_archive.py \
