@@ -42,7 +42,9 @@ def replay_history(
     for symbol in symbols:
         for timeframe in timeframes:
             filename = f"{symbol.replace('-', '')}_{timeframe}.csv"
-            candles, coverage = load_archive_csv(archive_dir / filename, timeframe)
+            source_path = archive_dir / filename
+            source_sha256 = hashlib.sha256(source_path.read_bytes()).hexdigest()
+            candles, coverage = load_archive_csv(source_path, timeframe)
             if coverage["gap_count"]:
                 raise ValueError(
                     f"archive_has_gaps:{symbol}:{timeframe}:"
@@ -56,6 +58,8 @@ def replay_history(
             history.to_csv(output_path, index=False, compression="gzip")
             digest = hashlib.sha256(output_path.read_bytes()).hexdigest()
             report["results"][f"{symbol}:{timeframe}"] = {
+                "source_path": str(source_path),
+                "source_sha256": source_sha256,
                 "source_coverage": coverage,
                 **history_metadata(history),
                 "output_path": str(output_path),
