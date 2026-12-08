@@ -44,7 +44,7 @@ def write_capture(
     if journal is not None:
         journal.parent.mkdir(parents=True, exist_ok=True)
         with journal.open("a", encoding="utf-8") as handle:
-            handle.write(json.dumps(result, ensure_ascii=False, sort_keys=True) + "\\n")
+            handle.write(json.dumps(result, ensure_ascii=False, sort_keys=True) + "\n")
             handle.flush()
 
 
