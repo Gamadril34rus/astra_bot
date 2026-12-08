@@ -1,8 +1,9 @@
 """Read-only Traders Union technical-vote page adapter.
 
-The page renders its technical-analysis widget in JavaScript. We use a
-headless browser to click the visible 30m/1h controls and read the widget's
-data-* count elements. No orders or exchange calls are made here.
+The page renders its technical-analysis widget in JavaScript. A headless
+browser selects the visible 30m/1h controls and reads the published MA and
+technical-indicator tables. Capture timestamps are not provider candle times;
+no orders or exchange calls are made here.
 """
 from __future__ import annotations
 
@@ -182,6 +183,11 @@ def parse_dom_indicator_panel(
 
     if len(technical_indicators) != 13:
         raise ValueError("TU technical panel row count mismatch")
+    unknown_labels = [
+        row["source_label"] for row in technical_indicators if row["name"] is None
+    ]
+    if unknown_labels or seen_canonical != set(TECHNICAL_ROW_NAMES.values()):
+        raise ValueError(f"unknown_or_missing_TU_technical_rows:{unknown_labels!r}")
     forecast = str(payload.get("forecast") or "").strip()
     if not forecast:
         raise ValueError("missing_TU_forecast")
