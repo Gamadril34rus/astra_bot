@@ -278,6 +278,8 @@ def test_archive_workflow_guards_run_before_archive_import_or_download() -> None
 
     assert "INITIATOR: ${{ github.actor }}" in workflow
     assert "REPOSITORY_OWNER: ${{ github.repository_owner }}" in workflow
+    assert "Bootstrapping research branch from verified BingX archive artifact 13881448651" in workflow
+    assert "actions: read" in workflow
     assert 'BINGX_ARCHIVE_QPS: "0.6"' in workflow
     assert 'if [[ "$ARCHIVE_MODE" == "initial" && "$INITIATOR" != "$REPOSITORY_OWNER" ]]; then' in workflow
     assert 'if [[ "$ARCHIVE_MODE" == "daily" && ! -f data/bingx_usdm/manifest.json ]]; then' in workflow
@@ -333,6 +335,61 @@ async def test_initial_archive_skips_empty_pages_before_contract_listing(
         mode="initial",
         start_ms=0,
         now_ms=10 * interval,
+    )
+
+    assert report["first_open_time"] == 4 * interval
+    assert report["bar_count"] == 6
+    assert report["prelisting_empty_pages"] == 1
+    assert report["prelisting_bars_skipped"] == 4
+
+
+@pytest.mark.asyncio
+async def test_daily_new_timeframe_backfills_history_and_skips_prelisting_pages(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from decimal import Decimal
+    from types import SimpleNamespace
+
+    import scripts.archive_bingx_usdm_candles as archive
+
+    monkeypatch.setattr(archive, "ARCHIVE_DIR", tmp_path)
+    monkeypatch.setattr(archive, "PAGE_SIZE", 3)
+    interval = archive.TIMEFRAME_MS["5m"]
+
+    def candle(open_time: int):
+        return SimpleNamespace(
+            open_time=open_time,
+            open=Decimal("100"),
+            high=Decimal("102"),
+            low=Decimal("99"),
+            close=Decimal("101"),
+            volume=Decimal("10"),
+            quote_volume=Decimal("1000"),
+            trades_count=10,
+            taker_buy_volume=None,
+            taker_buy_quote_volume=None,
+        )
+
+    class FakeClient:
+        async def fetch_kline_page(
+            self, _symbol, _timeframe, *, start_time_ms, end_time_ms, limit
+        ):
+            if start_time_ms == 0:
+                return []
+            first = max(4 * interval, start_time_ms)
+            return [
+                candle(opened)
+                for opened in range(first, end_time_ms + 1, interval)
+                if start_time_ms <= opened <= end_time_ms
+            ][:limit]
+
+    report, _ = await archive._download_pair(
+        FakeClient(),
+        symbol="HYPE-USDT",
+        timeframe="5m",
+        mode="daily",
+        start_ms=0,
+        now_ms=10 * interval + 1,
     )
 
     assert report["first_open_time"] == 4 * interval
