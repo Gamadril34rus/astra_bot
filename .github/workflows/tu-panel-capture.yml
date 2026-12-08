@@ -27,7 +27,7 @@ jobs:
           PYTHONPATH: ${{ github.workspace }}
         run: |
           set -euo pipefail
-          python scripts/capture_tu_indicator_panels.py --output "$RUNNER_TEMP/tu-panel-capture.json"
+          python scripts/capture_tu_indicator_panels.py --no-journal --output "$RUNNER_TEMP/tu-panel-capture.json"
       - name: Write capture summary
         if: always()
         run: |
