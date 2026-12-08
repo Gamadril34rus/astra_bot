@@ -44,7 +44,13 @@
       "opened_at_ms": 1796719966129,
       "plan_qty": "1.04291816",
       "qty_ratio": 1.0,
-      "tp1": "47606.8032"
+      "tp1": "47606.8032",
+      "initial_stop_v1": true,
+      "tp_parity_v1": true,
+      "early_tp1": true,
+      "peak_low": "47820.3",
+      "be_earned": true,
+      "current_regime": "RANGE"
     },
     "HYPE-USDT|short": {
       "symbol": "HYPE-USDT",
@@ -63,8 +69,14 @@
       "opened_at_ms": 1796719972773,
       "plan_qty": "843.39788138",
       "qty_ratio": 1.0,
-      "tp1": "58.869012"
+      "tp1": "58.869012",
+      "initial_stop_v1": true,
+      "tp_parity_v1": true,
+      "early_tp1": true,
+      "peak_low": "59.166",
+      "be_earned": true,
+      "current_regime": "RANGE"
     }
   },
-  "ts": 1796719972.7738118
+  "ts": 1796720579.5415561
 }
