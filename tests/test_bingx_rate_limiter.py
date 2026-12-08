@@ -2,8 +2,9 @@ from __future__ import annotations
 
 import asyncio
 
-from astra_bot.adapters.bingx.client import BingXClient
 import pytest
+
+from astra_bot.adapters.bingx.client import BingXClient
 
 
 @pytest.mark.asyncio
