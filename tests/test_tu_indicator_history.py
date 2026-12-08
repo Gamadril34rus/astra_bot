@@ -9,7 +9,7 @@ from astra_bot.research.tu_indicator_history import (
     calculate_indicator_history,
     history_metadata,
 )
-from astra_bot.research.tu_indicator_reconstruction import calculate_indicators
+from astra_bot.research.tu_indicator_reconstruction import build_tu_panel, calculate_indicators
 
 
 def make_candles(count: int = 1_100) -> list[dict[str, object]]:
@@ -62,7 +62,7 @@ def test_history_excludes_unclosed_candles_at_decision_time() -> None:
     decision = candles[-2]["close_time"]
     history = calculate_indicator_history(candles, decision_time=decision)
     assert len(history) == len(candles) - 1
-    assert history["close_time_utc"].iloc[-1] == decision
+    assert history["close_time_utc"].iloc[-1] == pd.Timestamp(decision).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
 
 
 def test_history_is_causal_future_candles_do_not_change_prior_rows() -> None:
@@ -90,3 +90,19 @@ def test_history_metadata_never_claims_tu_calibration() -> None:
     assert metadata["indicator_status_columns"] == 27
     assert metadata["status_calibrated"] is False
     assert metadata["entry_eligible"] is False
+
+
+def test_tu_panel_projection_matches_existing_snapshot_for_last_bar() -> None:
+    candles = make_candles()
+    history = calculate_indicator_history(candles)
+    snapshot = calculate_indicators(candles)
+    panel = build_tu_panel(snapshot)
+    for row in panel["technical_indicators"]:
+        assert history[f"tu_status__{row['name']}"].iloc[-1] == row["status"], row["name"]
+    assert history["tu_status_calibrated"].eq(False).all()
+    assert history["entry_eligible"].eq(False).all()
+
+
+def test_history_has_thirteen_tu_status_series() -> None:
+    history = calculate_indicator_history(make_candles(120))
+    assert sum(column.startswith("tu_status__") for column in history.columns) == 13
