@@ -26,6 +26,7 @@ on:
     - cron: "17 2 * * *"
 
 permissions:
+  actions: read
   contents: write
 
 concurrency:
@@ -53,11 +54,27 @@ jobs:
           ARCHIVE_TIMEFRAMES: ${{ inputs.timeframes || '' }}
           INITIATOR: ${{ github.actor }}
           REPOSITORY_OWNER: ${{ github.repository_owner }}
+          TARGET_BRANCH: ${{ github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
           BINGX_ARCHIVE_QPS: "0.6"
         run: |
           set -euo pipefail
           if [[ -z "$ARCHIVE_MODE" ]]; then
             if [[ -f data/bingx_usdm/manifest.json ]]; then
+              ARCHIVE_MODE=daily
+            elif [[ "$TARGET_BRANCH" == "research/tu-indicator-reconstruction" ]]; then
+              echo "Bootstrapping research branch from verified BingX archive artifact 13881448651"
+              archive_zip="$RUNNER_TEMP/bingx-candles-seed.zip"
+              curl --fail --location --retry 3 \
+                -H "Authorization: Bearer $GH_TOKEN" \
+                -H "Accept: application/vnd.github+json" \
+                "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/13881448651/zip" \
+                --output "$archive_zip"
+              mkdir -p "$RUNNER_TEMP/bingx-candles-seed"
+              unzip -q "$archive_zip" -d "$RUNNER_TEMP/bingx-candles-seed"
+              test -f "$RUNNER_TEMP/bingx-candles-seed/data/bingx_usdm/manifest.json"
+              mkdir -p data/bingx_usdm
+              cp -a "$RUNNER_TEMP/bingx-candles-seed/data/bingx_usdm/." data/bingx_usdm/
               ARCHIVE_MODE=daily
             else
               echo "::warning::No candle manifest exists; scheduled run is safely skipped before archive initialization or any BingX request."
