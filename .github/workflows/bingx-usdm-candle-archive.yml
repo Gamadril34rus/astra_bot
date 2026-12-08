@@ -89,6 +89,9 @@ jobs:
               exit 0
             fi
           fi
+          # The pinned 2026-11-11 artifact contains obsolete root-level funding files.
+          # The maintained funding archive lives under data/bingx_usdm/funding/ and is untouched.
+          rm -f data/bingx_usdm/funding_*USDT.csv data/bingx_usdm/funding_manifest.json
           if [[ "$ARCHIVE_MODE" == "daily" && ! -f data/bingx_usdm/manifest.json ]]; then
             echo "::error::Daily mode requires an existing manifest; run mode=initial as the repository owner first."
             exit 1
