@@ -37,7 +37,9 @@ The workflow explicitly sets `BINGX_ARCHIVE_QPS=0.6`. The downloader's local def
 remains 0.2 requests/second for manual/local runs unless the environment overrides it.
 
 1. A scheduled run is strictly incremental. If the manifest exists, it appends
-   only missing closed bars using the timeframe set recorded in the manifest.
+   only missing closed bars using the timeframe set recorded in the manifest,
+   plus required native research intervals introduced later. The 5m interval is
+   now added automatically even when an older manifest predates 5m coverage.
 2. If the manifest is absent, the scheduled run exits before archive import or
    any BingX request. It never infers permission for a full historical backfill
    from an empty archive. A manual mode=daily dispatch without a manifest is
@@ -46,8 +48,9 @@ remains 0.2 requests/second for manual/local runs unless the environment overrid
    mode=initial by the repository owner. The workflow compares github.actor with
    github.repository_owner and rejects every other initiator before the downloader.
 4. The initial default timeframe set is 5m/15m/30m/1h/4h/1d/1w; a manual initial
-   dispatch can explicitly add 1m. Later daily runs inherit the timeframe set
-   recorded in the manifest unless explicitly overridden.
+   dispatch can explicitly add 1m. Daily runs preserve every timeframe recorded
+   in the manifest and add native 5m if it is absent. 5m is fetched directly from
+   BingX; it is never synthesized from 15m candles.
 5. If the manifest reports gaps or a data conflict, investigate and plan a
    controlled repair separately. Daily mode does not rewrite old bars or hide
    missing intervals.
