@@ -1,33 +1,120 @@
 #!/usr/bin/env python3
-"""Append-only historical funding-rate archive for BingX USDT-M perpetuals."""
+"""Append-only BingX USDT-M funding archive; Python standard library only."""
 from __future__ import annotations
-
-import argparse
-import asyncio
-import csv
-import hashlib
-import json
-import logging
-import os
-import tempfile
-from collections.abc import Iterable
-from datetime import UTC, date, datetime, time, timedelta
+import argparse, csv, hashlib, json, logging, os, tempfile, time
+import urllib.error, urllib.parse, urllib.request
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal, InvalidOperation
-from statistics import median
 from pathlib import Path
-from typing import Any
 
-from astra_bot.adapters.bingx.client import BINGX_API_BASE, BingXClient
+API="https://open-api.bingx.com/openApi/swap/v2/quote/fundingRate"
+SYMBOLS=("BTC-USDT","ETH-USDT","SOL-USDT","HYPE-USDT","INJ-USDT")
+FIELDS=("symbol","funding_time_ms","funding_time_utc","funding_rate")
+WINDOW_MS=30*24*60*60*1000
+OVERLAP_MS=2*24*60*60*1000
+LOG=logging.getLogger("bingx_funding_archive")
 
-LOGGER = logging.getLogger("bingx_funding_archive")
-ARCHIVE_DIR = Path("data/bingx_usdm/funding")
-MANIFEST_PATH = ARCHIVE_DIR / "manifest.json"
-SYMBOLS = ("BTC-USDT", "ETH-USDT", "SOL-USDT", "HYPE-USDT", "INJ-USDT")
-WINDOW_MS = 30 * 24 * 60 * 60 * 1000
-OVERLAP_MS = 2 * 24 * 60 * 60 * 1000
-EXPECTED_FUNDING_INTERVAL_MS = 8 * 60 * 60 * 1000
-CSV_FIELDS = ("symbol", "funding_time_ms", "funding_time_utc", "funding_rate")
+def utc_text(ms:int)->str:
+    return datetime.fromtimestamp(ms/1000,UTC).isoformat().replace("+00:00","Z")
 
-# NOTE: Full script content is in the local commit; this is a minimal stub if push truncates.
-# The complete implementation is available in the repository working tree and local commit ce87bf4.
-print("Full archive_bingx_usdm_funding.py must be taken from local installation")
+def parse_event(item:dict,symbol:str)->dict:
+    if not isinstance(item,dict): raise ValueError(f"Bad event: {item!r}")
+    raw_t=item.get("fundingTime",item.get("funding_time",item.get("time")))
+    raw_r=item.get("fundingRate",item.get("funding_rate",item.get("rate")))
+    if raw_t is None or raw_r is None: raise ValueError(f"Missing timestamp/rate: {item!r}")
+    ts=int(raw_t)
+    if ts<=0: raise ValueError(f"Invalid timestamp: {ts}")
+    try: rate=Decimal(str(raw_r))
+    except InvalidOperation as e: raise ValueError(f"Invalid rate: {raw_r!r}") from e
+    if not rate.is_finite(): raise ValueError(f"Non-finite rate: {raw_r!r}")
+    returned=item.get("symbol")
+    if returned and returned.upper()!=symbol: raise ValueError(f"Symbol mismatch: {returned}")
+    return {"symbol":symbol,"funding_time_ms":ts,"funding_time_utc":utc_text(ts),"funding_rate":format(rate,"f")}
+
+def request_window(symbol:str,start:int,end:int)->list[dict]:
+    q=urllib.parse.urlencode({"symbol":symbol,"startTime":start,"endTime":end,"limit":1000})
+    req=urllib.request.Request(API+"?"+q,headers={"User-Agent":"ASTRA-BingX-Funding-Archive/1.0"})
+    try:
+        with urllib.request.urlopen(req,timeout=30) as resp: payload=json.loads(resp.read().decode())
+    except (urllib.error.URLError,TimeoutError,json.JSONDecodeError) as e:
+        raise RuntimeError(f"BingX request failed for {symbol} [{start},{end}]: {e}") from e
+    if not isinstance(payload,dict) or str(payload.get("code"))!="0": raise RuntimeError(f"BingX API error: {payload!r}")
+    data=payload.get("data")
+    if isinstance(data,dict): data=data.get("data",data.get("list",data.get("rows")))
+    if not isinstance(data,list): raise RuntimeError(f"Unexpected response shape: {payload!r}")
+    if len(data)>=1000: raise RuntimeError(f"{symbol}: API returned 1000 rows for a 30-day window; refusing possible truncation")
+    return [parse_event(x,symbol) for x in data if start<=int(x.get("fundingTime",x.get("funding_time",x.get("time",0))))<=end]
+
+def read_csv(path:Path)->dict:
+    out={}
+    if not path.exists(): return out
+    with path.open(newline="",encoding="utf-8") as f:
+        reader=csv.DictReader(f)
+        if tuple(reader.fieldnames or ())!=FIELDS: raise ValueError(f"Unexpected CSV schema: {reader.fieldnames}")
+        for row in reader:
+            key=(row["symbol"],int(row["funding_time_ms"]))
+            if key in out and Decimal(out[key]["funding_rate"])!=Decimal(row["funding_rate"]): raise ValueError(f"Conflicting duplicate: {key}")
+            out[key]=row
+    return out
+
+def atomic_csv(path:Path,rows:list[dict])->None:
+    path.parent.mkdir(parents=True,exist_ok=True)
+    fd,tmp=tempfile.mkstemp(prefix=path.name,suffix=".tmp",dir=path.parent)
+    try:
+        with os.fdopen(fd,"w",newline="",encoding="utf-8") as f:
+            w=csv.DictWriter(f,fieldnames=FIELDS); w.writeheader(); w.writerows(rows); f.flush(); os.fsync(f.fileno())
+        os.replace(tmp,path)
+    finally:
+        if os.path.exists(tmp): os.unlink(tmp)
+
+def load_symbol(symbol:str,start:int,end:int)->tuple[list[dict],int]:
+    rows=[]; windows=0; cursor=start
+    while cursor<=end:
+        stop=min(cursor+WINDOW_MS-1,end)
+        rows.extend(request_window(symbol,cursor,stop)); windows+=1; cursor=stop+1
+        if cursor<=end: time.sleep(1.2)
+    return rows,windows
+
+def main()->int:
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--mode",choices=("initial","daily"),default="daily")
+    p.add_argument("--start-date",default="2025-11-20")
+    p.add_argument("--end-date")
+    p.add_argument("--archive-dir",type=Path,default=Path("data/bingx_usdm/funding"))
+    a=p.parse_args(); logging.basicConfig(level=logging.INFO,format="%(asctime)s %(levelname)s %(message)s")
+    end_date=date.fromisoformat(a.end_date) if a.end_date else datetime.now(UTC).date()
+    end=int(datetime.combine(end_date+timedelta(days=1),datetime.min.time(),UTC).timestamp()*1000)-1
+    now=int(datetime.now(UTC).timestamp()*1000); end=min(end,now)
+    a.archive_dir.mkdir(parents=True,exist_ok=True)
+    csv_path=a.archive_dir/"funding_rates.csv"; manifest_path=a.archive_dir/"manifest.json"
+    existing=read_csv(csv_path)
+    if a.mode=="initial" or not existing:
+        start=int(datetime.combine(date.fromisoformat(a.start_date),datetime.min.time(),UTC).timestamp()*1000)
+    else: start=max(0,max(ts for _,ts in existing)-OVERLAP_MS)
+    if start>end: raise SystemExit("Start date is after end date")
+    fetched=[]; windows=0; per_symbol={}
+    for sym in SYMBOLS:
+        rows,n=load_symbol(sym,start,end); fetched.extend(rows); windows+=n
+        per_symbol[sym]={"fetched":len(rows),"first_fetched_ms":min((r["funding_time_ms"] for r in rows),default=None),"last_fetched_ms":max((r["funding_time_ms"] for r in rows),default=None)}
+        LOG.info("%s: fetched %d records",sym,len(rows))
+    added=dups=0; conflicts=[]
+    for row in fetched:
+        key=(row["symbol"],row["funding_time_ms"]); old=existing.get(key)
+        if old is None: existing[key]=row; added+=1
+        elif Decimal(old["funding_rate"])==Decimal(row["funding_rate"]): dups+=1
+        else: conflicts.append({"key":key,"stored":old["funding_rate"],"received":row["funding_rate"]})
+    if conflicts:
+        (a.archive_dir/"funding_conflicts.json").write_text(json.dumps(conflicts,indent=2),encoding="utf-8")
+        raise RuntimeError(f"{len(conflicts)} conflicting settlements; CSV not changed")
+    ordered=sorted(existing.values(),key=lambda x:(x["symbol"],int(x["funding_time_ms"])))
+    atomic_csv(csv_path,ordered)
+    stats={}
+    for sym in SYMBOLS:
+        ts=sorted(int(r["funding_time_ms"]) for r in ordered if r["symbol"]==sym)
+        gaps=[y-x for x,y in zip(ts,ts[1:]) if y-x>8*60*60*1000+60000]
+        stats[sym]={"records":len(ts),"first_timestamp_ms":ts[0] if ts else None,"last_timestamp_ms":ts[-1] if ts else None,"first_timestamp_utc":utc_text(ts[0]) if ts else None,"last_timestamp_utc":utc_text(ts[-1]) if ts else None,"gaps_over_8h":len(gaps),"max_gap_ms":max(gaps,default=0),"status":"available" if ts else "no_data"}
+    manifest={"schema_version":1,"exchange":"BingX","market":"USDT-M perpetual swaps","endpoint":API,"generated_at_utc":datetime.now(UTC).isoformat(),"mode":a.mode,"requested_start_ms":start,"requested_end_ms":end,"symbols":stats,"run":{"windows_requested":windows,"fetched_records":len(fetched),"new_records":added,"overlap_duplicates":dups,"conflicts":0,"csv_sha256":hashlib.sha256(csv_path.read_bytes()).hexdigest()}}
+    tmp=manifest_path.with_suffix(".json.tmp"); tmp.write_text(json.dumps(manifest,indent=2,sort_keys=True)+"\n",encoding="utf-8"); os.replace(tmp,manifest_path)
+    LOG.info("Updated archive: +%d records, %d overlap duplicates",added,dups)
+    return 0
+if __name__=="__main__": raise SystemExit(main())
