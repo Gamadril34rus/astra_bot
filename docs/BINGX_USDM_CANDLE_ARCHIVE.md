@@ -16,10 +16,13 @@ BingXClient. It is perpetual-futures OHLCV, not Binance spot candles.
   config, not the active Zeus decision timeframe tuple, and multiplies history
   size/API cost substantially. 3m and other exchange intervals are not in the
   active strategy config.
-- Initial history request starts at 2021-01-01 UTC. Empty pages before a contract's
-  listing are recorded and skipped; the first non-empty page must be a contiguous
-  suffix, and every later page must be complete. The actual first bar is the
-  earliest bar BingX returns for each contract.
+- Initial history request starts at 2021-01-01 UTC. Empty pages are skipped only
+  while their entire requested range is before the verified contract listing
+  timestamp. The first page crossing listing must contain every expected candle
+  from listing onward; every later page must be complete. An empty page or missing
+  candle after listing is treated as unavailable/incomplete BingX history and fails
+  closed. The manifest records the verified launch and first listed candle times.
+  The earliest returned candle is not automatically proof of complete history.
 - Native weekly bars are aligned to Monday 00:00 UTC. The archive cursor and replay
   validator use that explicit weekly anchor rather than Unix-epoch multiples.
 - Only closed candles are written. The current still-open candle is excluded.
@@ -42,8 +45,10 @@ downloader explicitly starts a daily incremental archive run. If the branch has 
 committed manifest yet, the workflow first seeds it from the verified historical
 BingX artifact `13881448651`. Existing symbol/timeframe files are updated
 incrementally; each newly introduced native 5m symbol/timeframe is backfilled from
-the configured start date through the latest closed candle, including pre-listing
-handling. This does not re-download the existing 15m/1h history. The pinned artifact
+the configured start date through the latest closed candle. Only the known
+pre-listing portion may be skipped; any unavailable history after listing stops the
+archive instead of being silently labeled pre-listing. This does not re-download
+the existing 15m/1h history. The pinned artifact
 is a known BingX USDT-M candle archive; its bundled legacy funding data must not be used.
 For later manual refreshes without a code change, the repository owner can use
 **Actions → BingX USDT-M candle archive → Run workflow**, select this branch, and
