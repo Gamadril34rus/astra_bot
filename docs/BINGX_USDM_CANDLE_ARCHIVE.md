@@ -82,3 +82,8 @@ has no trading, account, order, or position permissions.
 ### Legacy 5m archive validation
 
 If a daily run finds an existing native 5m CSV whose manifest coverage lacks the verified contract-launch and first-listed-candle timestamps, it performs a full-history rebuild from the configured archive start. This handles a file created by an older queued workflow before strict post-listing checks were deployed. The rebuild fails closed on any missing post-listing candle; it does not silently retain or bless an incomplete legacy 5m series. Existing verified 15m/1h series remain incremental.
+
+
+### Pre-listing request optimization
+
+For a new or fully rebuilt series, the downloader now advances its first request directly to the first aligned candle at or after the verified contract launch timestamp. It records the skipped pre-listing bar count without issuing empty API requests for dates when the contract did not exist. Missing candles from the first listed candle onward still fail closed.
