@@ -50,10 +50,16 @@ def read_15m_csv(path: Path) -> tuple[list[dict[str, str]], str]:
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
     with path.open("r", encoding="utf-8", newline="") as handle:
         reader = csv.DictReader(handle)
-        missing = set(CSV_FIELDS) - set(reader.fieldnames or ())
+        required = set(CSV_FIELDS) - {"taker_buy_volume", "taker_buy_quote_volume"}
+        missing = required - set(reader.fieldnames or ())
         if missing:
             raise ValueError(f"source_missing_columns:{','.join(sorted(missing))}")
-        rows = [dict(row) for row in reader]
+        rows = []
+        for raw in reader:
+            row = dict(raw)
+            row.setdefault("taker_buy_volume", "")
+            row.setdefault("taker_buy_quote_volume", "")
+            rows.append(row)
     if not rows:
         raise ValueError(f"empty_source_archive:{path}")
     seen: set[int] = set()
