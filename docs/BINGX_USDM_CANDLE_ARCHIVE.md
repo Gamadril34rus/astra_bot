@@ -6,7 +6,7 @@ BingXClient. It is perpetual-futures OHLCV, not Binance spot candles.
 ## Scope
 
 - Symbols: BTC-USDT, ETH-USDT, SOL-USDT, HYPE-USDT, INJ-USDT.
-- Default archive timeframes: 5m, 15m, 1h, 4h, 1d. This is the downloader's
+- Default archive timeframes: 5m, 15m, 30m, 1h, 4h, 1d, 1w. This is the downloader's
   historical research coverage set, not the active live signal stack. The current
   live VST feed uses closed 4h candles for `channel_boundary`; `multi_top_breakdown`
   evaluates 4h structure and falls back to 1h when 4h is silent. Do not interpret
@@ -16,17 +16,25 @@ BingXClient. It is perpetual-futures OHLCV, not Binance spot candles.
   config, not the active Zeus decision timeframe tuple, and multiplies history
   size/API cost substantially. 3m and other exchange intervals are not in the
   active strategy config.
-- Initial history request starts at 2021-01-01 UTC. The actual first bar is the
+- Initial history request starts at 2021-01-01 UTC. Empty pages before a contract's
+  listing are recorded and skipped; the first non-empty page must be a contiguous
+  suffix, and every later page must be complete. The actual first bar is the
   earliest bar BingX returns for each contract.
+- Native weekly bars are aligned to Monday 00:00 UTC. The archive cursor and replay
+  validator use that explicit weekly anchor rather than Unix-epoch multiples.
 - Only closed candles are written. The current still-open candle is excluded.
 - CSV rows are keyed by candle open_time (milliseconds UTC) and kept in ascending
   order. Existing values are immutable; a changed value for an existing timestamp
   is a hard error, not a silent overwrite.
 - The manifest records actual coverage, last closed bar, gaps, and API page counts.
+- The initial default set is intentionally paced at 0.6 requests/second (`BINGX_ARCHIVE_QPS`), below the documented 1 request/second kline endpoint limit. With 500 bars/page and a 2021-01-01 start, the seven-timeframe, five-symbol default set is approximately 10,035 pages / 4 hours 39 minutes as of 2026-12-05; the workflow timeout is 6 hours. Actual runtime depends on listing dates, response latency, and cooldown retries. Sources: [BingX API kline reference](https://github.com/BingX-API/api-ai-skills/blob/main/skills/swap-market/api-reference.md#6-kline--candlestick-data), [BingX API rate-limit update](https://bingx.com/en/support/articles/31103871611289-bingx-api-rate-limitini-y%C3%BCkseltiyor).
 
 ## Operation
 
 Workflow: .github/workflows/bingx-usdm-candle-archive.yml
+
+The workflow explicitly sets `BINGX_ARCHIVE_QPS=0.6`. The downloader's local default
+remains 0.2 requests/second for manual/local runs unless the environment overrides it.
 
 1. A scheduled run is strictly incremental. If the manifest exists, it appends
    only missing closed bars using the timeframe set recorded in the manifest.
@@ -37,7 +45,7 @@ Workflow: .github/workflows/bingx-usdm-candle-archive.yml
 3. A full initial archive requires an explicit workflow_dispatch with
    mode=initial by the repository owner. The workflow compares github.actor with
    github.repository_owner and rejects every other initiator before the downloader.
-4. The initial default timeframe set is 5m/15m/1h/4h/1d; a manual initial
+4. The initial default timeframe set is 5m/15m/30m/1h/4h/1d/1w; a manual initial
    dispatch can explicitly add 1m. Later daily runs inherit the timeframe set
    recorded in the manifest unless explicitly overridden.
 5. If the manifest reports gaps or a data conflict, investigate and plan a

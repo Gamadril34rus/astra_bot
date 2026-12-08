@@ -24,7 +24,7 @@ LOGGER = logging.getLogger("bingx_candle_archive")
 ARCHIVE_DIR = Path("data/bingx_usdm")
 MANIFEST_PATH = ARCHIVE_DIR / "manifest.json"
 SYMBOLS = ("BTC-USDT", "ETH-USDT", "SOL-USDT", "HYPE-USDT", "INJ-USDT")
-DEFAULT_TIMEFRAMES = ("5m", "15m", "1h", "4h", "1d")
+DEFAULT_TIMEFRAMES = ("5m", "15m", "30m", "1h", "4h", "1d", "1w")
 TIMEFRAME_MS = {
     "1m": 60_000,
     "5m": 5 * 60_000,
@@ -33,8 +33,9 @@ TIMEFRAME_MS = {
     "1h": 60 * 60_000,
     "4h": 4 * 60 * 60_000,
     "1d": 24 * 60 * 60_000,
+    "1w": 7 * 24 * 60 * 60_000,
 }
-PAGE_SIZE = 500
+PAGE_SIZE = 1440
 COOLDOWN_DELAYS = (300.0, 300.0, 300.0)
 CSV_FIELDS = (
     "open_time",
@@ -290,10 +291,21 @@ async def _download_pair(
     else:
         floor_ms = start_ms
 
-    cursor_start = ((floor_ms + interval_ms - 1) // interval_ms) * interval_ms
-    last_closed_open = (now_ms // interval_ms) * interval_ms - interval_ms
+    alignment_offset = 4 * 24 * 60 * 60 * 1000 if timeframe == "1w" else 0
+    cursor_start = (
+        ((floor_ms - alignment_offset + interval_ms - 1) // interval_ms)
+        * interval_ms
+        + alignment_offset
+    )
+    last_closed_open = (
+        ((now_ms - alignment_offset) // interval_ms) * interval_ms
+        + alignment_offset
+        - interval_ms
+    )
     incoming: dict[int, dict[str, str]] = {}
     pages = 0
+    prelisting_empty_pages = 0
+    prelisting_bars_skipped = 0
 
     while cursor_start <= last_closed_open:
         page_last_open = min(
@@ -321,14 +333,39 @@ async def _download_pair(
             and int(candle.open_time) + interval_ms <= now_ms
         )
         if actual_times != expected_times:
-            missing = sorted(set(expected_times) - set(actual_times))
-            duplicates = len(actual_times) != len(set(actual_times))
-            raise RuntimeError(
-                f"incomplete BingX candle range for {symbol} {timeframe}: "
-                f"start={cursor_start} end={page_last_open} "
-                f"expected={len(expected_times)} actual={len(actual_times)} "
-                f"missing_sample={missing[:5]} duplicates={duplicates}"
-            )
+            # Contracts launched after the requested archive start return valid
+            # empty pages before listing. Accept only a contiguous suffix on the
+            # first non-empty page; every later page must be complete.
+            if mode == "initial" and not incoming and not actual_times:
+                prelisting_empty_pages += 1
+                prelisting_bars_skipped += len(expected_times)
+                cursor_start = page_last_open + interval_ms
+                continue
+            if mode == "initial" and not incoming and actual_times:
+                first_index = (
+                    expected_times.index(actual_times[0])
+                    if actual_times[0] in expected_times else -1
+                )
+                if first_index >= 0 and actual_times == expected_times[first_index:]:
+                    prelisting_bars_skipped += first_index
+                else:
+                    missing = sorted(set(expected_times) - set(actual_times))
+                    duplicates = len(actual_times) != len(set(actual_times))
+                    raise RuntimeError(
+                        f"incomplete BingX candle range for {symbol} {timeframe}: "
+                        f"start={cursor_start} end={page_last_open} "
+                        f"expected={len(expected_times)} actual={len(actual_times)} "
+                        f"missing_sample={missing[:5]} duplicates={duplicates}"
+                    )
+            else:
+                missing = sorted(set(expected_times) - set(actual_times))
+                duplicates = len(actual_times) != len(set(actual_times))
+                raise RuntimeError(
+                    f"incomplete BingX candle range for {symbol} {timeframe}: "
+                    f"start={cursor_start} end={page_last_open} "
+                    f"expected={len(expected_times)} actual={len(actual_times)} "
+                    f"missing_sample={missing[:5]} duplicates={duplicates}"
+                )
 
         for candle in page:
             open_time = int(candle.open_time)
@@ -345,8 +382,10 @@ async def _download_pair(
 
         cursor_start = page_last_open + interval_ms
 
-    if not existing and not incoming:
-        raise RuntimeError(f"BingX returned no closed candles for {symbol} {timeframe}")
+    if not incoming:
+        raise RuntimeError(
+            f"BingX returned no closed candles for {symbol} {timeframe} mode={mode}"
+        )
 
     conflicts: list[dict[str, Any]] = []
     merged = _merge_rows(existing, incoming, conflicts=conflicts)
@@ -366,6 +405,8 @@ async def _download_pair(
             "immutable_conflicts_detected": len(conflicts),
             "immutable_conflicts_newly_recorded": conflicts_recorded,
             "pages_requested": pages,
+            "prelisting_empty_pages": prelisting_empty_pages,
+            "prelisting_bars_skipped": prelisting_bars_skipped,
             "optional_fields_refresh": refresh_optional_fields,
         }
     )
