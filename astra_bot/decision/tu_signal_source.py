@@ -108,7 +108,7 @@ def _parse_panel_status(value: Any, *, field: str) -> str:
 
 
 def _canonical_technical_name(label: str) -> str | None:
-    base = re.sub(r"\\s*\\([^)]*\\)\\s*$", "", label).strip().lower()
+    base = re.sub(r"\s*\([^)]*\)\s*$", "", label).strip().lower()
     return TECHNICAL_ROW_NAMES.get(base)
 
 
