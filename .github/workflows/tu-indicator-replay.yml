@@ -88,6 +88,34 @@ jobs:
         run: |
           set -euo pipefail
           python scripts/replay_tu_indicator_history.py --archive-dir data/bingx_usdm --output-dir data/bingx_usdm/indicator_history --manifest data/bingx_usdm/indicator_history_manifest.json --timeframes "15m,30m,1h,4h,1d"
+      - name: Verify historical replay outputs and manifest hashes
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib
+          import json
+          from pathlib import Path
+
+          manifest = json.loads(Path("data/bingx_usdm/indicator_history_manifest.json").read_text())
+          assert manifest["result_count"] == 25, manifest["result_count"]
+          assert manifest["total_historical_bars"] > 0
+          assert manifest["provider_parity_verified"] is False
+          assert manifest["status_calibrated"] is False
+          assert manifest["entry_eligible"] is False
+          for key, item in manifest["results"].items():
+              path = Path(item["output_path"])
+              assert path.is_file(), (key, path)
+              assert hashlib.sha256(path.read_bytes()).hexdigest() == item["output_sha256"], key
+              assert item["tu_status_columns"] == 25, key
+              assert item["entry_eligible"] is False, key
+          print(json.dumps({
+              "datasets": manifest["result_count"],
+              "historical_bars": manifest["total_historical_bars"],
+              "entry_eligible": manifest["entry_eligible"],
+          }))
+          PY
       - name: Replay available BingX archive
         env:
           PYTHONPATH: ${{ github.workspace }}
