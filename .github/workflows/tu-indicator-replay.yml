@@ -132,6 +132,7 @@ jobs:
           import json
           from pathlib import Path
           report = json.loads(Path("data/bingx_usdm/tu_indicator_replay.json").read_text())
+          history = json.loads(Path("data/bingx_usdm/indicator_history_manifest.json").read_text())
           lines = [
               "# TU indicator replay (research only)",
               "",
@@ -140,6 +141,9 @@ jobs:
               f"- Raw indicator rows: {report['result_count'] * report['indicator_rows_per_result']}",
               "- Official TU parity: not verified",
               "- Trading eligibility: disabled; this workflow does not modify signal routing.",
+              f"- Per-candle historical replay: {history['total_historical_bars']:,} closed bars across {history['result_count']} symbol/timeframe datasets.",
+              "- Historical calculations: 27 raw indicator values/statuses plus 25 TU panel status series per bar.",
+              "- TU provider parity and entry eligibility: false.",
               "",
               "| Symbol / timeframe | Bars | First open (UTC) | Last open (UTC) | Gaps | EMA200 warm-up | TU status calibrated |",
               "|---|---:|---|---|---:|---|---|",
