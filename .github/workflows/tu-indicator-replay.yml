@@ -48,6 +48,13 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install 'numpy>=2.4.6,<3' 'pandas>=3.1.0'
+      - name: Test vectorized historical indicator replay
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+        run: |
+          set -euo pipefail
+          pip install pytest
+          python -m pytest -q tests/test_tu_indicator_history.py
       - name: Download archived BingX candle artifact
         env:
           GH_TOKEN: ${{ github.token }}
