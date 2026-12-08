@@ -72,9 +72,17 @@ jobs:
                 --output "$archive_zip"
               mkdir -p "$RUNNER_TEMP/bingx-candles-seed"
               unzip -q "$archive_zip" -d "$RUNNER_TEMP/bingx-candles-seed"
-              test -f "$RUNNER_TEMP/bingx-candles-seed/data/bingx_usdm/manifest.json"
+              seed_dir="$RUNNER_TEMP/bingx-candles-seed/data/bingx_usdm"
+              test -f "$seed_dir/manifest.json"
               mkdir -p data/bingx_usdm
-              cp -a "$RUNNER_TEMP/bingx-candles-seed/data/bingx_usdm/." data/bingx_usdm/
+              cp "$seed_dir/manifest.json" data/bingx_usdm/manifest.json
+              for symbol in BTCUSDT ETHUSDT SOLUSDT HYPEUSDT INJUSDT; do
+                for timeframe in 15m 1h; do
+                  source_file="$seed_dir/${symbol}_${timeframe}.csv"
+                  test -f "$source_file"
+                  cp "$source_file" data/bingx_usdm/
+                done
+              done
               ARCHIVE_MODE=daily
             else
               echo "::warning::No candle manifest exists; scheduled run is safely skipped before archive initialization or any BingX request."
