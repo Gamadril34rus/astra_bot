@@ -68,3 +68,40 @@ def test_load_symbol_retries_null_wide_window_as_seven_day_chunks(monkeypatch):
     assert windows == 3
     assert len(calls) == 3
     assert all(end - begin + 1 <= 7 * 24 * 60 * 60 * 1000 for begin, end in calls[1:])
+
+
+def test_funding_gap_stats_uses_four_hour_hype_cadence():
+    interval = 4 * 60 * 60 * 1000
+    start = 1_760_000_000_000
+    stats = module.funding_gap_stats(
+        "HYPE-USDT",
+        [start + 2 * interval, start, start + interval],
+    )
+    assert stats["expected_interval_ms"] == interval
+    assert stats["gaps_over_expected_interval"] == 0
+    assert stats["gaps_over_8h"] == 0
+    assert stats["records"] == 3
+
+
+def test_funding_gap_stats_flags_missing_hype_settlement():
+    interval = 4 * 60 * 60 * 1000
+    start = 1_760_000_000_000
+    stats = module.funding_gap_stats(
+        "HYPE-USDT",
+        [start, start + 2 * interval],
+    )
+    assert stats["gaps_over_expected_interval"] == 1
+    assert stats["max_gap_over_expected_interval_ms"] == 2 * interval
+    # Keep the old 8h field for existing manifest consumers.
+    assert stats["gaps_over_8h"] == 0
+
+
+def test_eight_hour_symbols_keep_eight_hour_funding_cadence():
+    interval = 8 * 60 * 60 * 1000
+    start = 1_760_000_000_000
+    stats = module.funding_gap_stats(
+        "BTC-USDT",
+        [start, start + 2 * interval],
+    )
+    assert stats["expected_interval_ms"] == interval
+    assert stats["gaps_over_expected_interval"] == 1
