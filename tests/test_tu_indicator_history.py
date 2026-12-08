@@ -41,8 +41,8 @@ def test_history_has_one_row_per_closed_candle_and_all_indicator_columns() -> No
     assert sum(column.startswith("status__") for column in history.columns) == 27
     assert history["tu_status_calibrated"].eq(False).all()
     assert history["entry_eligible"].eq(False).all()
-    assert history["ema200_full_warmup_complete"].iloc[998] == False
-    assert history["ema200_full_warmup_complete"].iloc[999] == True
+    assert not bool(history["ema200_full_warmup_complete"].iloc[998])
+    assert bool(history["ema200_full_warmup_complete"].iloc[999])
     assert history.filter(like="tu_status__").notna().all().all()
 
 
