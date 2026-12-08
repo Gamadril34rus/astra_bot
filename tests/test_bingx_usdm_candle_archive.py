@@ -304,6 +304,7 @@ async def test_initial_archive_skips_empty_pages_before_contract_listing(
     monkeypatch.setattr(archive, "ARCHIVE_DIR", tmp_path)
     monkeypatch.setattr(archive, "PAGE_SIZE", 3)
     interval = archive.TIMEFRAME_MS["1d"]
+    monkeypatch.setitem(archive.CONTRACT_LAUNCH_TIME_MS, "HYPE-USDT", 4 * interval)
 
     def candle(open_time: int):
         return SimpleNamespace(
@@ -358,6 +359,7 @@ async def test_daily_new_timeframe_backfills_history_and_skips_prelisting_pages(
     monkeypatch.setattr(archive, "ARCHIVE_DIR", tmp_path)
     monkeypatch.setattr(archive, "PAGE_SIZE", 3)
     interval = archive.TIMEFRAME_MS["5m"]
+    monkeypatch.setitem(archive.CONTRACT_LAUNCH_TIME_MS, "HYPE-USDT", 4 * interval)
 
     def candle(open_time: int):
         return SimpleNamespace(
@@ -399,6 +401,34 @@ async def test_daily_new_timeframe_backfills_history_and_skips_prelisting_pages(
     assert report["bar_count"] == 6
     assert report["prelisting_empty_pages"] == 1
     assert report["prelisting_bars_skipped"] == 4
+
+
+@pytest.mark.asyncio
+async def test_new_archive_fails_on_empty_page_after_contract_listing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import scripts.archive_bingx_usdm_candles as archive
+
+    monkeypatch.setattr(archive, "ARCHIVE_DIR", tmp_path)
+    monkeypatch.setattr(archive, "PAGE_SIZE", 3)
+    interval = archive.TIMEFRAME_MS["5m"]
+    monkeypatch.setitem(archive.CONTRACT_LAUNCH_TIME_MS, "BTC-USDT", 0)
+
+    class EmptyClient:
+        async def fetch_kline_page(
+            self, _symbol, _timeframe, *, start_time_ms, end_time_ms, limit
+        ):
+            return []
+
+    with pytest.raises(RuntimeError, match="first_listed_open_ms"):
+        await archive._download_pair(
+            EmptyClient(),
+            symbol="BTC-USDT",
+            timeframe="5m",
+            mode="daily",
+            start_ms=0,
+            now_ms=4 * interval,
+        )
 
 
 @pytest.mark.asyncio
