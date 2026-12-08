@@ -116,8 +116,11 @@ def derive_rows(
         if len(rows) != expected_count or actual_times != expected_times:
             skipped += 1
             continue
-        def total(field: str) -> str:
-            values = [_decimal(row[field], field=field, allow_blank=True) for row in rows]
+        def total(field: str, bucket_rows: list[dict[str, str]] = rows) -> str:
+            values = [
+                _decimal(row[field], field=field, allow_blank=True)
+                for row in bucket_rows
+            ]
             if any(value is None for value in values):
                 return ""
             return format(sum(values, Decimal(0)), "f")
