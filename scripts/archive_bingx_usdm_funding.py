@@ -24,6 +24,14 @@ SYMBOLS = ("BTC-USDT", "ETH-USDT", "SOL-USDT", "HYPE-USDT", "INJ-USDT")
 FIELDS = ("symbol", "funding_time_ms", "funding_time_utc", "funding_rate")
 WINDOW_MS = 30 * 24 * 60 * 60 * 1000
 OVERLAP_MS = 2 * 24 * 60 * 60 * 1000
+FUNDING_INTERVAL_MS = {
+    "BTC-USDT": 8 * 60 * 60 * 1000,
+    "ETH-USDT": 8 * 60 * 60 * 1000,
+    "SOL-USDT": 8 * 60 * 60 * 1000,
+    "HYPE-USDT": 4 * 60 * 60 * 1000,
+    "INJ-USDT": 8 * 60 * 60 * 1000,
+}
+GAP_TOLERANCE_MS = 60_000
 LOG = logging.getLogger("bingx_funding_archive")
 
 
@@ -328,10 +336,15 @@ def main() -> int:
             for row in ordered
             if row["symbol"] == symbol
         )
-        gaps = [
-            right - left
-            for left, right in pairwise(timestamps)
-            if right - left > 8 * 60 * 60 * 1000 + 60_000
+        intervals = [right - left for left, right in pairwise(timestamps)]
+        legacy_gaps = [
+            interval for interval in intervals
+            if interval > 8 * 60 * 60 * 1000 + GAP_TOLERANCE_MS
+        ]
+        expected_interval = FUNDING_INTERVAL_MS[symbol]
+        expected_gaps = [
+            interval for interval in intervals
+            if interval > expected_interval + GAP_TOLERANCE_MS
         ]
         stats[symbol] = {
             "records": len(timestamps),
@@ -339,8 +352,11 @@ def main() -> int:
             "last_timestamp_ms": timestamps[-1] if timestamps else None,
             "first_timestamp_utc": utc_text(timestamps[0]) if timestamps else None,
             "last_timestamp_utc": utc_text(timestamps[-1]) if timestamps else None,
-            "gaps_over_8h": len(gaps),
-            "max_gap_ms": max(gaps, default=0),
+            "expected_interval_ms": expected_interval,
+            "gaps_over_expected_interval": len(expected_gaps),
+            "max_gap_over_expected_interval_ms": max(expected_gaps, default=0),
+            "gaps_over_8h": len(legacy_gaps),
+            "max_gap_ms": max(legacy_gaps, default=0),
             "status": "available" if timestamps else "no_data",
         }
 
