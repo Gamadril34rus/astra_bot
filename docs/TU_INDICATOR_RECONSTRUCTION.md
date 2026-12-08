@@ -305,3 +305,30 @@ This capture adds further counterexamples to simple provider-status mappings. Wi
 No provider-facing status rule is promoted from this observation. Keep uncertain rows `Unverified`, with `status_calibrated=false` and `entry_eligible=false`. The 30m selector and generic multi-timeframe overview do not expose separate timestamped 30m/1h numeric rows; no confluence is inferred.
 
 Source: https://tradersunion.com/ru/currencies/forecast/btc-usd/signals/
+
+
+## Higher-timeframe archive derivation (research only)
+
+The candle archive currently contains native BingX 15m and 1h candles for
+BTC-USDT, ETH-USDT, SOL-USDT, HYPE-USDT and INJ-USDT. The replay workflow now
+derives 30m, 4h and 1d bars from the 15m archive before calculating its
+latest-closed-candle snapshots.
+
+Derivation rules:
+
+- UTC-aligned buckets only: 2 × 15m = 30m, 16 × 15m = 4h, 96 × 15m = 1d.
+- Every constituent 15m candle must exist exactly once. Partial edge buckets
+  and buckets with missing constituents are omitted, never interpolated.
+- OHLC uses first open, maximum high, minimum low and last close. Volume,
+  quote volume and trade count are summed. Taker-buy volume is left blank if
+  any constituent value is unknown.
+- The derivation manifest records source/output SHA-256, source/derived bar
+  counts and skipped incomplete buckets. Derived files retain BingX source
+  provenance but are not native exchange downloads.
+- 5m cannot be derived from 15m. 1w is not synthesized because its exchange
+  boundary must be established independently.
+
+Important: the workflow still calculates only the latest closed state for each
+symbol/timeframe. It does not yet emit a per-candle historical indicator series
+or perform a strategy backtest. The TU provider parity gate remains closed:
+all TU rows are uncalibrated and entry-ineligible.
