@@ -37,6 +37,9 @@ TIMEFRAME_MS = {
 }
 PAGE_SIZE = 1440
 COOLDOWN_DELAYS = (300.0, 300.0, 300.0)
+# 5m must be fetched natively from BingX for the 1h-structure/5m-entry
+# research variant; it cannot be reconstructed from 15m candles.
+DAILY_REQUIRED_TIMEFRAMES = ("5m",)
 CSV_FIELDS = (
     "open_time",
     "open_time_utc",
@@ -482,7 +485,11 @@ def _resolve_timeframes(
         return tuple(item.strip() for item in requested.split(",") if item.strip())
     if mode == "daily" and manifest_path.exists():
         previous = json.loads(manifest_path.read_text(encoding="utf-8"))
-        return tuple(previous.get("timeframes") or DEFAULT_TIMEFRAMES)
+        configured = tuple(previous.get("timeframes") or DEFAULT_TIMEFRAMES)
+        # Keep the existing archive coverage and add required native research
+        # intervals introduced after the initial backfill. Preserve order and
+        # avoid duplicate API requests.
+        return tuple(dict.fromkeys((*configured, *DAILY_REQUIRED_TIMEFRAMES)))
     return DEFAULT_TIMEFRAMES
 
 
