@@ -126,6 +126,67 @@ jobs:
             --archive-dir data/bingx_usdm \
             --output data/bingx_usdm/tu_indicator_replay.json \
             --timeframes "$REQUESTED_TIMEFRAMES"
+      - name: Cross-check historical final bars against snapshot replay
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import csv
+          import gzip
+          import json
+          import math
+          from datetime import datetime
+          from pathlib import Path
+
+          root = Path("data/bingx_usdm")
+          snapshots = json.loads((root / "tu_indicator_replay.json").read_text())
+          raw_checks = 0
+          panel_checks = 0
+          for key, item in snapshots["results"].items():
+              symbol, timeframe = key.split(":")
+              history_path = root / "indicator_history" / (
+                  f"{symbol.replace('-', '')}_{timeframe}_indicator_history.csv.gz"
+              )
+              with gzip.open(history_path, "rt", encoding="utf-8", newline="") as handle:
+                  rows = csv.DictReader(handle)
+                  last = None
+                  for last in rows:
+                      pass
+              assert last is not None, key
+              history_close = datetime.fromisoformat(last["close_time_utc"].replace("Z", "+00:00"))
+              snapshot_close = datetime.fromisoformat(item["manifest"]["last_closed_candle_time_utc"])
+              assert history_close == snapshot_close, (key, history_close, snapshot_close)
+
+              raw = {row["name"]: row for row in item["indicators"]}
+              for name, expected in raw.items():
+                  actual_value = last[f"value__{name}"]
+                  if expected["value"] is None:
+                      assert actual_value == "", (key, name, actual_value)
+                  else:
+                      assert math.isclose(
+                          float(actual_value), float(expected["value"]),
+                          rel_tol=1e-10, abs_tol=1e-10,
+                      ), (key, name, expected["value"], actual_value)
+                  assert last[f"status__{name}"] == expected["status"], (
+                      key, name, expected["status"], last[f"status__{name}"]
+                  )
+                  raw_checks += 1
+
+              for group in ("moving_averages", "technical_indicators"):
+                  for expected in item["tu_panel"][group]:
+                      name = expected["name"]
+                      actual = last[f"tu_status__{name}"]
+                      assert actual == expected["status"], (
+                          key, name, expected["status"], actual
+                      )
+                      panel_checks += 1
+
+          print(json.dumps({
+              "snapshot_count": snapshots["result_count"],
+              "raw_indicator_checks": raw_checks,
+              "tu_panel_status_checks": panel_checks,
+              "mismatches": 0,
+          }))
+          PY
       - name: Write research summary
         run: |
           python - <<'PY'
