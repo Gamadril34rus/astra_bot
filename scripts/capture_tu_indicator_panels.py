@@ -7,7 +7,6 @@ import asyncio
 import json
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
 
 from astra_bot.decision.tu_signal_source import TU_SLUGS, poll_tu_indicator_panels
 
