@@ -100,3 +100,17 @@ def test_write_csv_roundtrip_and_hash(tmp_path: Path) -> None:
     with path.open("r", encoding="utf-8", newline="") as handle:
         loaded_rows = list(csv.DictReader(handle))
     assert loaded_rows == rows
+
+
+def test_read_15m_accepts_legacy_archive_without_taker_buy_columns(tmp_path: Path) -> None:
+    path = tmp_path / "BTCUSDT_15m.csv"
+    row = source_row(0, 0)
+    row.pop("taker_buy_volume")
+    row.pop("taker_buy_quote_volume")
+    with path.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=list(row))
+        writer.writeheader()
+        writer.writerow(row)
+    loaded, _ = read_15m_csv(path)
+    assert loaded[0]["taker_buy_volume"] == ""
+    assert loaded[0]["taker_buy_quote_volume"] == ""
