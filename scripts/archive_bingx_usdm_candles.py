@@ -273,6 +273,21 @@ def _archive_path(symbol: str, timeframe: str) -> Path:
     return ARCHIVE_DIR / f"{symbol.replace('-', '')}_{timeframe}.csv"
 
 
+def _requires_strict_5m_rebuild(
+    timeframe: str,
+    archive_exists: bool,
+    previous_coverage: dict[str, Any] | None,
+) -> bool:
+    """Rebuild legacy native 5m files that predate verified listing metadata."""
+    if timeframe != "5m" or not archive_exists:
+        return False
+    coverage = previous_coverage or {}
+    return not (
+        coverage.get("contract_launch_time_ms")
+        and coverage.get("first_listed_open_time_ms")
+    )
+
+
 async def _download_pair(
     client: BingXClient,
     *,
@@ -282,12 +297,13 @@ async def _download_pair(
     start_ms: int,
     now_ms: int,
     refresh_optional_fields: bool = False,
+    force_rebuild: bool = False,
 ) -> tuple[dict[str, Any], int]:
     """Fetch deterministic forward pages and preserve/enrich immutable candle rows."""
     interval_ms = TIMEFRAME_MS[timeframe]
     path = _archive_path(symbol, timeframe)
     existing = _read_rows(path)
-    new_archive = not existing
+    new_archive = not existing or force_rebuild
 
     # A timeframe added to an existing daily archive has no prior CSV yet.
     # Seed only that new symbol/timeframe from the configured start date while
@@ -435,6 +451,7 @@ async def _download_pair(
             "prelisting_empty_pages": prelisting_empty_pages,
             "prelisting_bars_skipped": prelisting_bars_skipped,
             "optional_fields_refresh": refresh_optional_fields,
+            "forced_full_rebuild": force_rebuild,
         }
     )
     return coverage, len(incoming)
@@ -459,10 +476,29 @@ async def run(args: argparse.Namespace) -> dict[str, Any]:
     )
     await client.initialize()
     results: dict[str, Any] = {}
+    previous_manifest = (
+        json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+        if MANIFEST_PATH.is_file()
+        else {}
+    )
+    previous_archives = previous_manifest.get("archives", {})
     try:
         for symbol in args.symbols:
             for timeframe in args.timeframes:
-                LOGGER.info("archive %s %s mode=%s", symbol, timeframe, args.mode)
+                archive_path = _archive_path(symbol, timeframe)
+                previous_coverage = previous_archives.get(f"{symbol}:{timeframe}", {})
+                force_rebuild = args.mode == "daily" and _requires_strict_5m_rebuild(
+                    timeframe,
+                    archive_path.is_file(),
+                    previous_coverage,
+                )
+                LOGGER.info(
+                    "archive %s %s mode=%s force_rebuild=%s",
+                    symbol,
+                    timeframe,
+                    args.mode,
+                    force_rebuild,
+                )
                 report, _ = await _download_pair(
                     client,
                     symbol=symbol,
@@ -471,6 +507,7 @@ async def run(args: argparse.Namespace) -> dict[str, Any]:
                     start_ms=start_ms,
                     now_ms=now_ms,
                     refresh_optional_fields=args.refresh_optional_fields,
+                    force_rebuild=force_rebuild,
                 )
                 results[f"{symbol}:{timeframe}"] = report
     finally:
