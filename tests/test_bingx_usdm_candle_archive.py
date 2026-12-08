@@ -282,6 +282,7 @@ def test_archive_workflow_guards_run_before_archive_import_or_download() -> None
     assert "actions: read" in workflow
     assert 'for timeframe in 15m 1h; do' in workflow
     assert 'cp -a "$RUNNER_TEMP/bingx-candles-seed/data/bingx_usdm/."' not in workflow
+    assert "rm -f data/bingx_usdm/funding_*USDT.csv data/bingx_usdm/funding_manifest.json" in workflow
     assert 'BINGX_ARCHIVE_QPS: "0.6"' in workflow
     assert 'if [[ "$ARCHIVE_MODE" == "initial" && "$INITIATOR" != "$REPOSITORY_OWNER" ]]; then' in workflow
     assert 'if [[ "$ARCHIVE_MODE" == "daily" && ! -f data/bingx_usdm/manifest.json ]]; then' in workflow
