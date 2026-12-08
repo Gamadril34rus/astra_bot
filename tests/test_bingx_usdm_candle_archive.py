@@ -395,3 +395,29 @@ async def test_weekly_archive_requests_monday_utc_aligned_bars(
     assert requested_ranges[0][0] == first_monday
     assert report["bar_count"] == 2
     assert report["first_open_time"] == first_monday
+
+
+def test_daily_archive_adds_native_5m_without_dropping_existing_intervals(
+    tmp_path: Path,
+) -> None:
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text(
+        json.dumps({"timeframes": ["15m", "1h", "4h"]}),
+        encoding="utf-8",
+    )
+    assert _resolve_timeframes(None, "daily", manifest) == (
+        "15m", "1h", "4h", "5m",
+    )
+
+
+def test_daily_archive_deduplicates_required_native_intervals(
+    tmp_path: Path,
+) -> None:
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text(
+        json.dumps({"timeframes": ["15m", "5m", "1h"]}),
+        encoding="utf-8",
+    )
+    assert _resolve_timeframes(None, "daily", manifest) == (
+        "15m", "5m", "1h",
+    )
