@@ -129,8 +129,9 @@ class BingXClient(ExchangeAdapter):
         # 500 req/10s на IP; приватные эндпоинты лимитируются отдельно.
         # По умолчанию консервативные 5 req/s, можно переопределить.
         self._rate_limit_qps = float(config.get("rate_limit_qps", 5))
-        self._rate_bucket = self._rate_limit_qps
-        self._rate_last = 0.0
+        # Token bucket capacity is at least one request, even below 1 req/s.
+        self._rate_bucket = max(1.0, self._rate_limit_qps)
+        self._rate_last: float | None = None
         self._rate_lock = asyncio.Lock()
 
         # Кэш инструментов
@@ -139,25 +140,31 @@ class BingXClient(ExchangeAdapter):
     # ------------------------------------------------------------ helpers
 
     async def _acquire_rate_token(self) -> None:
-        """Забрать один токен из token bucket, при необходимости подождав."""
+        """Acquire one token while enforcing the configured average request rate."""
         if self._rate_limit_qps <= 0:
             return
+        loop = asyncio.get_event_loop()
         async with self._rate_lock:
-            now = asyncio.get_event_loop().time()
-            if self._rate_last == 0.0:
+            now = loop.time()
+            if self._rate_last is None:
                 self._rate_last = now
-            elapsed = now - self._rate_last
-            self._rate_last = now
+            elapsed = max(0.0, now - self._rate_last)
+            capacity = max(1.0, self._rate_limit_qps)
             self._rate_bucket = min(
-                self._rate_limit_qps,
+                capacity,
                 self._rate_bucket + elapsed * self._rate_limit_qps,
             )
             if self._rate_bucket < 1.0:
                 wait = (1.0 - self._rate_bucket) / self._rate_limit_qps
                 await asyncio.sleep(wait)
                 self._rate_bucket = 0.0
+                # Waiting has already earned and consumed the missing token.
+                # Reset the clock after the wait to avoid crediting that same
+                # interval again on the next acquisition.
+                self._rate_last = loop.time()
             else:
                 self._rate_bucket -= 1.0
+                self._rate_last = now
 
     def _sign_query(self, params: dict[str, Any]) -> str:
         """Подписать приватный запрос BingX (HMAC-SHA256, hex).
