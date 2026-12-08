@@ -343,7 +343,7 @@ async def test_initial_archive_skips_empty_pages_before_contract_listing(
 
     assert report["first_open_time"] == 4 * interval
     assert report["bar_count"] == 6
-    assert report["prelisting_empty_pages"] == 1
+    assert report["prelisting_empty_pages"] == 0
     assert report["prelisting_bars_skipped"] == 4
 
 
@@ -399,7 +399,7 @@ async def test_daily_new_timeframe_backfills_history_and_skips_prelisting_pages(
 
     assert report["first_open_time"] == 4 * interval
     assert report["bar_count"] == 6
-    assert report["prelisting_empty_pages"] == 1
+    assert report["prelisting_empty_pages"] == 0
     assert report["prelisting_bars_skipped"] == 4
 
 
@@ -627,3 +627,59 @@ async def test_legacy_5m_force_rebuild_fails_closed_on_missing_post_listing_page
             now_ms=3 * interval,
             force_rebuild=True,
         )
+
+
+@pytest.mark.asyncio
+async def test_new_archive_starts_requests_at_first_listed_candle(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from decimal import Decimal
+    from types import SimpleNamespace
+
+    import scripts.archive_bingx_usdm_candles as archive
+
+    monkeypatch.setattr(archive, "ARCHIVE_DIR", tmp_path)
+    monkeypatch.setattr(archive, "PAGE_SIZE", 3)
+    interval = archive.TIMEFRAME_MS["5m"]
+    listing = 100 * interval
+    monkeypatch.setitem(archive.CONTRACT_LAUNCH_TIME_MS, "HYPE-USDT", listing)
+    requested_starts: list[int] = []
+
+    def candle(open_time: int):
+        return SimpleNamespace(
+            open_time=open_time,
+            open=Decimal("100"),
+            high=Decimal("102"),
+            low=Decimal("99"),
+            close=Decimal("101"),
+            volume=Decimal("10"),
+            quote_volume=Decimal("1000"),
+            trades_count=10,
+            taker_buy_volume=None,
+            taker_buy_quote_volume=None,
+        )
+
+    class FakeClient:
+        async def fetch_kline_page(
+            self, _symbol, _timeframe, *, start_time_ms, end_time_ms, limit
+        ):
+            requested_starts.append(start_time_ms)
+            return [
+                candle(opened)
+                for opened in range(start_time_ms, end_time_ms + 1, interval)
+                if opened <= listing + 2 * interval
+            ][:limit]
+
+    report, _ = await archive._download_pair(
+        FakeClient(),
+        symbol="HYPE-USDT",
+        timeframe="5m",
+        mode="daily",
+        start_ms=0,
+        now_ms=listing + 3 * interval + 1,
+    )
+
+    assert requested_starts == [listing]
+    assert report["prelisting_bars_skipped"] == 100
+    assert report["prelisting_empty_pages"] == 0
+    assert report["bar_count"] == 3
