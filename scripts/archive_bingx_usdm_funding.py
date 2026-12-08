@@ -241,6 +241,33 @@ def load_symbol(symbol: str, start: int, end: int) -> tuple[list[dict[str, Any]]
     return rows, windows
 
 
+def funding_gap_stats(symbol: str, timestamps: list[int]) -> dict[str, Any]:
+    """Report gaps against both the legacy 8h threshold and symbol cadence."""
+    intervals = [right - left for left, right in pairwise(sorted(timestamps))]
+    legacy_gaps = [
+        interval for interval in intervals
+        if interval > 8 * 60 * 60 * 1000 + GAP_TOLERANCE_MS
+    ]
+    expected_interval = FUNDING_INTERVAL_MS[symbol]
+    expected_gaps = [
+        interval for interval in intervals
+        if interval > expected_interval + GAP_TOLERANCE_MS
+    ]
+    return {
+        "records": len(timestamps),
+        "first_timestamp_ms": timestamps[0] if timestamps else None,
+        "last_timestamp_ms": timestamps[-1] if timestamps else None,
+        "first_timestamp_utc": utc_text(timestamps[0]) if timestamps else None,
+        "last_timestamp_utc": utc_text(timestamps[-1]) if timestamps else None,
+        "expected_interval_ms": expected_interval,
+        "gaps_over_expected_interval": len(expected_gaps),
+        "max_gap_over_expected_interval_ms": max(expected_gaps, default=0),
+        "gaps_over_8h": len(legacy_gaps),
+        "max_gap_ms": max(legacy_gaps, default=0),
+        "status": "available" if timestamps else "no_data",
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mode", choices=("initial", "daily"), default="daily")
@@ -336,29 +363,7 @@ def main() -> int:
             for row in ordered
             if row["symbol"] == symbol
         )
-        intervals = [right - left for left, right in pairwise(timestamps)]
-        legacy_gaps = [
-            interval for interval in intervals
-            if interval > 8 * 60 * 60 * 1000 + GAP_TOLERANCE_MS
-        ]
-        expected_interval = FUNDING_INTERVAL_MS[symbol]
-        expected_gaps = [
-            interval for interval in intervals
-            if interval > expected_interval + GAP_TOLERANCE_MS
-        ]
-        stats[symbol] = {
-            "records": len(timestamps),
-            "first_timestamp_ms": timestamps[0] if timestamps else None,
-            "last_timestamp_ms": timestamps[-1] if timestamps else None,
-            "first_timestamp_utc": utc_text(timestamps[0]) if timestamps else None,
-            "last_timestamp_utc": utc_text(timestamps[-1]) if timestamps else None,
-            "expected_interval_ms": expected_interval,
-            "gaps_over_expected_interval": len(expected_gaps),
-            "max_gap_over_expected_interval_ms": max(expected_gaps, default=0),
-            "gaps_over_8h": len(legacy_gaps),
-            "max_gap_ms": max(legacy_gaps, default=0),
-            "status": "available" if timestamps else "no_data",
-        }
+        stats[symbol] = funding_gap_stats(symbol, timestamps)
 
     manifest = {
         "schema_version": 1,
