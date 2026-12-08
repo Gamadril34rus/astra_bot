@@ -1,17 +1,17 @@
 {
   "endpoint": "https://open-api.bingx.com/openApi/swap/v2/quote/fundingRate",
   "exchange": "BingX",
-  "generated_at_utc": "2026-12-08T04:07:30.677921+00:00",
+  "generated_at_utc": "2026-12-08T04:45:28.130808+00:00",
   "market": "USDT-M perpetual swaps",
   "mode": "daily",
-  "requested_end_ms": 1796702849435,
-  "requested_start_ms": 1796515200000,
+  "requested_end_ms": 1796705126728,
+  "requested_start_ms": 1796529600000,
   "run": {
     "conflicts": 0,
     "csv_sha256": "d36b4faa8c061c519a129fdfb68aa73929669548868c17be85fd7962b71ddec9",
-    "fetched_records": 42,
-    "new_records": 1,
-    "overlap_duplicates": 41,
+    "fetched_records": 37,
+    "new_records": 0,
+    "overlap_duplicates": 37,
     "windows_requested": 5
   },
   "schema_version": 1,
