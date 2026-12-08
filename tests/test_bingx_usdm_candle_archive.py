@@ -517,3 +517,113 @@ def test_daily_archive_deduplicates_required_native_intervals(
     assert _resolve_timeframes(None, "daily", manifest) == (
         "15m", "5m", "1h",
     )
+
+
+def test_legacy_native_5m_archive_requires_strict_full_rebuild() -> None:
+    from scripts.archive_bingx_usdm_candles import _requires_strict_5m_rebuild
+
+    assert _requires_strict_5m_rebuild("5m", True, {}) is True
+    assert _requires_strict_5m_rebuild("5m", True, {"contract_launch_time_ms": 1}) is True
+    assert _requires_strict_5m_rebuild(
+        "5m",
+        True,
+        {"contract_launch_time_ms": 1, "first_listed_open_time_ms": 2},
+    ) is False
+    assert _requires_strict_5m_rebuild("15m", True, {}) is False
+    assert _requires_strict_5m_rebuild("5m", False, {}) is False
+
+
+@pytest.mark.asyncio
+async def test_legacy_5m_archive_force_rebuild_starts_from_requested_history_floor(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from decimal import Decimal
+    from types import SimpleNamespace
+
+    import scripts.archive_bingx_usdm_candles as archive
+
+    monkeypatch.setattr(archive, "ARCHIVE_DIR", tmp_path)
+    monkeypatch.setattr(archive, "PAGE_SIZE", 2)
+    interval = archive.TIMEFRAME_MS["5m"]
+    monkeypatch.setitem(archive.CONTRACT_LAUNCH_TIME_MS, "BTC-USDT", 0)
+    archive_path = archive._archive_path("BTC-USDT", "5m")
+    archive._write_rows(
+        archive_path,
+        {index * interval: _row(index * interval) for index in range(2)},
+    )
+
+    def candle(open_time: int):
+        return SimpleNamespace(
+            open_time=open_time,
+            open=Decimal("99"),
+            high=Decimal("101"),
+            low=Decimal("98"),
+            close=Decimal("100"),
+            volume=Decimal("10"),
+            quote_volume=Decimal("1000"),
+            trades_count=10,
+            taker_buy_volume=None,
+            taker_buy_quote_volume=None,
+        )
+
+    class FakeClient:
+        def __init__(self) -> None:
+            self.ranges: list[tuple[int, int]] = []
+
+        async def fetch_kline_page(
+            self, _symbol, _timeframe, *, start_time_ms, end_time_ms, limit
+        ):
+            self.ranges.append((start_time_ms, end_time_ms))
+            return [
+                candle(opened)
+                for opened in range(start_time_ms, end_time_ms + 1, interval)
+                if opened <= 3 * interval
+            ][:limit]
+
+    client = FakeClient()
+    report, _ = await archive._download_pair(
+        client,
+        symbol="BTC-USDT",
+        timeframe="5m",
+        mode="daily",
+        start_ms=0,
+        now_ms=4 * interval + 1,
+        force_rebuild=True,
+    )
+
+    assert [start for start, _ in client.ranges] == [0, 2 * interval]
+    assert report["forced_full_rebuild"] is True
+    assert report["bar_count"] == 4
+    assert report["verified_overlap_bars"] == 2
+
+
+@pytest.mark.asyncio
+async def test_legacy_5m_force_rebuild_fails_closed_on_missing_post_listing_page(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import scripts.archive_bingx_usdm_candles as archive
+
+    monkeypatch.setattr(archive, "ARCHIVE_DIR", tmp_path)
+    interval = archive.TIMEFRAME_MS["5m"]
+    monkeypatch.setitem(archive.CONTRACT_LAUNCH_TIME_MS, "BTC-USDT", 0)
+    archive._write_rows(
+        archive._archive_path("BTC-USDT", "5m"),
+        {0: _row(0)},
+    )
+
+    class EmptyClient:
+        async def fetch_kline_page(
+            self, _symbol, _timeframe, *, start_time_ms, end_time_ms, limit
+        ):
+            return []
+
+    with pytest.raises(RuntimeError, match="first_listed_open_ms"):
+        await archive._download_pair(
+            EmptyClient(),
+            symbol="BTC-USDT",
+            timeframe="5m",
+            mode="daily",
+            start_ms=0,
+            now_ms=3 * interval,
+            force_rebuild=True,
+        )
