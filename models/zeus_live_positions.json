@@ -43,7 +43,7 @@
       "tp_parity_v1": true,
       "be_earned": true,
       "tp_frac": "0.3",
-      "peak_low": "47421.2",
+      "peak_low": "47417.6",
       "current_regime": "RANGE",
       "tp1": "47602.14029999999780",
       "initial_stop_v1": true,
@@ -67,8 +67,14 @@
       "opened_at_ms": 1796736167583,
       "plan_qty": "34.62100387",
       "qty_ratio": 1.0,
-      "tp1": "1434.10053"
+      "tp1": "1434.10053",
+      "initial_stop_v1": true,
+      "tp_parity_v1": true,
+      "early_tp1": true,
+      "peak_low": "1446.25",
+      "migrate_stop_v1": true,
+      "current_regime": "RANGE"
     }
   },
-  "ts": 1796736167.5834496
+  "ts": 1796736781.0529215
 }
