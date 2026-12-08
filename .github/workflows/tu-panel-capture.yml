@@ -1,14 +1,6 @@
 name: TU detailed panel capture (research)
 
 on:
-  push:
-    branches:
-      - research/tu-indicator-reconstruction
-    paths:
-      - ".github/workflows/tu-panel-capture.yml"
-      - "astra_bot/decision/tu_signal_source.py"
-      - "scripts/capture_tu_indicator_panels.py"
-      - "tests/test_tu_signal_source.py"
   workflow_dispatch:
 
 permissions:
