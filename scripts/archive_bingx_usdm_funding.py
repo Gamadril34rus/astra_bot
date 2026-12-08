@@ -31,7 +31,7 @@ def parse_event(item:dict,symbol:str)->dict:
     if returned and returned.upper()!=symbol: raise ValueError(f"Symbol mismatch: {returned}")
     return {"symbol":symbol,"funding_time_ms":ts,"funding_time_utc":utc_text(ts),"funding_rate":format(rate,"f")}
 
-def request_window(symbol:str,start:int,end:int)->list[dict]:
+def request_window(symbol:str,start:int,end:int)->list[dict] | None:
     q=urllib.parse.urlencode({"symbol":symbol,"startTime":start,"endTime":end,"limit":1000})
     req=urllib.request.Request(API+"?"+q,headers={"User-Agent":"ASTRA-BingX-Funding-Archive/1.0"})
     try:
@@ -41,6 +41,9 @@ def request_window(symbol:str,start:int,end:int)->list[dict]:
     if not isinstance(payload,dict) or str(payload.get("code"))!="0": raise RuntimeError(f"BingX API error: {payload!r}")
     data=payload.get("data")
     if isinstance(data,dict): data=data.get("data",data.get("list",data.get("rows")))
+    # BingX may return code=0/data=null for a wide historical interval.
+    # None is distinct from []: caller retries the interval in smaller chunks.
+    if data is None and not payload.get("msg"): return None
     if not isinstance(data,list): raise RuntimeError(f"Unexpected response shape: {payload!r}")
     if len(data)>=1000: raise RuntimeError(f"{symbol}: API returned 1000 rows for a 30-day window; refusing possible truncation")
     return [parse_event(x,symbol) for x in data if start<=int(x.get("fundingTime",x.get("funding_time",x.get("time",0))))<=end]
@@ -71,7 +74,27 @@ def load_symbol(symbol:str,start:int,end:int)->tuple[list[dict],int]:
     rows=[]; windows=0; cursor=start
     while cursor<=end:
         stop=min(cursor+WINDOW_MS-1,end)
-        rows.extend(request_window(symbol,cursor,stop)); windows+=1; cursor=stop+1
+        chunk = request_window(symbol,cursor,stop)
+        windows += 1
+        if chunk is None:
+            LOG.warning("%s: BingX returned data=null for %s..%s; retrying as 7-day windows",
+                        symbol, utc_text(cursor), utc_text(stop))
+            subcursor = cursor
+            while subcursor <= stop:
+                substop = min(subcursor + 7*24*60*60*1000 - 1, stop)
+                subrows = request_window(symbol, subcursor, substop)
+                windows += 1
+                if subrows is None:
+                    raise RuntimeError(
+                        f"{symbol}: BingX returned data=null even for 7-day interval "
+                        f"[{subcursor},{substop}]"
+                    )
+                rows.extend(subrows)
+                subcursor = substop + 1
+                if subcursor <= stop: time.sleep(1.2)
+        else:
+            rows.extend(chunk)
+        cursor=stop+1
         if cursor<=end: time.sleep(1.2)
     return rows,windows
 
