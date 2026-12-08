@@ -334,6 +334,14 @@ async def _download_pair(
         * interval_ms
         + alignment_offset
     )
+    allow_prelisting_pages = mode == "initial" or new_archive
+    if allow_prelisting_pages and cursor_start < first_listed_open_ms:
+        # Contract listing metadata is authoritative; do not spend hundreds of
+        # empty API calls walking through years in which the contract did not exist.
+        prelisting_bars_skipped = (
+            first_listed_open_ms - cursor_start
+        ) // interval_ms
+        cursor_start = first_listed_open_ms
     last_closed_open = (
         ((now_ms - alignment_offset) // interval_ms) * interval_ms
         + alignment_offset
@@ -373,7 +381,6 @@ async def _download_pair(
             # Only timestamps before the verified contract launch may be
             # classified as pre-listing. Empty pages after launch indicate
             # unavailable/incomplete provider history and must fail closed.
-            allow_prelisting_pages = mode == "initial" or new_archive
             prelisting_prefix = [
                 opened for opened in expected_times if opened < first_listed_open_ms
             ]
