@@ -9,6 +9,7 @@ from scripts.derive_bingx_usdm_timeframes import (
     BASE_INTERVAL_MS,
     derive_rows,
     read_15m_csv,
+    verify_source_manifest,
     write_csv,
 )
 
@@ -114,3 +115,18 @@ def test_read_15m_accepts_legacy_archive_without_taker_buy_columns(tmp_path: Pat
     loaded, _ = read_15m_csv(path)
     assert loaded[0]["taker_buy_volume"] == ""
     assert loaded[0]["taker_buy_quote_volume"] == ""
+
+
+def test_source_sha_must_match_archive_manifest(tmp_path: Path) -> None:
+    manifest = {
+        "archives": {
+            "BTC-USDT:15m": {"sha256": "a" * 64},
+        },
+    }
+    (tmp_path / "manifest.json").write_text(
+        __import__("json").dumps(manifest),
+        encoding="utf-8",
+    )
+    verify_source_manifest(tmp_path, "BTC-USDT", "a" * 64)
+    with pytest.raises(ValueError, match="source_manifest_sha256_mismatch"):
+        verify_source_manifest(tmp_path, "BTC-USDT", "b" * 64)
