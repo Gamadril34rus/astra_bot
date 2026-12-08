@@ -2,7 +2,6 @@ import asyncio
 import sys
 import types
 
-import pytest
 from astra_bot.decision import tu_signal_source as source
 from astra_bot.decision.tu_signal_consensus import VoteCounts
 from astra_bot.decision.tu_signal_source import (
@@ -11,6 +10,8 @@ from astra_bot.decision.tu_signal_source import (
     parse_dom_counts,
     parse_dom_indicator_panel,
 )
+
+import pytest
 
 
 def payload(**overrides):
@@ -294,6 +295,17 @@ def test_parse_dom_indicator_panel_rejects_duplicate_ma_or_technical_names():
     raw = _panel_payload()
     raw["technical_indicators"][1]["name"] = raw["technical_indicators"][0]["name"]
     with pytest.raises(ValueError, match="duplicate_or_empty_TU_technical_label"):
+        parse_dom_indicator_panel(
+            raw,
+            symbol="BTC-USDT",
+            expected_timeframe="1h",
+        )
+
+
+def test_parse_dom_indicator_panel_fails_closed_on_unknown_provider_row():
+    raw = _panel_payload()
+    raw["technical_indicators"][0]["name"] = "New TU Indicator(14)"
+    with pytest.raises(ValueError, match="unknown_or_missing_TU_technical_rows"):
         parse_dom_indicator_panel(
             raw,
             symbol="BTC-USDT",
