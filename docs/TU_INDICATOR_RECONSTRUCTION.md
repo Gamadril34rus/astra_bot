@@ -328,10 +328,11 @@ Derivation rules:
 - 5m cannot be derived from 15m. 1w is not synthesized because its exchange
   boundary must be established independently.
 
-Important: the workflow still calculates only the latest closed state for each
-symbol/timeframe. It does not yet emit a per-candle historical indicator series
-or perform a strategy backtest. The TU provider parity gate remains closed:
-all TU rows are uncalibrated and entry-ineligible.
+The snapshot runner above reports the latest closed state for each
+symbol/timeframe. A separate vectorized historical runner is now available and
+is executed by the same research workflow; see "Per-candle historical indicator
+replay" below. Neither runner performs a strategy backtest. The TU provider
+parity gate remains closed: all TU rows are uncalibrated and entry-ineligible.
 
 
 ## Per-candle historical indicator replay
