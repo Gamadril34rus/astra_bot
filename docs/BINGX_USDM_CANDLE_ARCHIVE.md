@@ -87,3 +87,19 @@ If a daily run finds an existing native 5m CSV whose manifest coverage lacks the
 ### Pre-listing request optimization
 
 For a new or fully rebuilt series, the downloader now advances its first request directly to the first aligned candle at or after the verified contract launch timestamp. It records the skipped pre-listing bar count without issuing empty API requests for dates when the contract did not exist. Missing candles from the first listed candle onward still fail closed.
+
+
+### Native 5m provider-retention discovery
+
+A newly added or force-rebuilt native 5m series does not assume that the public
+kline endpoint exposes history back to the contract launch or the general
+2021-01-01 archive floor. Before downloading, the collector probes exact closed
+5m timestamps and binary-searches the earliest contiguous candle exposed by
+BingX. It verifies the immediately preceding timestamp is unavailable, then
+downloads forward from the discovered boundary. Every candle from that boundary
+to the latest closed candle is still validated; any missing post-boundary candle
+fails closed. The manifest distinguishes contract pre-listing bars from bars
+older than the provider's 5m history boundary and records the discovered UTC
+start plus probe count. This is native BingX 5m data only; no 5m candles are
+synthesized from 1m or 15m data. Existing verified 5m archives remain incremental
+and are not re-probed on each daily run.
