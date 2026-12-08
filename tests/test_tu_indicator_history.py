@@ -98,6 +98,8 @@ def test_tu_panel_projection_matches_existing_snapshot_for_last_bar() -> None:
     history = calculate_indicator_history(candles)
     snapshot = calculate_indicators(candles)
     panel = build_tu_panel(snapshot)
+    for row in panel["moving_averages"]:
+        assert history[f"tu_status__{row['name']}"].iloc[-1] == row["status"], row["name"]
     for row in panel["technical_indicators"]:
         assert history[f"tu_status__{row['name']}"].iloc[-1] == row["status"], row["name"]
     assert history["tu_status_calibrated"].eq(False).all()
