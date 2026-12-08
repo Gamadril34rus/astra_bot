@@ -96,7 +96,6 @@ def test_write_csv_roundtrip_and_hash(tmp_path: Path) -> None:
     )
     path = tmp_path / "BTCUSDT_30m.csv"
     digest = write_csv(path, rows)
-    loaded, source_digest = read_15m_csv(path) if False else (None, None)
     assert len(digest) == 64
     with path.open("r", encoding="utf-8", newline="") as handle:
         loaded_rows = list(csv.DictReader(handle))
