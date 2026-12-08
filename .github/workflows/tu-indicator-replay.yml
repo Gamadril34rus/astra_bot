@@ -156,6 +156,15 @@ jobs:
                   f"{manifest.get('ema200_full_warmup_complete')} | "
                   f"{panel.get('status_calibrated')} |"
               )
+          history_report = json.loads(Path("data/bingx_usdm/indicator_history_manifest.json").read_text())
+          lines.extend([
+              "",
+              "## Per-candle historical indicator series",
+              f"- Datasets: {history_report['result_count']}",
+              f"- Historical candle rows: {history_report['total_historical_bars']}",
+              "- Calculation: single-pass causal vectorized series",
+              "- TU parity / status calibration / trading eligibility: not verified / disabled / disabled",
+          ])
           Path("tu-indicator-replay-summary.md").write_text("\n".join(lines) + "\n")
           Path(__import__("os").environ["GITHUB_STEP_SUMMARY"]).write_text("\n".join(lines) + "\n")
           PY
