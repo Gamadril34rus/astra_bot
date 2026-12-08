@@ -472,3 +472,80 @@ async def poll_tu_universe(
             await context.close()
             await browser.close()
     return results, errors
+
+
+async def _poll_symbol_indicator_panels(
+    context: Any, symbol: str
+) -> tuple[str, dict[str, dict[str, Any]] | None, str | None]:
+    normalized = str(symbol).upper()
+    page = await context.new_page()
+    page.set_default_timeout(10000)
+    try:
+        snapshot = await asyncio.wait_for(
+            fetch_symbol_indicator_panels(page, normalized),
+            timeout=55,
+        )
+        return normalized, snapshot, None
+    except Exception as exc:
+        diagnostic = ""
+        try:
+            title = await page.title()
+            body = await page.locator("body").inner_text(timeout=2000)
+            diagnostic = (
+                f" | page_title={str(title)[:100]!r}"
+                f" | page_url={str(page.url)[:180]!r}"
+                f" | body={' '.join(str(body).split())[:350]!r}"
+            )
+        except Exception as diagnostic_exc:
+            diagnostic = f" | page_diagnostic={type(diagnostic_exc).__name__}"
+        return normalized, None, f"{type(exc).__name__}: {exc}{diagnostic}"[:900]
+    finally:
+        await page.close()
+
+
+async def poll_tu_indicator_panels(
+    symbols: tuple[str, ...] | list[str] | None = None,
+) -> tuple[dict[str, dict[str, dict[str, Any]]], dict[str, str]]:
+    """Capture full public TU MA/technical tables for the supported five symbols.
+
+    Capture timestamps are local fetch times, not provider candle-close times.
+    The returned panels always declare alignment_verified=false and
+    entry_eligible=false; this collector is evidence capture only.
+    """
+    try:
+        from playwright.async_api import async_playwright
+    except ImportError as exc:
+        raise RuntimeError(
+            "TU panel capture requires the optional Playwright dependency"
+        ) from exc
+
+    requested = tuple(symbols or TU_SLUGS)
+    unsupported = [symbol for symbol in requested if str(symbol).upper() not in TU_SLUGS]
+    if unsupported:
+        raise ValueError(f"unsupported TU symbols: {unsupported}")
+
+    results: dict[str, dict[str, dict[str, Any]]] = {}
+    errors: dict[str, str] = {}
+    async with async_playwright() as playwright:
+        browser = await playwright.chromium.launch(headless=True)
+        context = await browser.new_context(locale="en-US", timezone_id="UTC")
+        try:
+            async def block_heavy_assets(route: Any) -> None:
+                if route.request.resource_type in {"image", "font", "media"}:
+                    await route.abort()
+                else:
+                    await route.continue_()
+
+            await context.route("**/*", block_heavy_assets)
+            polled = await asyncio.gather(
+                *(_poll_symbol_indicator_panels(context, symbol) for symbol in requested)
+            )
+            for symbol, snapshot, error in polled:
+                if snapshot is not None:
+                    results[symbol] = snapshot
+                elif error is not None:
+                    errors[symbol] = error
+        finally:
+            await context.close()
+            await browser.close()
+    return results, errors
