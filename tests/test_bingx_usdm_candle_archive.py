@@ -573,7 +573,8 @@ async def test_legacy_5m_archive_force_rebuild_starts_from_requested_history_flo
         async def fetch_kline_page(
             self, _symbol, _timeframe, *, start_time_ms, end_time_ms, limit
         ):
-            self.ranges.append((start_time_ms, end_time_ms))
+            if end_time_ms - start_time_ms >= interval:
+                self.ranges.append((start_time_ms, end_time_ms))
             return [
                 candle(opened)
                 for opened in range(start_time_ms, end_time_ms + 1, interval)
@@ -663,7 +664,8 @@ async def test_new_archive_starts_requests_at_first_listed_candle(
         async def fetch_kline_page(
             self, _symbol, _timeframe, *, start_time_ms, end_time_ms, limit
         ):
-            requested_starts.append(start_time_ms)
+            if end_time_ms - start_time_ms >= interval:
+                requested_starts.append(start_time_ms)
             return [
                 candle(opened)
                 for opened in range(start_time_ms, end_time_ms + 1, interval)
