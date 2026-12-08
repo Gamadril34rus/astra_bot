@@ -38,8 +38,11 @@ remains 0.2 requests/second for manual/local runs unless the environment overrid
 
 GitHub scheduled workflows run only from the repository's default branch. On
 `research/tu-indicator-reconstruction`, a push that changes the archive workflow or
-downloader explicitly starts a daily incremental archive run; the existing manifest
-allows it to add native 5m candles without performing a full-history backfill.
+downloader explicitly starts a daily incremental archive run. If the branch has no
+committed manifest yet, the workflow first seeds it from the verified historical
+BingX artifact `13881448651`, then appends the missing native 5m candles. This is a
+daily continuation, not a fresh full-history backfill. The pinned artifact is a
+known BingX USDT-M candle archive; its bundled legacy funding data must not be used.
 For later manual refreshes without a code change, the repository owner can use
 **Actions → BingX USDT-M candle archive → Run workflow**, select this branch, and
 choose `mode=daily`. The TU replay workflow then runs on the resulting archive push.
