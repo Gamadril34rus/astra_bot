@@ -155,6 +155,6 @@ jobs:
             data/bingx_usdm/*_4h.csv
             data/bingx_usdm/*_1d.csv
             tu-indicator-replay-summary.md
-            ${{ runner.temp }}/tu-indicator-history/*.csv.gz
-            ${{ runner.temp }}/tu-indicator-history-manifest.json
+            data/bingx_usdm/indicator_history/*.csv.gz
+            data/bingx_usdm/indicator_history_manifest.json
           retention-days: 90
