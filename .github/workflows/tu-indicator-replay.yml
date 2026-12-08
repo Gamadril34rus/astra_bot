@@ -13,12 +13,18 @@ on:
   workflow_dispatch:
     inputs:
       timeframes:
-        description: "Comma-separated archived BingX timeframes (default is the currently available 15m,1h)"
+        description: "Comma-separated archived BingX timeframes"
         type: string
         default: "15m,1h"
         required: true
+      archive_artifact_id:
+        description: "GitHub Actions artifact ID containing data/bingx_usdm candle CSVs"
+        type: string
+        default: "13881448651"
+        required: true
 
 permissions:
+  actions: read
   contents: read
 
 jobs:
@@ -36,6 +42,26 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install 'numpy>=2.4.6,<3' 'pandas>=3.1.0'
+      - name: Download archived BingX candle artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARCHIVE_ARTIFACT_ID: ${{ inputs.archive_artifact_id || '13881448651' }}
+        run: |
+          set -euo pipefail
+          [[ "$ARCHIVE_ARTIFACT_ID" =~ ^[0-9]+$ ]]
+          archive_zip="$RUNNER_TEMP/bingx-candles.zip"
+          curl --fail --location --retry 3 \\
+            -H "Authorization: Bearer $GH_TOKEN" \\
+            -H "Accept: application/vnd.github+json" \\
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/$ARCHIVE_ARTIFACT_ID/zip" \\
+            --output "$archive_zip"
+          mkdir -p "$RUNNER_TEMP/bingx-candles"
+          unzip -q "$archive_zip" -d "$RUNNER_TEMP/bingx-candles"
+          test -f "$RUNNER_TEMP/bingx-candles/data/bingx_usdm/manifest.json"
+          mkdir -p data/bingx_usdm
+          cp -a "$RUNNER_TEMP/bingx-candles/data/bingx_usdm/." data/bingx_usdm/
+          printf 'Downloaded artifact %s; candle files: ' "$ARCHIVE_ARTIFACT_ID"
+          find data/bingx_usdm -maxdepth 1 -name '*_*.csv' | wc -l
       - name: Replay available BingX archive
         env:
           PYTHONPATH: ${{ github.workspace }}
