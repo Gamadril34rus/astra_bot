@@ -1,32 +1,5 @@
 {
   "positions": {
-    "ETH-USDT|short": {
-      "symbol": "ETH-USDT",
-      "side": "short",
-      "qty": "6.13185218",
-      "stop": "1486.8778200000002",
-      "tp": "1397.616698999999890",
-      "entry": "1428.89",
-      "leverage": 6,
-      "pending_verify": false,
-      "signal_id": "zeus_multi_top_breakdown|ETH-USDT|short|1796688000000",
-      "ts": 1796691782.6030598,
-      "be_moved": false,
-      "initial_stop": "1486.8778200000002",
-      "tp_frac": "0.3",
-      "opened_at_ms": 1796691782603,
-      "plan_qty": "6.13185218",
-      "qty_ratio": 1.0,
-      "tp1": "1397.616698999999890",
-      "initial_stop_v1": true,
-      "tp_parity_v1": true,
-      "early_tp1": true,
-      "peak_low": "1427.91",
-      "be_earned": true,
-      "migrate_stop_v1": true,
-      "current_regime": "RANGE",
-      "peak_high": "1463.93"
-    },
     "BTC-USDT|short": {
       "symbol": "BTC-USDT",
       "side": "short",
@@ -54,5 +27,5 @@
       "runner_tp_healed_v1": true
     }
   },
-  "ts": 1796724759.8612912
+  "ts": 1796725377.1817775
 }
