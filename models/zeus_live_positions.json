@@ -1,29 +1,24 @@
 {
   "positions": {
-    "ETH-USDT|short": {
-      "symbol": "ETH-USDT",
+    "SOL-USDT|short": {
+      "symbol": "SOL-USDT",
       "side": "short",
-      "qty": "16.965",
-      "stop": "1434.66395",
-      "tp": "1418.67185",
-      "entry": "1442.66",
-      "leverage": 5,
+      "qty": "395.42576139",
+      "stop": "60.794346000000004",
+      "tp": "57.7065577999999972",
+      "entry": "58.982",
+      "leverage": 6,
       "pending_verify": false,
-      "signal_id": "zeus_channel_boundary|ETH-USDT|short|1796716800000",
-      "ts": 1796741542.8291225,
-      "be_moved": true,
-      "initial_stop": "1458.6521",
-      "opened_at_ms": 1796736167583,
-      "tp_parity_v1": true,
-      "be_earned": true,
+      "signal_id": "zeus_multi_top_breakdown|SOL-USDT|short|1796738400000",
+      "ts": 1796742207.2278621,
+      "be_moved": false,
+      "initial_stop": "60.794346000000004",
       "tp_frac": "0.3",
-      "peak_low": "1424.71",
-      "current_regime": "RANGE",
-      "plan_qty": "34.62100387",
-      "qty_ratio": 0.4900204530088919,
-      "tp1": "1434.10053",
-      "migrate_stop_v1": true
+      "opened_at_ms": 1796742207227,
+      "plan_qty": "395.42576139",
+      "qty_ratio": 1.0,
+      "tp1": "57.7065577999999972"
     }
   },
-  "ts": 1796741568.1031022
+  "ts": 1796742207.2278762
 }
