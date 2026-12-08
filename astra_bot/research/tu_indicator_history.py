@@ -16,7 +16,6 @@ from astra_bot.research.tu_indicator_reconstruction import (
     _adx,
     _closed,
     _ema,
-    _finite,
     _hma,
     _normalise,
     _rsi,
