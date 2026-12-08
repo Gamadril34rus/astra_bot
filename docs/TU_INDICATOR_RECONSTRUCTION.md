@@ -332,3 +332,40 @@ Important: the workflow still calculates only the latest closed state for each
 symbol/timeframe. It does not yet emit a per-candle historical indicator series
 or perform a strategy backtest. The TU provider parity gate remains closed:
 all TU rows are uncalibrated and entry-ineligible.
+
+
+## Per-candle historical indicator replay
+
+The separate research module `astra_bot/research/tu_indicator_history.py` computes the
+27 raw indicator value/status series in one vectorized pass over the closed candle
+history. It emits one row per eligible candle, rather than recalculating the entire
+prefix for every historical timestamp. Every row includes the candle open/close UTC
+timestamps, close price, 27 `value__*` columns, 27 raw `status__*` columns, and
+provider-facing `tu_status__*` columns. The provider projection includes the 12
+moving-average rows and 13 technical rows; unsupported TU status mappings remain
+`Unverified`. All rows explicitly set `tu_status_calibrated=false` and
+`entry_eligible=false`.
+
+Run it after the candle archive and complete higher-timeframe derivation are
+available:
+
+```bash
+python scripts/replay_tu_indicator_history.py \
+  --archive-dir data/bingx_usdm \
+  --output-dir data/bingx_usdm/indicator_history \
+  --manifest data/bingx_usdm/indicator_history_manifest.json \
+  --timeframes 15m,30m,1h,4h,1d
+```
+
+The runner rejects missing source files and any detected source candle gaps. It
+respects the closed-candle guard and accepts an optional UTC `--decision-time`.
+Compressed CSV output contains the historical indicator state for each candle;
+the JSON manifest records source coverage, row counts, output SHA-256 hashes, and
+the explicit non-calibrated/non-entry-eligible status.
+
+The replay is a deterministic indicator-history dataset, **not a strategy
+backtest**. It does not simulate entries, exits, fees, slippage, funding, leverage,
+liquidation, position sizing, or portfolio drawdown. It also does not establish
+numerical or status parity with Traders Union. A later strategy backtest must use
+only information available at each decision timestamp and separately apply the
+BingX USDT-M execution-cost and funding model.
