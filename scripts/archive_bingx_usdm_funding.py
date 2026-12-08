@@ -31,6 +31,36 @@ def parse_event(item:dict,symbol:str)->dict:
     if returned and returned.upper()!=symbol: raise ValueError(f"Symbol mismatch: {returned}")
     return {"symbol":symbol,"funding_time_ms":ts,"funding_time_utc":utc_text(ts),"funding_rate":format(rate,"f")}
 
+def diagnose_null_window(symbol:str,start:int,end:int)->dict:
+    """Probe BingX parameter variants after a successful-but-null historical response."""
+    probes = {}
+    variants = {
+        "start_only": {"symbol":symbol,"startTime":start,"limit":10},
+        "end_only": {"symbol":symbol,"endTime":end,"limit":10},
+        "latest": {"symbol":symbol,"limit":10},
+    }
+    for name, params in variants.items():
+        q = urllib.parse.urlencode(params)
+        req = urllib.request.Request(API+"?"+q,headers={"User-Agent":"ASTRA-BingX-Funding-Archive/1.0"})
+        try:
+            with urllib.request.urlopen(req,timeout=30) as resp:
+                payload = json.loads(resp.read().decode())
+            data = payload.get("data") if isinstance(payload,dict) else None
+            if isinstance(data,dict):
+                data = data.get("data",data.get("list",data.get("rows")))
+            probes[name] = {
+                "code": payload.get("code") if isinstance(payload,dict) else None,
+                "msg": payload.get("msg") if isinstance(payload,dict) else None,
+                "data_type": type(data).__name__,
+                "records": len(data) if isinstance(data,list) else None,
+            }
+        except Exception as exc:
+            probes[name] = {"error":str(exc)}
+        time.sleep(1.2)
+    LOG.warning("%s: null-window diagnostic [%s,%s]: %s",
+                symbol, utc_text(start), utc_text(end), json.dumps(probes,sort_keys=True))
+    return probes
+
 def request_window(symbol:str,start:int,end:int)->list[dict] | None:
     q=urllib.parse.urlencode({"symbol":symbol,"startTime":start,"endTime":end,"limit":1000})
     req=urllib.request.Request(API+"?"+q,headers={"User-Agent":"ASTRA-BingX-Funding-Archive/1.0"})
@@ -85,9 +115,10 @@ def load_symbol(symbol:str,start:int,end:int)->tuple[list[dict],int]:
                 subrows = request_window(symbol, subcursor, substop)
                 windows += 1
                 if subrows is None:
+                    diagnostics = diagnose_null_window(symbol, subcursor, substop)
                     raise RuntimeError(
                         f"{symbol}: BingX returned data=null even for 7-day interval "
-                        f"[{subcursor},{substop}]"
+                        f"[{subcursor},{substop}]; parameter probes={json.dumps(diagnostics,sort_keys=True)}"
                     )
                 rows.extend(subrows)
                 subcursor = substop + 1
