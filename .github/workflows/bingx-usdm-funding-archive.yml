@@ -34,7 +34,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: bingx-usdm-funding-archive-${{ github.ref }}
+  group: bingx-usdm-funding-archive-v2-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
