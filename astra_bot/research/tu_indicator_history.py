@@ -121,13 +121,13 @@ def calculate_indicator_history(
     )
     cci = (typical - tp_sma) / (0.015 * mad.replace(0, np.nan))
     add("CCI", cci, _neutralize_unavailable(_zone(
-        cci, -100, 100, 0, midpoint_inclusive=False, midpoint_neutral=True
+        cci, -100, 100, 0, midpoint_inclusive=False, midpoint_neutral=False
     ), cci, 20))
 
     hh14, ll14 = high.rolling(14).max(), low.rolling(14).min()
     williams = -100 * (hh14 - close) / (hh14 - ll14).replace(0, np.nan)
     add("Williams%R", williams, _neutralize_unavailable(_zone(
-        williams, -80, -20, -50, midpoint_inclusive=False, midpoint_neutral=True
+        williams, -80, -20, -50, midpoint_inclusive=False, midpoint_neutral=False
     ), williams, 14))
 
     momentum = close / close.shift(20) * 100
@@ -209,10 +209,10 @@ def calculate_indicator_history(
                  "Williams%R", "ADX", "AwesomeOscillator", "Momentum", "BullBearPower"):
         out[f"tu_status__{name}"] = "Unverified"
 
-    ultimate_status = _zone(ultimate, 30, 70, 50)
-    ultimate_status = ultimate_status.mask(
-        ultimate.isna() & statuses["UltimateOscillator"].eq("Neutral"), "Neutral"
-    )
+    ultimate_status = pd.Series("Neutral", index=frame.index, dtype="object")
+    ultimate_status.loc[ultimate.notna() & (ultimate <= 30)] = "Oversold"
+    ultimate_status.loc[ultimate.notna() & (ultimate >= 70)] = "Overbought"
+    ultimate_status.loc[ultimate.isna() & statuses["UltimateOscillator"].eq("InsufficientData")] = "InsufficientData"
     out["tu_status__UltimateOscillator"] = ultimate_status
 
     rsi_tu = pd.Series("InsufficientData", index=frame.index, dtype="object")
