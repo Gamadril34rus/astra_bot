@@ -6,7 +6,7 @@ name: Quality gates (TZ §35)
 
 on:
   push:
-    branches: [master]
+    branches: [master, research/tu-indicator-reconstruction]
   pull_request:
 
 concurrency:
