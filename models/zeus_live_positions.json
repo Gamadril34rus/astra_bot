@@ -17,20 +17,21 @@
       "tp_parity_v1": true,
       "be_earned": true,
       "tp_frac": "0.3",
-      "peak_high": "50727.7",
+      "peak_high": "50884.5",
       "current_regime": "RANGE",
       "tp1": "49600.622",
       "initial_stop_v1": true,
       "early_tp1": true,
       "early_tp_repair_v1": true,
       "runner_tp_rr": 1.5,
-      "runner_tp_healed_v1": true
+      "runner_tp_healed_v1": true,
+      "peak_low": "48498.3"
     },
     "SOL-USDT|long": {
       "symbol": "SOL-USDT",
       "side": "long",
       "qty": "96.87158759",
-      "stop": "59.92385714285714",
+      "stop": "60.03057142857143",
       "tp": "64.2201944",
       "entry": "61.837",
       "leverage": 6,
@@ -50,7 +51,45 @@
       "peak_high": "62.967",
       "be_earned": true,
       "current_regime": "RANGE"
+    },
+    "ETH-USDT|long": {
+      "symbol": "ETH-USDT",
+      "side": "long",
+      "qty": "5.20571303",
+      "stop": "1398.83672",
+      "tp": "1617.530296",
+      "entry": "1528.22",
+      "leverage": 6,
+      "pending_verify": false,
+      "signal_id": "zeus_multi_top_breakdown|ETH-USDT|long|1796817600000",
+      "ts": 1796832269.9190624,
+      "be_moved": false,
+      "initial_stop": "1398.83672",
+      "tp_frac": "0.3",
+      "opened_at_ms": 1796832269919,
+      "plan_qty": "5.20571303",
+      "qty_ratio": 1.0,
+      "tp1": "1617.530296"
+    },
+    "HYPE-USDT|long": {
+      "symbol": "HYPE-USDT",
+      "side": "long",
+      "qty": "89.51788557",
+      "stop": "56.62192517708323",
+      "tp": "69.339752376041739",
+      "entry": "64.025",
+      "leverage": 6,
+      "pending_verify": false,
+      "signal_id": "zeus_channel_boundary|HYPE-USDT|long|1796817600000",
+      "ts": 1796832277.2300644,
+      "be_moved": false,
+      "initial_stop": "56.62192517708323",
+      "tp_frac": "0.3",
+      "opened_at_ms": 1796832277230,
+      "plan_qty": "89.51788557",
+      "qty_ratio": 1.0,
+      "tp1": "69.339752376041739"
     }
   },
-  "ts": 1796831557.8640628
+  "ts": 1796832277.2301
 }
