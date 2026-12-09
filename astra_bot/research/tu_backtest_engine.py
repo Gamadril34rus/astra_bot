@@ -7,6 +7,7 @@ and entry eligibility true. All timestamps are UTC epoch milliseconds.
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass
+import math
 from typing import Any, Iterable
 
 MAX_HOLD_MS = 9 * 60 * 60 * 1000
@@ -35,14 +36,19 @@ class BacktestConfig:
 
 def _timestamp(row: dict[str, Any], key: str) -> int:
     value = row.get(key)
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
+    if (
+        isinstance(value, bool)
+        or not isinstance(value, (int, float))
+        or not math.isfinite(value)
+        or int(value) != value
+    ):
         raise ValueError(f"invalid_timestamp:{key}")
     return int(value)
 
 
 def _price(row: dict[str, Any], key: str) -> float:
     value = float(row[key])
-    if not value > 0:
+    if not math.isfinite(value) or value <= 0:
         raise ValueError(f"invalid_price:{key}")
     return value
 
@@ -69,8 +75,14 @@ def simulate(
     for left, right in zip(bars, bars[1:]):
         if _timestamp(right, "open_time_ms") < _timestamp(left, "close_time_ms"):
             raise ValueError("overlapping_or_duplicate_candles")
-    if any(_timestamp(row, "close_time_ms") <= _timestamp(row, "open_time_ms") for row in bars):
-        raise ValueError("invalid_candle_interval")
+    for row in bars:
+        opened, high, low, close = (
+            _price(row, name) for name in ("open", "high", "low", "close")
+        )
+        if high < max(opened, close) or low > min(opened, close) or high < low:
+            raise ValueError("invalid_candle_ohlc")
+        if _timestamp(row, "close_time_ms") <= _timestamp(row, "open_time_ms"):
+            raise ValueError("invalid_candle_interval")
 
     accepted: list[dict[str, Any]] = []
     rejected = 0
@@ -150,6 +162,8 @@ def simulate(
                 if mark is None:
                     raise ValueError(f"funding_mark_unavailable:{funding_time}")
                 rate = float(event["funding_rate"])
+                if not math.isfinite(rate):
+                    raise ValueError(f"invalid_funding_rate:{funding_time}")
                 funding_cost += direction * rate * mark
                 funding_count += 1
         net = gross - fees - funding_cost
