@@ -6,8 +6,8 @@ and entry eligibility true. All timestamps are UTC epoch milliseconds.
 """
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
 import math
+from dataclasses import asdict, dataclass
 from typing import Any, Iterable
 
 MAX_HOLD_MS = 9 * 60 * 60 * 1000
