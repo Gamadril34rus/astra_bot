@@ -2,6 +2,8 @@ import asyncio
 import sys
 import types
 
+import pytest
+
 from astra_bot.decision import tu_signal_source as source
 from astra_bot.decision.tu_signal_consensus import VoteCounts
 from astra_bot.decision.tu_signal_source import (
@@ -10,8 +12,6 @@ from astra_bot.decision.tu_signal_source import (
     parse_dom_counts,
     parse_dom_indicator_panel,
 )
-
-import pytest
 
 
 def payload(**overrides):
@@ -80,7 +80,6 @@ def test_dom_parser_fails_closed_on_bad_or_mismatched_data(raw, timeframe):
 def test_unknown_symbol_is_rejected():
     with pytest.raises(ValueError):
         page_url("DOGE-USDT")
-
 
 
 @pytest.mark.asyncio
