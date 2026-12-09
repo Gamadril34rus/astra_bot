@@ -68,3 +68,30 @@ def test_overlapping_signals_do_not_open_concurrent_positions():
 def test_config_rejects_hold_longer_than_nine_hours():
     with pytest.raises(ValueError, match="max_hold"):
         BacktestConfig(stop_pct=0.01, take_profit_pct=0.02, max_hold_ms=9 * 60 * 60 * 1000 + 1)
+
+
+def test_candle_gaps_are_rejected():
+    rows = candles()
+    rows[2]["open_time_ms"] += 900_000
+    rows[2]["close_time_ms"] += 900_000
+    with pytest.raises(ValueError, match="candle_gap_or_overlap"):
+        simulate(rows, [], [], BacktestConfig(stop_pct=0.01, take_profit_pct=0.02))
+
+
+def test_stop_gap_fills_at_worse_open_price():
+    rows = candles()
+    rows[2]["open"] = 98
+    report = simulate(
+        rows,
+        [signal()],
+        [],
+        BacktestConfig(stop_pct=0.01, take_profit_pct=0.02),
+    )
+    trade = report["trades"][0]
+    assert trade["exit_reason"] == "stop"
+    assert trade["exit_price"] == pytest.approx(98)
+
+
+def test_max_hold_must_align_to_15m_bars():
+    with pytest.raises(ValueError, match="15m_multiple"):
+        BacktestConfig(stop_pct=0.01, take_profit_pct=0.02, max_hold_ms=8 * 60 * 60 * 1000 + 1)
