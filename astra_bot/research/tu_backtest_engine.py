@@ -85,6 +85,7 @@ def simulate(
 
     trades: list[dict[str, Any]] = []
     used_entry_times: set[int] = set()
+    next_available_entry_time = -1
     for signal in accepted:
         available = _timestamp(signal, "available_at_ms")
         entry_index = next(
@@ -95,7 +96,7 @@ def simulate(
             continue
         entry_bar = bars[entry_index]
         entry_time = _timestamp(entry_bar, "open_time_ms")
-        if entry_time in used_entry_times:
+        if entry_time in used_entry_times or entry_time < next_available_entry_time:
             continue
         used_entry_times.add(entry_time)
         side = signal["side"]
@@ -152,6 +153,7 @@ def simulate(
                 funding_cost += direction * rate * mark
                 funding_count += 1
         net = gross - fees - funding_cost
+        next_available_entry_time = int(exit_time)
         trades.append({
             "side": side,
             "entry_time_ms": entry_time,
