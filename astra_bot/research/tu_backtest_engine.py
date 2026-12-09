@@ -12,6 +12,7 @@ from collections.abc import Iterable
 from dataclasses import asdict, dataclass
 from typing import Any
 
+BAR_INTERVAL_MS = 15 * 60 * 1000
 MAX_HOLD_MS = 9 * 60 * 60 * 1000
 
 
@@ -32,8 +33,8 @@ class BacktestConfig:
             raise ValueError("fee_rate_must_be_between_zero_and_one")
         if not 0 <= self.slippage_rate < 1:
             raise ValueError("slippage_rate_must_be_between_zero_and_one")
-        if not 0 < self.max_hold_ms <= MAX_HOLD_MS:
-            raise ValueError("max_hold_must_be_positive_and_no_more_than_9h")
+        if not 0 < self.max_hold_ms <= MAX_HOLD_MS or self.max_hold_ms % BAR_INTERVAL_MS:
+            raise ValueError("max_hold_must_be_a_15m_multiple_and_no_more_than_9h")
 
 
 def _timestamp(row: dict[str, Any], key: str) -> int:
@@ -74,9 +75,12 @@ def simulate(
     events = sorted(list(funding), key=lambda row: _timestamp(row, "funding_time_ms"))
     if not bars:
         raise ValueError("empty_candle_series")
+    for row in bars:
+        if _timestamp(row, "close_time_ms") - _timestamp(row, "open_time_ms") != BAR_INTERVAL_MS:
+            raise ValueError("candles_must_be_native_15m")
     for left, right in itertools.pairwise(bars):
-        if _timestamp(right, "open_time_ms") < _timestamp(left, "close_time_ms"):
-            raise ValueError("overlapping_or_duplicate_candles")
+        if _timestamp(right, "open_time_ms") != _timestamp(left, "close_time_ms"):
+            raise ValueError("candle_gap_or_overlap")
     for row in bars:
         opened, high, low, close = (
             _price(row, name) for name in ("open", "high", "low", "close")
@@ -132,10 +136,14 @@ def simulate(
             stop_hit = low <= stop if direction == 1 else high >= stop
             target_hit = high >= target if direction == 1 else low <= target
             if stop_hit:
-                exit_price, exit_time, exit_reason = stop, closed, "stop"
+                bar_open = _price(bar, "open")
+                stop_fill = min(stop, bar_open) if direction == 1 else max(stop, bar_open)
+                exit_price, exit_time, exit_reason = stop_fill, closed, "stop"
                 break
             if target_hit:
-                exit_price, exit_time, exit_reason = target, closed, "take_profit"
+                bar_open = _price(bar, "open")
+                target_fill = max(target, bar_open) if direction == 1 else min(target, bar_open)
+                exit_price, exit_time, exit_reason = target_fill, closed, "take_profit"
                 break
             if closed >= deadline:
                 exit_price, exit_time = _price(bar, "close"), closed
