@@ -17,7 +17,9 @@ Do not override those fields merely to obtain backtest results.
 
 ## Market data contract
 
-The engine consumes native BingX USDT-M perpetual swap 15m candles with
+The engine consumes native BingX USDT-M perpetual swap 15m candles only. Every bar must be
+exactly 15 minutes and the series must be gap-free; incomplete candle sequences are rejected.
+The rows use
 `open_time_ms`, `close_time_ms`, `open`, `high`, `low`, and `close`.
 Funding rows use `funding_time_ms` and `funding_rate` from the BingX funding archive.
 Signal availability is matched to the first 15m candle opening at or after that time.
@@ -28,6 +30,8 @@ This avoids entering on the candle that generated the signal.
 - One unit of base quantity per trade; PnL and costs are reported per unit.
 - Stop and take-profit distances are explicit config inputs, not inferred TU levels.
 - If stop and target are both touched in one OHLC candle, stop is filled first.
+- Stop gaps fill at the worse opening price; target gaps fill at the better opening price.
+- Maximum hold must be a whole number of 15m bars and cannot exceed nine hours.
 - Maximum holding period cannot exceed nine hours.
 - Fees default to 0.05% per side, matching the operator-provided BingX taker fee.
   Change this only when the tested maker/taker execution mix is documented.
@@ -39,6 +43,8 @@ This avoids entering on the candle that generated the signal.
   missing marks stop the run rather than silently dropping a funding charge.
 - Concurrent positions are not opened. A later signal is skipped until the prior
   trade exits. Same-candle duplicate entries are also skipped.
+- PF, expectancy and drawdown use each trade's net return on entry notional; monthly
+  summaries group trades by UTC exit month. Per-unit quote PnL and costs are also retained.
 
 ## Current status
 
