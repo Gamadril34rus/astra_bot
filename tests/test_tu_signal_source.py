@@ -2,14 +2,16 @@ import asyncio
 import sys
 import types
 
-import pytest
 from astra_bot.decision import tu_signal_source as source
 from astra_bot.decision.tu_signal_consensus import VoteCounts
 from astra_bot.decision.tu_signal_source import (
     TU_SLUGS,
     page_url,
     parse_dom_counts,
+    parse_dom_indicator_panel,
 )
+
+import pytest
 
 
 def payload(**overrides):
@@ -190,3 +192,122 @@ async def test_symbol_failure_includes_page_diagnostics(monkeypatch):
     assert snapshot is None
     assert "page_title='Security check'" in error
     assert "Access denied" in error
+
+
+def _panel_payload():
+    technical_names = [
+        "Ultimate Oscillator(7,14,28)", "Ichimoku(52)", "Williams %R(14)",
+        "CCI(20)", "Awesome Oscillator(5,34)", "ADX(14)", "HMA(5,9)",
+        "Stochastic RSI(14)", "MACD(12,26)", "Bull Bear Power(13)",
+        "RSI(14)", "PPO(12,26,9)", "Momentum(20)",
+    ]
+    return {
+        "active_label": "1 HOUR",
+        "timeframe_markers": ["1h"],
+        "ma_buy": 8,
+        "ma_neutral": 2,
+        "ma_sell": 2,
+        "indicator_buy": 6,
+        "indicator_neutral": 5,
+        "indicator_sell": 2,
+        "forecast": "Buy",
+        "ma_refresh_time": "06:47",
+        "indicator_refresh_time": "06:47",
+        "moving_averages": [
+            {
+                "name": f"MA{period}",
+                "simple_value": str(100 + period / 100),
+                "simple_status": "Buy",
+                "exponential_value": str(100 + period / 200),
+                "exponential_status": "Sell" if period == 200 else "Buy",
+            }
+            for period in (5, 10, 20, 50, 100, 200)
+        ],
+        "technical_indicators": [
+            {
+                "name": name,
+                "value": "57.84",
+                "status": "Neutral",
+            }
+            for name in technical_names
+        ],
+    }
+
+
+def test_parse_dom_indicator_panel_normalizes_all_25_provider_rows():
+    parsed = parse_dom_indicator_panel(
+        _panel_payload(),
+        symbol="BTC-USDT",
+        expected_timeframe="1h",
+        capture_time_utc="2026-12-08T06:47:00Z",
+    )
+    assert parsed["symbol"] == "BTC-USDT"
+    assert parsed["timeframe"] == "1h"
+    assert parsed["forecast"] == "Buy"
+    assert parsed["provider_refresh_time"] == {
+        "moving_averages": "06:47",
+        "technical_indicators": "06:47",
+    }
+    assert len(parsed["moving_averages"]) == 12
+    assert len(parsed["technical_indicators"]) == 13
+    assert parsed["moving_averages"][0]["name"] == "SMA5"
+    assert parsed["moving_averages"][-1]["name"] == "EMA200"
+    assert parsed["moving_averages"][-1]["status"] == "Sell"
+    assert parsed["technical_indicators"][0]["name"] == "UltimateOscillator"
+    assert parsed["technical_indicators"][6]["name"] == "HMA"
+    assert parsed["technical_indicators"][9]["name"] == "BullBearPower"
+    assert parsed["provider_bar_close_time_utc"] is None
+    assert parsed["alignment_verified"] is False
+    assert parsed["status_calibrated"] is False
+    assert parsed["entry_eligible"] is False
+
+
+def test_parse_dom_indicator_panel_rejects_missing_or_invalid_rows():
+    raw = _panel_payload()
+    raw["technical_indicators"] = raw["technical_indicators"][:-1]
+    with pytest.raises(ValueError, match="thirteen rows"):
+        parse_dom_indicator_panel(
+            raw,
+            symbol="BTC-USDT",
+            expected_timeframe="1h",
+        )
+
+    raw = _panel_payload()
+    raw["technical_indicators"][0]["value"] = "NaN"
+    with pytest.raises(ValueError, match="non_finite_TU_numeric_value"):
+        parse_dom_indicator_panel(
+            raw,
+            symbol="BTC-USDT",
+            expected_timeframe="1h",
+        )
+
+
+def test_parse_dom_indicator_panel_rejects_duplicate_ma_or_technical_names():
+    raw = _panel_payload()
+    raw["moving_averages"][1]["name"] = "MA5"
+    with pytest.raises(ValueError, match="duplicate_TU_MA_row"):
+        parse_dom_indicator_panel(
+            raw,
+            symbol="BTC-USDT",
+            expected_timeframe="1h",
+        )
+
+    raw = _panel_payload()
+    raw["technical_indicators"][1]["name"] = raw["technical_indicators"][0]["name"]
+    with pytest.raises(ValueError, match="duplicate_or_empty_TU_technical_label"):
+        parse_dom_indicator_panel(
+            raw,
+            symbol="BTC-USDT",
+            expected_timeframe="1h",
+        )
+
+
+def test_parse_dom_indicator_panel_fails_closed_on_unknown_provider_row():
+    raw = _panel_payload()
+    raw["technical_indicators"][0]["name"] = "New TU Indicator(14)"
+    with pytest.raises(ValueError, match="unknown_or_missing_TU_technical_rows"):
+        parse_dom_indicator_panel(
+            raw,
+            symbol="BTC-USDT",
+            expected_timeframe="1h",
+        )

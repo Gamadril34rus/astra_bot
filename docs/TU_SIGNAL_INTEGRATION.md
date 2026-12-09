@@ -19,13 +19,13 @@ failure cannot block the VST clock.
 
 ## Current provider availability
 
-As of 2026-11-29 09:03 UTC, all five configured TU pages return a Cloudflare
+As of 2026-12-04 21:21 UTC (latest committed poll state), all five configured TU pages return a Cloudflare
 access-denied page instead of the technical-analysis widget. The observed title
 is `Attention Required! | Cloudflare`, and the page body states that access to
 tradersunion.com has been blocked. This is a provider access block, not evidence
 that the DOM selectors changed.
 
-The latest poll state records:
+The latest poll state at `2026-12-04T21:21:38+00:00` records:
 - `successful_symbols=[]`;
 - `snapshots={}`;
 - five per-symbol errors with page title, URL, and body excerpt.
