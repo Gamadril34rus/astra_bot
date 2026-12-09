@@ -148,7 +148,7 @@ def simulate(
                     None,
                 )
                 if mark is None:
-                    continue
+                    raise ValueError(f"funding_mark_unavailable:{funding_time}")
                 rate = float(event["funding_rate"])
                 funding_cost += direction * rate * mark
                 funding_count += 1
@@ -187,7 +187,8 @@ def simulate(
         "signals_rejected_unverified": rejected,
         "trade_count": len(trades),
         "win_rate": len(wins) / len(trades) if trades else None,
-        "profit_factor": gross_profit / gross_loss if gross_loss else (float("inf") if gross_profit else None),
+        "profit_factor": gross_profit / gross_loss if gross_loss else None,
+        "profit_factor_undefined_no_losses": gross_loss == 0,
         "net_expectancy_per_unit": sum(t["net_pnl_per_unit"] for t in trades) / len(trades) if trades else None,
         "max_drawdown_per_unit": max_drawdown,
         "total_fees_per_unit": sum(t["fees_per_unit"] for t in trades),
