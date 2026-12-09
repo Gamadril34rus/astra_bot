@@ -17,7 +17,7 @@
       "tp_parity_v1": true,
       "be_earned": true,
       "tp_frac": "0.3",
-      "peak_high": "49627.6",
+      "peak_high": "49708.4",
       "current_regime": "RANGE",
       "tp1": "49600.622",
       "initial_stop_v1": true,
@@ -43,7 +43,7 @@
       "tp_parity_v1": true,
       "be_earned": true,
       "tp_frac": "0.3",
-      "peak_high": "62.886",
+      "peak_high": "62.962",
       "current_regime": "RANGE",
       "tp1": "61.7873732",
       "initial_stop_v1": true,
@@ -51,7 +51,26 @@
       "early_tp_repair_v1": true,
       "runner_tp_rr": 1.5,
       "runner_tp_healed_v1": true
+    },
+    "SOL-USDT|long": {
+      "symbol": "SOL-USDT",
+      "side": "long",
+      "qty": "96.87158759",
+      "stop": "58.379008",
+      "tp": "64.2201944",
+      "entry": "61.837",
+      "leverage": 6,
+      "pending_verify": false,
+      "signal_id": "zeus_multi_top_breakdown|SOL-USDT|long|1796817600000",
+      "ts": 1796821399.7172885,
+      "be_moved": false,
+      "initial_stop": "58.379008",
+      "tp_frac": "0.3",
+      "opened_at_ms": 1796821399717,
+      "plan_qty": "96.87158759",
+      "qty_ratio": 1.0,
+      "tp1": "64.2201944"
     }
   },
-  "ts": 1796820756.945749
+  "ts": 1796821399.7173073
 }
