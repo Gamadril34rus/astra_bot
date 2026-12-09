@@ -11,7 +11,7 @@ import math
 from collections import defaultdict
 from collections.abc import Iterable
 from dataclasses import asdict, dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 BAR_INTERVAL_MS = 15 * 60 * 1000
@@ -206,7 +206,7 @@ def simulate(
         equity *= max(0.0, 1.0 + trade_return)
         peak = max(peak, equity)
         max_drawdown = max(max_drawdown, (peak - equity) / peak if peak else 0.0)
-        month = datetime.fromtimestamp(trade["exit_time_ms"] / 1000, tz=timezone.utc).strftime("%Y-%m")
+        month = datetime.fromtimestamp(trade["exit_time_ms"] / 1000, tz=UTC).strftime("%Y-%m")
         monthly[month]["trade_count"] += 1
         monthly[month]["wins"] += int(trade_return > 0)
         monthly[month]["net_return_sum"] += trade_return
