@@ -3,11 +3,11 @@
     "BTC-USDT|long": {
       "symbol": "BTC-USDT",
       "side": "long",
-      "qty": "0.3237",
+      "qty": 0.2266,
       "stop": "48211.56340",
-      "tp": "49600.622",
+      "tp": "51277.040",
       "entry": "48163.4",
-      "leverage": 5,
+      "leverage": 6,
       "pending_verify": false,
       "signal_id": "zeus_multi_top_breakdown|BTC-USDT|long|1796788800000",
       "ts": 1796820141.7775502,
@@ -17,9 +17,14 @@
       "tp_parity_v1": true,
       "be_earned": true,
       "tp_frac": "0.3",
-      "peak_high": "49477.9",
+      "peak_high": "49627.6",
       "current_regime": "RANGE",
-      "tp1": "49600.622"
+      "tp1": "49600.622",
+      "initial_stop_v1": true,
+      "early_tp1": true,
+      "early_tp_repair_v1": true,
+      "runner_tp_rr": 1.5,
+      "runner_tp_healed_v1": true
     },
     "HYPE-USDT|long": {
       "symbol": "HYPE-USDT",
@@ -48,5 +53,5 @@
       "runner_tp_healed_v1": true
     }
   },
-  "ts": 1796820171.7338748
+  "ts": 1796820756.945749
 }
