@@ -8,7 +8,9 @@ from __future__ import annotations
 
 import itertools
 import math
+from collections import defaultdict
 from collections.abc import Iterable
+from datetime import datetime, timezone
 from dataclasses import asdict, dataclass
 from typing import Any
 
@@ -193,15 +195,23 @@ def simulate(
             "return_on_entry_notional": net / entry,
         })
 
-    wins = [trade for trade in trades if trade["net_pnl_per_unit"] > 0]
-    losses = [trade for trade in trades if trade["net_pnl_per_unit"] < 0]
-    gross_profit = sum(t["net_pnl_per_unit"] for t in wins)
-    gross_loss = -sum(t["net_pnl_per_unit"] for t in losses)
-    equity, peak, max_drawdown = 0.0, 0.0, 0.0
+    wins = [trade for trade in trades if trade["return_on_entry_notional"] > 0]
+    losses = [trade for trade in trades if trade["return_on_entry_notional"] < 0]
+    gross_profit = sum(t["return_on_entry_notional"] for t in wins)
+    gross_loss = -sum(t["return_on_entry_notional"] for t in losses)
+    equity, peak, max_drawdown = 1.0, 1.0, 0.0
+    monthly = defaultdict(lambda: {"trade_count": 0, "wins": 0, "net_return_sum": 0.0})
     for trade in trades:
-        equity += trade["net_pnl_per_unit"]
+        trade_return = trade["return_on_entry_notional"]
+        equity *= max(0.0, 1.0 + trade_return)
         peak = max(peak, equity)
-        max_drawdown = max(max_drawdown, peak - equity)
+        max_drawdown = max(max_drawdown, (peak - equity) / peak if peak else 0.0)
+        month = datetime.fromtimestamp(trade["exit_time_ms"] / 1000, tz=timezone.utc).strftime("%Y-%m")
+        monthly[month]["trade_count"] += 1
+        monthly[month]["wins"] += int(trade_return > 0)
+        monthly[month]["net_return_sum"] += trade_return
+    for stats in monthly.values():
+        stats["win_rate"] = stats["wins"] / stats["trade_count"]
     return {
         "mode": "mechanics_only_calibrated_signal_input",
         "exchange": "BingX USDT-M perpetual swaps",
@@ -213,8 +223,9 @@ def simulate(
         "win_rate": len(wins) / len(trades) if trades else None,
         "profit_factor": gross_profit / gross_loss if gross_loss else None,
         "profit_factor_undefined_no_losses": gross_loss == 0,
-        "net_expectancy_per_unit": sum(t["net_pnl_per_unit"] for t in trades) / len(trades) if trades else None,
-        "max_drawdown_per_unit": max_drawdown,
+        "expectancy_per_trade_return": sum(t["return_on_entry_notional"] for t in trades) / len(trades) if trades else None,
+        "max_drawdown_fraction": max_drawdown,
+        "monthly": dict(sorted(monthly.items())),
         "total_fees_per_unit": sum(t["fees_per_unit"] for t in trades),
         "total_funding_cost_per_unit": sum(t["funding_cost_per_unit"] for t in trades),
         "config": asdict(config),
