@@ -1,4 +1,39 @@
 {
-  "positions": {},
-  "ts": 1796790156.4889557
+  "positions": {
+    "ETH-USDT|short": {
+      "symbol": "ETH-USDT",
+      "side": "short",
+      "qty": "35.24477496",
+      "stop": "1432.8365000000001",
+      "tp": "1408.71944999999993",
+      "entry": "1418.65",
+      "leverage": 6,
+      "pending_verify": true,
+      "signal_id": null,
+      "ts": 1796799924.694454,
+      "be_moved": false,
+      "initial_stop": "1432.8365000000001",
+      "tp_frac": "0.3",
+      "opened_at_ms": 1796799924694,
+      "tp1": "1408.71944999999993"
+    },
+    "SOL-USDT|short": {
+      "symbol": "SOL-USDT",
+      "side": "short",
+      "qty": "839.92675838",
+      "stop": "60.12429",
+      "tp": "59.112297",
+      "entry": "59.529",
+      "leverage": 6,
+      "pending_verify": true,
+      "signal_id": null,
+      "ts": 1796799959.6449609,
+      "be_moved": false,
+      "initial_stop": "60.12429",
+      "tp_frac": "0.3",
+      "opened_at_ms": 1796799959644,
+      "tp1": "59.112297"
+    }
+  },
+  "ts": 1796799959.6450005
 }
