@@ -53,6 +53,10 @@ def test_enters_next_15m_open_and_stop_wins_collision_with_fees_and_funding():
     assert trade["fees_per_unit"] == pytest.approx(0.0995)
     assert trade["funding_cost_per_unit"] == pytest.approx(0.101)
     assert trade["net_pnl_per_unit"] == pytest.approx(-1.2005)
+    assert report["profit_factor"] == pytest.approx(0.0)
+    assert report["expectancy_per_trade_return"] == pytest.approx(-0.012005)
+    assert report["max_drawdown_fraction"] == pytest.approx(0.012005)
+    assert report["monthly"]["1970-01"]["trade_count"] == 1
 
 
 def test_overlapping_signals_do_not_open_concurrent_positions():
