@@ -55,9 +55,9 @@
     "INJ-USDT|short": {
       "symbol": "INJ-USDT",
       "side": "short",
-      "qty": "9507.51093363",
+      "qty": "4658.50000000",
       "stop": "5.311590000000001",
-      "tp": "5.2221869999999993",
+      "tp": "5.1451149999999985",
       "entry": "5.245",
       "leverage": 6,
       "pending_verify": false,
@@ -68,9 +68,19 @@
       "tp_frac": "0.3",
       "opened_at_ms": 1796836353745,
       "plan_qty": "9507.51093363",
-      "qty_ratio": 1.0,
-      "tp1": "5.2221869999999993"
+      "qty_ratio": 0.6999729000005577,
+      "tp1": "5.2221869999999993",
+      "initial_stop_v1": true,
+      "tp_parity_v1": true,
+      "early_tp1": true,
+      "peak_low": "5.196",
+      "runner_tp_rr": 1.5,
+      "runner_tp_healed_v1": true,
+      "early_scaled": true,
+      "early_tp_repair_v1": true,
+      "be_earned": true,
+      "current_regime": "RANGE"
     }
   },
-  "ts": 1796836353.7459993
+  "ts": 1796836949.7672868
 }
