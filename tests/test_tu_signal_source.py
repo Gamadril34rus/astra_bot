@@ -3,7 +3,6 @@ import sys
 import types
 
 import pytest
-
 from astra_bot.decision import tu_signal_source as source
 from astra_bot.decision.tu_signal_consensus import VoteCounts
 from astra_bot.decision.tu_signal_source import (

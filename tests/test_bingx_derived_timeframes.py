@@ -5,7 +5,6 @@ import json
 from pathlib import Path
 
 import pytest
-
 from scripts.derive_bingx_usdm_timeframes import (
     BASE_INTERVAL_MS,
     derive_rows,
