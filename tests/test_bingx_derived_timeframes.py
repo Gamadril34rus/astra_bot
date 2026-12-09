@@ -4,8 +4,6 @@ import csv
 import json
 from pathlib import Path
 
-import pytest
-
 from scripts.derive_bingx_usdm_timeframes import (
     BASE_INTERVAL_MS,
     derive_rows,
@@ -13,6 +11,8 @@ from scripts.derive_bingx_usdm_timeframes import (
     verify_source_manifest,
     write_csv,
 )
+
+import pytest
 
 
 

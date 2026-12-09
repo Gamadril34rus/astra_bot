@@ -2,8 +2,6 @@ import asyncio
 import sys
 import types
 
-import pytest
-
 from astra_bot.decision import tu_signal_source as source
 from astra_bot.decision.tu_signal_consensus import VoteCounts
 from astra_bot.decision.tu_signal_source import (
@@ -12,6 +10,9 @@ from astra_bot.decision.tu_signal_source import (
     parse_dom_counts,
     parse_dom_indicator_panel,
 )
+
+import pytest
+
 
 
 def payload(**overrides):
