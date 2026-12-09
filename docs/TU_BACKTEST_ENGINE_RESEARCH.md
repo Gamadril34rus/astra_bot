@@ -28,6 +28,9 @@ This avoids entering on the candle that generated the signal.
 ## Execution and accounting assumptions
 
 - One unit of base quantity per trade; PnL and costs are reported per unit.
+- This is not a leveraged account simulator: margin, liquidation, order-book depth,
+  partial fills and position sizing are not modeled. Do not interpret its returns as
+  account-equity returns or use them to approve a live strategy.
 - Stop and take-profit distances are explicit config inputs, not inferred TU levels.
 - If stop and target are both touched in one OHLC candle, stop is filled first.
 - Stop gaps fill at the worse opening price; target gaps fill at the better opening price.
