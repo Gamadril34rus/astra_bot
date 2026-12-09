@@ -48,6 +48,33 @@ This avoids entering on the candle that generated the signal.
 - PF, expectancy and drawdown use each trade's net return on entry notional; monthly
   summaries group trades by UTC exit month. Per-unit quote PnL and costs are also retained.
 
+## Archive CSV adapter and CLI
+
+The checked-in BingX archive uses columns `open_time`, `open_time_utc`, `open`,
+`high`, `low`, `close`, plus volume fields. The adapter maps `open_time` to
+`open_time_ms` and derives `close_time_ms = open_time_ms + 900000`; it then rejects
+duplicate timestamps and any gap or overlap. It does not resample another timeframe.
+
+Funding input is `data/bingx_usdm/funding/funding_rates.csv`, filtered by symbol.
+External signal CSV must contain exactly these required columns:
+`symbol,available_at_ms,side,status_calibrated,entry_eligible`.
+Boolean fields accept only literal `true` or `false`. The adapter does not generate
+signals or upgrade false calibration flags.
+
+Example invocation (stop and target are research assumptions and must be explicitly chosen):
+
+```bash
+python scripts/backtest_tu_research_proxy.py \\
+  --signals-csv /path/to/external_signals.csv \\
+  --stop-pct 0.01 --take-profit-pct 0.02 \\
+  --slippage-rate 0.001
+```
+
+The example values are illustrative CLI syntax, not recommended strategy parameters.
+The report is written to `reports/tu_research_proxy.json` by default, with separate
+results per symbol. No calibrated TU signal CSV currently exists in this branch, so
+a meaningful TU strategy run remains blocked on provider capture and calibration.
+
 ## Current status
 
 The engine is deliberately not wired to reconstructed TU votes. TU provider snapshots,
