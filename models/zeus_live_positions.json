@@ -17,7 +17,7 @@
       "tp_parity_v1": true,
       "be_earned": true,
       "tp_frac": "0.3",
-      "peak_low": "59.288",
+      "peak_low": "59.238",
       "current_regime": "WEAK_BEAR_TREND",
       "tp1": "59.6789505",
       "initial_stop_v1": true,
@@ -41,7 +41,13 @@
       "opened_at_ms": 1796784174532,
       "plan_qty": "853.30056659",
       "qty_ratio": 1.0,
-      "tp1": "58.2737220"
+      "tp1": "58.2737220",
+      "initial_stop_v1": true,
+      "tp_parity_v1": true,
+      "early_tp1": true,
+      "peak_low": "58.699",
+      "be_earned": true,
+      "current_regime": "RANGE"
     },
     "INJ-USDT|short": {
       "symbol": "INJ-USDT",
@@ -60,8 +66,13 @@
       "opened_at_ms": 1796784181075,
       "plan_qty": "9928.51469420",
       "qty_ratio": 1.0,
-      "tp1": "5.0083020"
+      "tp1": "5.0083020",
+      "initial_stop_v1": true,
+      "tp_parity_v1": true,
+      "early_tp1": true,
+      "peak_low": "5.036",
+      "current_regime": "RANGE"
     }
   },
-  "ts": 1796784181.0750775
+  "ts": 1796784750.751934
 }
