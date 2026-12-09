@@ -23,8 +23,28 @@
       "early_tp1": true,
       "peak_high": "62.967",
       "be_earned": true,
-      "current_regime": "RANGE"
+      "current_regime": "RANGE",
+      "peak_low": "60.509"
+    },
+    "INJ-USDT|short": {
+      "symbol": "INJ-USDT",
+      "side": "short",
+      "qty": "9737.09834469",
+      "stop": "5.18635",
+      "tp": "5.1118925",
+      "entry": "5.127",
+      "leverage": 6,
+      "pending_verify": false,
+      "signal_id": "zeus_channel_boundary|INJ-USDT|short|1796832000000",
+      "ts": 1796846601.7239447,
+      "be_moved": false,
+      "initial_stop": "5.18635",
+      "tp_frac": "0.3",
+      "opened_at_ms": 1796846601723,
+      "plan_qty": "9737.09834469",
+      "qty_ratio": 1.0,
+      "tp1": "5.1118925"
     }
   },
-  "ts": 1796845954.1260989
+  "ts": 1796846601.7239625
 }
