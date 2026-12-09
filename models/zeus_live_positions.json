@@ -17,13 +17,51 @@
       "tp_parity_v1": true,
       "be_earned": true,
       "tp_frac": "0.3",
-      "peak_low": "59.409",
+      "peak_low": "59.288",
       "current_regime": "WEAK_BEAR_TREND",
       "tp1": "59.6789505",
       "initial_stop_v1": true,
       "early_tp1": true,
       "early_tp_repair_v1": true
+    },
+    "HYPE-USDT|short": {
+      "symbol": "HYPE-USDT",
+      "side": "short",
+      "qty": "853.30056659",
+      "stop": "59.18196",
+      "tp": "58.2737220",
+      "entry": "58.548",
+      "leverage": 6,
+      "pending_verify": false,
+      "signal_id": "zeus_channel_boundary|HYPE-USDT|short|1796760000000",
+      "ts": 1796784174.5322185,
+      "be_moved": false,
+      "initial_stop": "59.18196",
+      "tp_frac": "0.3",
+      "opened_at_ms": 1796784174532,
+      "plan_qty": "853.30056659",
+      "qty_ratio": 1.0,
+      "tp1": "58.2737220"
+    },
+    "INJ-USDT|short": {
+      "symbol": "INJ-USDT",
+      "side": "short",
+      "qty": "9928.5146942",
+      "stop": "5.08636",
+      "tp": "5.0083020",
+      "entry": "5.025",
+      "leverage": 6,
+      "pending_verify": false,
+      "signal_id": "zeus_channel_boundary|INJ-USDT|short|1796760000000",
+      "ts": 1796784181.0750582,
+      "be_moved": false,
+      "initial_stop": "5.08636",
+      "tp_frac": "0.3",
+      "opened_at_ms": 1796784181075,
+      "plan_qty": "9928.51469420",
+      "qty_ratio": 1.0,
+      "tp1": "5.0083020"
     }
   },
-  "ts": 1796783561.2232616
+  "ts": 1796784181.0750775
 }
