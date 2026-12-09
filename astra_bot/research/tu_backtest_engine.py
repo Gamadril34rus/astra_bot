@@ -10,8 +10,8 @@ import itertools
 import math
 from collections import defaultdict
 from collections.abc import Iterable
-from datetime import datetime, timezone
 from dataclasses import asdict, dataclass
+from datetime import datetime, timezone
 from typing import Any
 
 BAR_INTERVAL_MS = 15 * 60 * 1000
