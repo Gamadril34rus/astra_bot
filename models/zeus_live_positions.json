@@ -1,54 +1,5 @@
 {
   "positions": {
-    "SOL-USDT|short": {
-      "symbol": "SOL-USDT",
-      "side": "short",
-      "qty": "583.24",
-      "stop": "59.557455",
-      "tp": "58.856365",
-      "entry": "59.908",
-      "leverage": 6,
-      "pending_verify": false,
-      "signal_id": "zeus_channel_boundary|SOL-USDT|short|1796760000000",
-      "ts": 1796782940.9338167,
-      "be_moved": true,
-      "initial_stop": "60.60909",
-      "opened_at_ms": 1796775793089,
-      "tp_parity_v1": true,
-      "be_earned": true,
-      "tp_frac": "0.3",
-      "peak_low": "58.982",
-      "current_regime": "WEAK_BEAR_TREND",
-      "tp1": "59.6789505",
-      "initial_stop_v1": true,
-      "early_tp1": true,
-      "early_tp_repair_v1": true
-    },
-    "HYPE-USDT|short": {
-      "symbol": "HYPE-USDT",
-      "side": "short",
-      "qty": "853.30056659",
-      "stop": "59.18196",
-      "tp": "58.2737220",
-      "entry": "58.548",
-      "leverage": 6,
-      "pending_verify": false,
-      "signal_id": "zeus_channel_boundary|HYPE-USDT|short|1796760000000",
-      "ts": 1796784174.5322185,
-      "be_moved": false,
-      "initial_stop": "59.18196",
-      "tp_frac": "0.3",
-      "opened_at_ms": 1796784174532,
-      "plan_qty": "853.30056659",
-      "qty_ratio": 1.0,
-      "tp1": "58.2737220",
-      "initial_stop_v1": true,
-      "tp_parity_v1": true,
-      "early_tp1": true,
-      "peak_low": "58.417",
-      "be_earned": true,
-      "current_regime": "RANGE"
-    },
     "INJ-USDT|short": {
       "symbol": "INJ-USDT",
       "side": "short",
@@ -71,9 +22,9 @@
       "tp_parity_v1": true,
       "early_tp1": true,
       "peak_low": "5.020",
-      "current_regime": "RANGE",
+      "current_regime": "WEAK_BEAR_TREND",
       "be_earned": true
     }
   },
-  "ts": 1796788377.693182
+  "ts": 1796789018.3593853
 }
