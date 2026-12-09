@@ -50,7 +50,26 @@
       "early_tp_repair_v1": true,
       "runner_tp_rr": 1.5,
       "runner_tp_healed_v1": true
+    },
+    "ETH-USDT|short": {
+      "symbol": "ETH-USDT",
+      "side": "short",
+      "qty": "19.89942744537300161613005942",
+      "stop": "1458.9147",
+      "tp": "1436.525415",
+      "entry": "1442.27",
+      "leverage": 6,
+      "pending_verify": false,
+      "signal_id": "zeus_channel_boundary|ETH-USDT|short|1796803200000",
+      "ts": 1796818364.840342,
+      "be_moved": false,
+      "initial_stop": "1458.9147",
+      "tp_frac": "0.3",
+      "opened_at_ms": 1796818364840,
+      "plan_qty": "22.93020969",
+      "qty_ratio": 1.0,
+      "tp1": "1436.525415"
     }
   },
-  "ts": 1796817800.2703848
+  "ts": 1796818364.8403819
 }
