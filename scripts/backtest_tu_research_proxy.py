@@ -51,7 +51,7 @@ def main() -> int:
         results["symbols"][symbol] = simulate(candles, signals, funding, config)
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(results, indent=2, sort_keys=True) + "\\n", encoding="utf-8")
+    args.output.write_text(json.dumps(results, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(json.dumps({
         symbol: {
             "trades": report["trade_count"],
