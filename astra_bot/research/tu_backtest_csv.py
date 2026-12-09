@@ -6,6 +6,7 @@ It does not create, calibrate, or infer trading signals.
 from __future__ import annotations
 
 import csv
+import itertools
 import math
 from pathlib import Path
 from typing import Any
@@ -50,7 +51,7 @@ def load_bingx_15m_csv(path: Path) -> list[dict[str, Any]]:
         raise ValueError(f"empty_candle_archive:{path}")
     if len({item["open_time_ms"] for item in candles}) != len(candles):
         raise ValueError(f"duplicate_candle_open_time:{path}")
-    for left, right in zip(candles, candles[1:]):
+    for left, right in itertools.pairwise(candles):
         if right["open_time_ms"] != left["close_time_ms"]:
             raise ValueError(f"candle_gap_or_overlap:{path}:{left['open_time_ms']}:{right['open_time_ms']}")
     return candles
