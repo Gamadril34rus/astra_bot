@@ -6,9 +6,11 @@ and entry eligibility true. All timestamps are UTC epoch milliseconds.
 """
 from __future__ import annotations
 
+import itertools
 import math
+from collections.abc import Iterable
 from dataclasses import asdict, dataclass
-from typing import Any, Iterable
+from typing import Any
 
 MAX_HOLD_MS = 9 * 60 * 60 * 1000
 
@@ -72,7 +74,7 @@ def simulate(
     events = sorted(list(funding), key=lambda row: _timestamp(row, "funding_time_ms"))
     if not bars:
         raise ValueError("empty_candle_series")
-    for left, right in zip(bars, bars[1:]):
+    for left, right in itertools.pairwise(bars):
         if _timestamp(right, "open_time_ms") < _timestamp(left, "close_time_ms"):
             raise ValueError("overlapping_or_duplicate_candles")
     for row in bars:
