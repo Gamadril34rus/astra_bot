@@ -6,6 +6,7 @@ on:
   push:
     branches:
       - research/tu-indicator-reconstruction
+      - research/tu-reconstruction-clean-master-20261209
     paths:
       - '.github/workflows/bingx-usdm-funding-archive.yml'
       - 'astra_bot/adapters/bingx/client.py'
