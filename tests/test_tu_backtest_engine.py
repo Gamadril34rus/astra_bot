@@ -8,7 +8,7 @@ from astra_bot.research.tu_backtest_engine import BacktestConfig, simulate
 def candles():
     return [
         {"open_time_ms": 0, "close_time_ms": 900_000, "open": 100, "high": 101, "low": 99, "close": 99},
-        {"open_time_ms": 900_000, "close_time_ms": 1_800_000, "open": 100, "high": 101, "low": 99, "close": 101},
+        {"open_time_ms": 900_000, "close_time_ms": 1_800_000, "open": 100, "high": 101, "low": 99.5, "close": 101},
         {"open_time_ms": 1_800_000, "close_time_ms": 2_700_000, "open": 101, "high": 103, "low": 98, "close": 100},
     ]
 
