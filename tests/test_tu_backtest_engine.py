@@ -1,8 +1,8 @@
 from __future__ import annotations
 
-import pytest
-
 from astra_bot.research.tu_backtest_engine import BacktestConfig, simulate
+
+import pytest
 
 
 def candles():
