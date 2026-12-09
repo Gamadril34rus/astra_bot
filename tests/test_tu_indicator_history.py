@@ -104,6 +104,20 @@ def test_tu_panel_projection_matches_existing_snapshot_for_last_bar() -> None:
     assert history["entry_eligible"].eq(False).all()
 
 
-def test_history_has_thirteen_tu_status_series() -> None:
+def test_history_has_twenty_five_tu_status_series() -> None:
     history = calculate_indicator_history(make_candles(120))
-    assert sum(column.startswith("tu_status__") for column in history.columns) == 13
+    tu_status_columns = [
+        column for column in history.columns if column.startswith("tu_status__")
+    ]
+    assert len(tu_status_columns) == 25
+    assert sum(column.startswith(("tu_status__SMA", "tu_status__EMA")) for column in tu_status_columns) == 12
+    expected_technical = {
+        "RSI", "PPO", "StochRSI", "MACD", "CCI", "Ichimoku", "HMA",
+        "Williams%R", "ADX", "AwesomeOscillator", "Momentum", "BullBearPower",
+        "UltimateOscillator",
+    }
+    assert {column.removeprefix("tu_status__") for column in tu_status_columns
+            if not column.startswith(("tu_status__SMA", "tu_status__EMA"))} == expected_technical
+    assert history[tu_status_columns].notna().all().all()
+    assert history["tu_status_calibrated"].eq(False).all()
+    assert history["entry_eligible"].eq(False).all()
