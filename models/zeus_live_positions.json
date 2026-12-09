@@ -30,10 +30,10 @@
       "symbol": "INJ-USDT",
       "side": "short",
       "qty": "6816.000",
-      "stop": "5.1218730",
+      "stop": "5.1121625",
       "tp": "5.037975",
       "entry": "5.127",
-      "leverage": 5,
+      "leverage": 6,
       "pending_verify": false,
       "signal_id": "zeus_channel_boundary|INJ-USDT|short|1796832000000",
       "ts": 1796847134.8890953,
@@ -43,10 +43,13 @@
       "tp_parity_v1": true,
       "be_earned": true,
       "tp_frac": "0.3",
-      "peak_low": "5.110",
+      "peak_low": "5.079",
       "tp1": "5.1118925",
-      "current_regime": "WEAK_BEAR_TREND"
+      "current_regime": "WEAK_BEAR_TREND",
+      "initial_stop_v1": true,
+      "early_tp1": true,
+      "early_tp_repair_v1": true
     }
   },
-  "ts": 1796847163.9605505
+  "ts": 1796847744.0677967
 }
