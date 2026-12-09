@@ -1,17 +1,17 @@
 {
   "endpoint": "https://open-api.bingx.com/openApi/swap/v2/quote/fundingRate",
   "exchange": "BingX",
-  "generated_at_utc": "2026-12-08T19:58:36.706306+00:00",
+  "generated_at_utc": "2026-12-09T08:37:30.246697+00:00",
   "market": "USDT-M perpetual swaps",
   "mode": "daily",
-  "requested_end_ms": 1796759915294,
-  "requested_start_ms": 1796529600000,
+  "requested_end_ms": 1796805449023,
+  "requested_start_ms": 1796572800000,
   "run": {
     "conflicts": 0,
-    "csv_sha256": "2d0efce78e81c4d615918aaf144067aa6afa937e8eb4b823d45d7a04238988e5",
-    "fetched_records": 48,
-    "new_records": 11,
-    "overlap_duplicates": 37,
+    "csv_sha256": "bcb47877b08137366e78b61d0a5e4328306b86e47f08983fca05fcfc91007aa4",
+    "fetched_records": 53,
+    "new_records": 12,
+    "overlap_duplicates": 41,
     "windows_requested": 5
   },
   "schema_version": 1,
@@ -22,11 +22,11 @@
       "first_timestamp_utc": "2025-11-20T00:00:00Z",
       "gaps_over_8h": 0,
       "gaps_over_expected_interval": 0,
-      "last_timestamp_ms": 1796745600000,
-      "last_timestamp_utc": "2026-12-08T16:00:00Z",
+      "last_timestamp_ms": 1796803200000,
+      "last_timestamp_utc": "2026-12-09T08:00:00Z",
       "max_gap_ms": 0,
       "max_gap_over_expected_interval_ms": 0,
-      "records": 1152,
+      "records": 1154,
       "status": "available"
     },
     "ETH-USDT": {
@@ -35,11 +35,11 @@
       "first_timestamp_utc": "2025-11-20T00:00:00Z",
       "gaps_over_8h": 0,
       "gaps_over_expected_interval": 0,
-      "last_timestamp_ms": 1796745600000,
-      "last_timestamp_utc": "2026-12-08T16:00:00Z",
+      "last_timestamp_ms": 1796803200000,
+      "last_timestamp_utc": "2026-12-09T08:00:00Z",
       "max_gap_ms": 0,
       "max_gap_over_expected_interval_ms": 0,
-      "records": 1152,
+      "records": 1154,
       "status": "available"
     },
     "HYPE-USDT": {
@@ -48,11 +48,11 @@
       "first_timestamp_utc": "2025-11-20T00:00:00Z",
       "gaps_over_8h": 0,
       "gaps_over_expected_interval": 0,
-      "last_timestamp_ms": 1796745600000,
-      "last_timestamp_utc": "2026-12-08T16:00:00Z",
+      "last_timestamp_ms": 1796803200000,
+      "last_timestamp_utc": "2026-12-09T08:00:00Z",
       "max_gap_ms": 0,
       "max_gap_over_expected_interval_ms": 0,
-      "records": 2303,
+      "records": 2307,
       "status": "available"
     },
     "INJ-USDT": {
@@ -61,11 +61,11 @@
       "first_timestamp_utc": "2025-11-20T00:00:00Z",
       "gaps_over_8h": 0,
       "gaps_over_expected_interval": 0,
-      "last_timestamp_ms": 1796745600000,
-      "last_timestamp_utc": "2026-12-08T16:00:00Z",
+      "last_timestamp_ms": 1796803200000,
+      "last_timestamp_utc": "2026-12-09T08:00:00Z",
       "max_gap_ms": 0,
       "max_gap_over_expected_interval_ms": 0,
-      "records": 1152,
+      "records": 1154,
       "status": "available"
     },
     "SOL-USDT": {
@@ -74,11 +74,11 @@
       "first_timestamp_utc": "2025-11-20T00:00:00Z",
       "gaps_over_8h": 0,
       "gaps_over_expected_interval": 0,
-      "last_timestamp_ms": 1796745600000,
-      "last_timestamp_utc": "2026-12-08T16:00:00Z",
+      "last_timestamp_ms": 1796803200000,
+      "last_timestamp_utc": "2026-12-09T08:00:00Z",
       "max_gap_ms": 0,
       "max_gap_over_expected_interval_ms": 0,
-      "records": 1152,
+      "records": 1154,
       "status": "available"
     }
   }
