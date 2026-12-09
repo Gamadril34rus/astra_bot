@@ -220,6 +220,25 @@ async def _select_timeframe(page: Any, timeframe: str) -> None:
     button = controls.filter(has_text=label)
     if await button.count() != 1:
         raise RuntimeError(f"TU timeframe control not unique: {label}")
+
+    # If the requested interval is already active, its current table is the
+    # page's initial state; no refresh should be expected from clicking it.
+    active_label = await page.locator(
+        "#technical-analysis-detailed .timeframe-control > div.active"
+    ).last.inner_text()
+    if active_label.strip().upper() == label:
+        return
+
+    # Capture the table contents before changing intervals. The active button
+    # can switch before the asynchronous provider data has finished rendering,
+    # so checking the button alone can silently pair 30m with stale 1h values.
+    before_tables = await page.locator(
+        "#technical-analysis-detailed table.ta-wg-table-2, "
+        "#technical-analysis-detailed table.ta-wg-table"
+    ).all_text_contents()
+    if not before_tables:
+        raise RuntimeError("TU indicator tables missing before timeframe switch")
+
     await button.click()
     await page.wait_for_function(
         """(label) => Array.from(document.querySelectorAll(
@@ -229,6 +248,18 @@ async def _select_timeframe(page: Any, timeframe: str) -> None:
         arg=label,
         timeout=8000,
     )
+    await page.wait_for_function(
+        """(before) => {
+          const tables = Array.from(document.querySelectorAll(
+            '#technical-analysis-detailed table.ta-wg-table-2, '
+            + '#technical-analysis-detailed table.ta-wg-table'
+          )).map((table) => table.innerText);
+          return tables.length > 0 && JSON.stringify(tables) !== JSON.stringify(before);
+        }""",
+        arg=before_tables,
+        timeout=8000,
+    )
+    # Let the DOM finish painting after the provider's table content changes.
     await page.wait_for_timeout(250)
 
 
