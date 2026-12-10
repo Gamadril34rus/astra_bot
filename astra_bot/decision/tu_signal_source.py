@@ -188,9 +188,10 @@ def parse_dom_indicator_panel(
     ]
     if unknown_labels or seen_canonical != set(TECHNICAL_ROW_NAMES.values()):
         raise ValueError(f"unknown_or_missing_TU_technical_rows:{unknown_labels!r}")
-    forecast = str(payload.get("forecast") or "").strip()
-    if not forecast:
-        raise ValueError("missing_TU_forecast")
+    # Forecast text is ancillary page commentary, not part of the 25-row
+    # indicator panel or the aggregate vote counts. Preserve it when present,
+    # but do not discard otherwise complete indicator evidence when absent.
+    forecast = str(payload.get("forecast") or "").strip() or None
     return {
         "source": "Traders Union public technical-analysis panel",
         "symbol": str(symbol).upper(),
@@ -201,6 +202,7 @@ def parse_dom_indicator_panel(
         "alignment_verified": False,
         "active_label": TIMEFRAME_LABELS[expected_timeframe],
         "forecast": forecast,
+        "forecast_available": forecast is not None,
         "moving_average_votes": votes.moving_averages.to_dict(),
         "technical_indicator_votes": votes.indicators.to_dict(),
         "provider_refresh_time": {
