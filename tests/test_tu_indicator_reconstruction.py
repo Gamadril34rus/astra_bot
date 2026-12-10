@@ -1023,3 +1023,8 @@ def test_rsi_provider_projection_handles_monotonic_and_flat_prices(
     assert rsi_row["entry_eligible"] is False
     assert panel["status_calibrated"] is False
     assert panel["entry_eligible"] is False
+
+
+def test_replay_default_timeframes_match_available_archive_pipeline() -> None:
+    assert REPLAY_DEFAULT_TIMEFRAMES == ("5m", "15m", "30m", "1h", "4h", "1d")
+    assert "1w" not in REPLAY_DEFAULT_TIMEFRAMES
