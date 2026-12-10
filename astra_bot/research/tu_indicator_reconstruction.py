@@ -941,18 +941,19 @@ def evaluate_tu_timeframe_agreement(
         if snapshot.get("status_calibrated") is not True or snapshot.get("entry_eligible") is not True:
             return None, None, None, "provider_panel_not_calibrated"
         counts = snapshot.get("combined_vote_counts") or {}
-        if counts.get("unverified", 0) or counts.get("insufficient_data", 0):
-            return None, None, None, "incomplete_indicator_panel"
-        try:
-            buy, sell, neutral = (
-                int(counts[key]) for key in ("buy", "sell", "neutral")
-            )
-        except (KeyError, TypeError, ValueError) as exc:
-            raise ValueError("invalid_candidate_vote_counts") from exc
-        if any(value < 0 for value in (buy, sell, neutral)):
+        required = ("buy", "sell", "neutral", "unverified", "insufficient_data", "total")
+        if any(type(counts.get(key)) is not int for key in required):
+            raise ValueError("invalid_candidate_vote_counts")
+        values = [counts[key] for key in required]
+        if any(value < 0 for value in values):
             raise ValueError("negative_candidate_vote_count")
-        total = buy + sell + neutral
-        if total <= 0:
+        buy, sell, neutral = counts["buy"], counts["sell"], counts["neutral"]
+        total = buy + sell + neutral + counts["unverified"] + counts["insufficient_data"]
+        if counts["total"] != total or total != 25:
+            return None, None, None, "incomplete_25_vote_inventory"
+        if counts["unverified"] or counts["insufficient_data"]:
+            return None, None, None, "incomplete_indicator_panel"
+        if buy + sell + neutral <= 0:
             return None, None, None, "no_votes"
         directional_total = buy + sell
         strict_buy_share = buy / total
