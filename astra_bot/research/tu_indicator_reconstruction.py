@@ -924,38 +924,62 @@ def evaluate_tu_timeframe_agreement(
     *,
     threshold: float = 0.62,
 ) -> dict[str, Any]:
-    """Research-only 30m/1h confluence gate; fails closed until panel parity is calibrated."""
+    """Research-only 30m/1h gate using all votes, including Neutral, in the denominator."""
     if not 0 < threshold <= 1:
         raise ValueError("threshold_must_be_between_zero_and_one")
 
-    def direction(snapshot: dict[str, Any]) -> tuple[str | None, float | None, str | None]:
+    def direction(
+        snapshot: dict[str, Any],
+    ) -> tuple[str | None, float | None, float | None, str | None]:
         if snapshot.get("status_calibrated") is not True or snapshot.get("entry_eligible") is not True:
-            return None, None, "provider_panel_not_calibrated"
+            return None, None, None, "provider_panel_not_calibrated"
         counts = snapshot.get("candidate_counts") or {}
         if counts.get("unverified", 0) or counts.get("insufficient_data", 0):
-            return None, None, "incomplete_indicator_panel"
-        buy, sell = counts.get("buy", 0), counts.get("sell", 0)
-        total = buy + sell
+            return None, None, None, "incomplete_indicator_panel"
+        try:
+            buy, sell, neutral = (
+                int(counts[key]) for key in ("buy", "sell", "neutral")
+            )
+        except (KeyError, TypeError, ValueError) as exc:
+            raise ValueError("invalid_candidate_vote_counts") from exc
+        if any(value < 0 for value in (buy, sell, neutral)):
+            raise ValueError("negative_candidate_vote_count")
+        total = buy + sell + neutral
         if total <= 0:
-            return None, None, "no_directional_votes"
-        buy_share = buy / total
-        sell_share = sell / total
-        if buy_share >= threshold:
-            return "Buy", buy_share, None
-        if sell_share >= threshold:
-            return "Sell", sell_share, None
-        return None, max(buy_share, sell_share), "directional_share_below_threshold"
+            return None, None, None, "no_votes"
+        directional_total = buy + sell
+        strict_buy_share = buy / total
+        strict_sell_share = sell / total
+        directional_buy_share = buy / directional_total if directional_total else 0.0
+        directional_sell_share = sell / directional_total if directional_total else 0.0
+        if strict_buy_share >= threshold:
+            return "Buy", strict_buy_share, directional_buy_share, None
+        if strict_sell_share >= threshold:
+            return "Sell", strict_sell_share, directional_sell_share, None
+        return None, max(strict_buy_share, strict_sell_share), max(
+            directional_buy_share, directional_sell_share
+        ), "strict_vote_share_below_threshold"
 
-    d30, p30, e30 = direction(snapshot_30m)
-    d1h, p1h, e1h = direction(snapshot_1h)
+    d30, s30, directional30, e30 = direction(snapshot_30m)
+    d1h, s1h, directional1h, e1h = direction(snapshot_1h)
     eligible = d30 is not None and d30 == d1h
     return {
         "eligible": eligible,
         "direction": d30 if eligible else None,
         "threshold": threshold,
         "timeframes": {
-            "30m": {"direction": d30, "directional_share": p30, "blocking_reason": e30},
-            "1h": {"direction": d1h, "directional_share": p1h, "blocking_reason": e1h},
+            "30m": {
+                "direction": d30,
+                "strict_share": s30,
+                "directional_share": directional30,
+                "blocking_reason": e30,
+            },
+            "1h": {
+                "direction": d1h,
+                "strict_share": s1h,
+                "directional_share": directional1h,
+                "blocking_reason": e1h,
+            },
         },
         "blocking_reason": None if eligible else (
             "timeframe_directions_do_not_agree" if d30 and d1h and d30 != d1h
@@ -963,7 +987,6 @@ def evaluate_tu_timeframe_agreement(
         ),
         "research_only": True,
     }
-
 def summarise(results: list[IndicatorResult]) -> dict[str, Any]:
     """Transparent count hypothesis, explicitly not the official TU forecast."""
     def count(group: str) -> dict[str, int]:
