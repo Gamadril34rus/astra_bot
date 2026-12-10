@@ -51,6 +51,10 @@ def _iso_timestamp(value: Any) -> float | None:
         return None
     try:
         parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        # A naive timestamp would be interpreted in the runner's local timezone,
+        # making freshness depend on the machine rather than the source.
+        if parsed.tzinfo is None or parsed.utcoffset() is None:
+            return None
         return parsed.timestamp()
     except (TypeError, ValueError, OverflowError):
         return None
