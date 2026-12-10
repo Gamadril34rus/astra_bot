@@ -61,30 +61,36 @@ names.
 
 ## DOM adapter
 
-The rendered widget lives in `#technical-analysis-detailed`. The timeframe
-controls use `.timeframe-control .tf-btn`; the selected control has class
-`active`. The adapter clicks `30 MIN` and `1 HOUR` separately and validates
-the selected label before reading counts.
+The current Playwright adapter reads the rendered widget under
+`#technical-analysis-detailed`. It locates timeframe controls through
+`.timeframe-control > div`, verifies the active control by its visible label,
+and reads the selected control's `data-tooltip` marker as an independent
+30m/1h check.
 
-Count selectors:
-- Moving Averages: `b[data-ma-buy-count]`,
-  `b[data-ma-sell-count]`, optional `b[data-ma-neutral-count]`.
-- Technical Indicators: `b[data-buy-count]`,
-  `b[data-neutral-count]`, `b[data-sell-count]`.
-- Timeframe marker: `b[data-timeframe]`.
+When switching intervals, the adapter snapshots the rendered table text
+before clicking. It then waits for both the requested control to become active
+and the table contents to change before parsing. This avoids pairing a newly
+active button with stale values from the previous interval. If the table text
+does not change, the capture fails closed; it does not assume that the click
+succeeded.
 
-Counts are read from element text, not from the usually-empty data attribute
-values. Dynamic `tf623_id` attributes are not stable selectors. The adapter
-fails closed if a selector is missing, duplicated, non-numeric, or the
-selected timeframe cannot be verified.
+Aggregate counts are read from the visible
+`.ta-wg-tables__item` sections titled `Moving Averages` and
+`Technical Indicators`. The parser reads the displayed Buy / Neutral / Sell
+labels and numeric text, validates all three counts, and preserves the two
+buckets independently. It does not depend on `data-*count` attributes.
 
-The timeframe control updates the widget dynamically; adding
-`?timeframe=30m` to the URL does not select 30m. A static page fetch therefore
-cannot be used as the 30m/1h data source. The adapter uses a headless browser
-and the visible page controls instead of guessing an undocumented API.
+The detailed panel is read separately:
+- `table.ta-wg-table-2`: six MA periods, each expanded into SMA and EMA rows.
+- `table.ta-wg-table`: thirteen named technical-indicator rows.
+- `.ta-wg__summary-body`: the displayed Forecast text, retained as evidence
+  only and never treated as an extra vote.
 
-No TP/SL levels were confirmed in the inspected technical-analysis panel.
-Do not invent TU targets or copy unrelated forecast targets into an order.
+Unknown or duplicate row names, missing rows, invalid/non-finite values,
+unsupported statuses, missing Forecast text, or timeframe mismatches reject
+the detailed capture. Aggregate vote snapshots and detailed rows are stored
+separately because the live published aggregate totals are not assumed to be
+the sum of the reconstructed 12+13 rows.
 
 ## Vote model
 
