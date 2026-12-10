@@ -163,6 +163,15 @@ def build_tu_candidate(
     if close_time > now + 5 or now - close_time >= MAX_CANDLE_AGE_SEC:
         return None
 
+    # The 30m and 1h TU votes can share one provider close only on an hourly
+    # boundary. Require that timestamp to match the confirmed BingX 15m close;
+    # a caller-provided alignment flag alone is not sufficient evidence.
+    if (
+        int(provider_bar_close * 1000) != int(close_time * 1000)
+        or int(close_time) % 3600 != 0
+    ):
+        return None
+
     # Use the forming bar's latest close as the entry reference when present;
     # otherwise the last confirmed close is the freshest available price.
     entry_candle = candles[-1] if forming_candle_present else last
