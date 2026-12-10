@@ -77,6 +77,20 @@ def test_dom_parser_fails_closed_on_bad_or_mismatched_data(raw, timeframe):
         parse_dom_counts(raw, expected_timeframe=timeframe)
 
 
+@pytest.mark.parametrize(
+    "markers",
+    [
+        ["30m", "30m"],
+        ["30m", "1h"],
+        ["1h", "30m"],
+        [],
+    ],
+)
+def test_dom_parser_rejects_ambiguous_timeframe_markers(markers):
+    with pytest.raises(ValueError, match="timeframe marker"):
+        parse_dom_counts(payload(timeframe_markers=markers), expected_timeframe="30m")
+
+
 def test_dom_parser_rejects_missing_ma_neutral_bucket():
     raw = payload()
     raw.pop("ma_neutral")
