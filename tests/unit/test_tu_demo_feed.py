@@ -135,3 +135,13 @@ def test_rejects_non_hourly_close_for_combined_30m_and_1h_votes():
     now = 1_800_000_900.0  # 30m/15m boundary, but not a 1h boundary.
     snapshot = _snapshot(now)
     assert build_tu_candidate("BTC-USDT", snapshot, _candles(now), now=now) is None
+
+
+
+def test_rejects_capture_timestamp_without_provider_bar_close():
+    now = 1_800_000_000.0
+    snapshot = _snapshot(now)
+    snapshot.pop("provider_bar_close_time_utc")
+
+    # A recent page-fetch timestamp is not evidence of the provider candle close.
+    assert build_tu_candidate("BTC-USDT", snapshot, _candles(now), now=now) is None
