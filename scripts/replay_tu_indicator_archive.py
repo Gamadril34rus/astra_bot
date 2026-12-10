@@ -27,7 +27,7 @@ TIMEFRAME_MS = {
     "1w": 604_800_000,
 }
 DEFAULT_SYMBOLS = ("BTC-USDT", "ETH-USDT", "SOL-USDT", "HYPE-USDT", "INJ-USDT")
-DEFAULT_TIMEFRAMES = ("5m", "15m", "30m", "1h", "4h", "1d", "1w")
+DEFAULT_TIMEFRAMES = ("5m", "15m", "30m", "1h", "4h", "1d")
 WEEK_ALIGNMENT_OFFSET_MS = 4 * 24 * 60 * 60 * 1000
 
 
