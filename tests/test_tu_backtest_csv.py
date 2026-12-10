@@ -37,8 +37,8 @@ def test_load_bingx_archive_rejects_gaps(tmp_path):
 def test_load_bingx_archive_rejects_impossible_ohlc(tmp_path):
     path = tmp_path / "BTCUSDT_15m.csv"
     path.write_text(
-        "open_time,open,high,low,close\\n"
-        "1000,10,9,8,10.5\\n",
+        "open_time,open,high,low,close\n"
+        "1000,10,9,8,10.5\n",
         encoding="utf-8",
     )
     with pytest.raises(ValueError, match="invalid_candle_ohlc"):
