@@ -74,6 +74,12 @@ def parse_dom_counts(
             "sell": payload.get("indicator_sell"),
         }
     )
+    ma_refresh = str(payload.get("ma_refresh_time") or "").strip()
+    indicator_refresh = str(payload.get("indicator_refresh_time") or "").strip()
+    if not ma_refresh or not indicator_refresh:
+        raise ValueError("TU aggregate refresh timestamps are incomplete")
+    if ma_refresh.casefold() != indicator_refresh.casefold():
+        raise ValueError("TU aggregate blocks have mismatched refresh timestamps")
     return TimeframeVotes(moving_averages=ma, indicators=indicators)
 
 
@@ -310,7 +316,9 @@ async def _read_selected_timeframe(page: Any, timeframe: str) -> TimeframeVotes:
             ma_buy: ma.counts.buy, ma_neutral: ma.counts.neutral, ma_sell: ma.counts.sell,
             indicator_buy: indicators.counts.buy,
             indicator_neutral: indicators.counts.neutral,
-            indicator_sell: indicators.counts.sell
+            indicator_sell: indicators.counts.sell,
+            ma_refresh_time: ma.refresh,
+            indicator_refresh_time: indicators.refresh
           };
         }"""
     )
