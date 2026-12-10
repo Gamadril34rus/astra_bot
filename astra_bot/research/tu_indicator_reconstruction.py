@@ -940,7 +940,7 @@ def evaluate_tu_timeframe_agreement(
     ) -> tuple[str | None, float | None, float | None, str | None]:
         if snapshot.get("status_calibrated") is not True or snapshot.get("entry_eligible") is not True:
             return None, None, None, "provider_panel_not_calibrated"
-        counts = snapshot.get("candidate_counts") or {}
+        counts = snapshot.get("combined_vote_counts") or {}
         if counts.get("unverified", 0) or counts.get("insufficient_data", 0):
             return None, None, None, "incomplete_indicator_panel"
         try:
