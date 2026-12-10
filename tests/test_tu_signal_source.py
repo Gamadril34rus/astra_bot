@@ -50,7 +50,7 @@ def test_parse_dom_counts_accepts_one_hour():
     parsed = parse_dom_counts(
         payload(
             active_label="1 HOUR",
-            timeframe_markers=["1h", "1h", "1h"],
+            timeframe_markers=["1h"],
             ma_buy=3,
             ma_neutral=0,
             ma_sell=9,
