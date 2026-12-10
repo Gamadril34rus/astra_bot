@@ -60,6 +60,13 @@ def _iso_timestamp(value: Any) -> float | None:
         return None
 
 
+def _snapshot_capture_time(snapshot: dict[str, Any]) -> float | None:
+    """Read the timestamp schema written by the TU poller, with legacy fallback."""
+    return _iso_timestamp(snapshot.get("capture_time_utc")) or _iso_timestamp(
+        snapshot.get("fetched_at")
+    )
+
+
 def _load_latest(path: Path = LATEST_PATH) -> dict[str, Any]:
     try:
         value = json.loads(path.read_text(encoding="utf-8"))
@@ -95,8 +102,15 @@ def build_tu_candidate(
 ) -> dict[str, Any] | None:
     """Pure candidate builder; returns None whenever source/market data is unsafe."""
     now = time.time() if now is None else float(now)
-    fetched_at = _iso_timestamp(snapshot.get("fetched_at"))
+    fetched_at = _snapshot_capture_time(snapshot)
     if fetched_at is None or fetched_at > now + 5 or now - fetched_at > MAX_SNAPSHOT_AGE_SEC:
+        return None
+    provider_bar_close = _iso_timestamp(snapshot.get("provider_bar_close_time_utc"))
+    if (
+        snapshot.get("alignment_verified") is not True
+        or provider_bar_close is None
+        or provider_bar_close > fetched_at + 5
+    ):
         return None
     if len(candles) < 2:
         return None
@@ -217,7 +231,7 @@ def build_tu_candidate(
         "prior_r": round(net_reward / net_risk, 4),
         "source": "traders_union",
         "source_fingerprint": fingerprint,
-        "source_fetched_at": snapshot.get("fetched_at"),
+        "source_fetched_at": snapshot.get("capture_time_utc") or snapshot.get("fetched_at"),
         "source_timeframes": decision.timeframe_metrics,
         "execution_timeframe": "15m",
         "atr_15m": atr,
