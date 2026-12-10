@@ -335,6 +335,22 @@ def test_forming_candle_cannot_change_snapshot() -> None:
     changed[-1]["high"] *= 5
     assert calculate_indicators(changed, decision_time=decision) == baseline
 
+def test_future_suffix_cannot_change_historical_snapshot() -> None:
+    rows = make_candles()
+    decision_index = len(rows) - 25
+    decision = rows[decision_index]["close_time"]
+    historical_prefix = rows[: decision_index + 1]
+
+    expected = calculate_indicators(historical_prefix, decision_time=decision)
+    changed_future = [dict(row) for row in rows]
+    for row in changed_future[decision_index + 1 :]:
+        for field in ("open", "high", "low", "close"):
+            row[field] *= 3.0
+
+    actual = calculate_indicators(changed_future, decision_time=decision)
+    assert actual == expected
+
+
 
 @pytest.mark.parametrize("offset_hours", [0, -1])
 def test_normaliser_rejects_close_time_not_after_open_time(offset_hours: int) -> None:
