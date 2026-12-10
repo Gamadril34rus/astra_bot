@@ -23,6 +23,8 @@ def payload(**overrides):
         "indicator_buy": "1",
         "indicator_neutral": "5",
         "indicator_sell": "19",
+        "ma_refresh_time": "06:47",
+        "indicator_refresh_time": "06:47",
     }
     result.update(overrides)
     return result
@@ -96,6 +98,40 @@ def test_dom_parser_rejects_missing_ma_neutral_bucket():
     raw.pop("ma_neutral")
     with pytest.raises(ValueError, match="invalid normalized vote-count payload"):
         parse_dom_counts(raw, expected_timeframe="30m")
+
+
+@pytest.mark.parametrize(
+    ("ma_refresh", "indicator_refresh"),
+    [
+        (None, "06:47"),
+        ("06:47", None),
+        ("", "06:47"),
+        ("06:47", "06:48"),
+        ("06:47", "06:47 UTC"),
+    ],
+)
+def test_dom_parser_rejects_missing_or_mismatched_refresh_times(
+    ma_refresh, indicator_refresh
+):
+    with pytest.raises(ValueError, match="refresh timestamps"):
+        parse_dom_counts(
+            payload(
+                ma_refresh_time=ma_refresh,
+                indicator_refresh_time=indicator_refresh,
+            ),
+            expected_timeframe="30m",
+        )
+
+
+def test_dom_parser_accepts_matching_refresh_times_with_whitespace():
+    parsed = parse_dom_counts(
+        payload(
+            ma_refresh_time=" 06:47 ",
+            indicator_refresh_time="06:47",
+        ),
+        expected_timeframe="30m",
+    )
+    assert parsed.moving_averages.sell == 12
 
 
 def test_unknown_symbol_is_rejected():
