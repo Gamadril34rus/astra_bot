@@ -2,9 +2,9 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 
-import pytest
-
 from astra_bot.decision.tu_demo_feed import _iso_timestamp
+
+import pytest
 
 
 def test_iso_timestamp_accepts_utc_z_and_explicit_offset():
