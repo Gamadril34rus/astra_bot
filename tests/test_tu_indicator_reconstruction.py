@@ -246,6 +246,13 @@ def test_tu_30m_1h_gate_uses_all_votes_including_neutral_for_62_percent() -> Non
     assert conflict["eligible"] is False
     assert conflict["blocking_reason"] == "timeframe_directions_do_not_agree"
 
+    incomplete = calibrated(9, 2, 2)
+    incomplete["combined_vote_counts"]["total"] = 13
+    rejected = evaluate_tu_timeframe_agreement(incomplete, passed and calibrated(16, 5, 4))
+    assert rejected["eligible"] is False
+    assert rejected["timeframes"]["30m"]["blocking_reason"] == "incomplete_25_vote_inventory"
+
+
 def test_analysis_exposes_provider_comparable_panel_separately_from_raw_rows() -> None:
     report = analyse(make_candles(), symbol="BTC-USDT", timeframe="1h")
     assert len(report["indicators"]) == 27
