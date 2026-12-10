@@ -260,6 +260,24 @@ def test_parse_dom_indicator_panel_normalizes_all_25_provider_rows():
     assert parsed["entry_eligible"] is False
 
 
+def test_parse_dom_indicator_panel_keeps_rows_when_forecast_is_absent():
+    raw = _panel_payload()
+    raw.pop("forecast")
+
+    parsed = parse_dom_indicator_panel(
+        raw,
+        symbol="BTC-USDT",
+        expected_timeframe="1h",
+    )
+
+    assert len(parsed["moving_averages"]) == 12
+    assert len(parsed["technical_indicators"]) == 13
+    assert parsed["forecast"] is None
+    assert parsed["forecast_available"] is False
+    assert parsed["status_calibrated"] is False
+    assert parsed["entry_eligible"] is False
+
+
 def test_parse_dom_indicator_panel_rejects_missing_or_invalid_rows():
     raw = _panel_payload()
     raw["technical_indicators"] = raw["technical_indicators"][:-1]
