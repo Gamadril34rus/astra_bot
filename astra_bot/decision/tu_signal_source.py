@@ -59,7 +59,7 @@ def parse_dom_counts(
     ma = parse_vote_counts(
         {
             "buy": payload.get("ma_buy"),
-            "neutral": payload.get("ma_neutral", 0),
+            "neutral": payload.get("ma_neutral"),
             "sell": payload.get("ma_sell"),
         }
     )
