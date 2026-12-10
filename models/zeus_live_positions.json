@@ -7,7 +7,7 @@
       "stop": "5.1048900",
       "tp": "5.079195",
       "entry": "5.110",
-      "leverage": 5,
+      "leverage": 6,
       "pending_verify": false,
       "signal_id": "zeus_channel_boundary|INJ-USDT|short|1796904000000",
       "ts": 1796929938.0609148,
@@ -19,7 +19,10 @@
       "tp_frac": "0.3",
       "peak_low": "5.086",
       "current_regime": "WEAK_BEAR_TREND",
-      "tp1": "5.079195"
+      "tp1": "5.079195",
+      "initial_stop_v1": true,
+      "early_tp1": true,
+      "early_tp_repair_v1": true
     },
     "SOL-USDT|short": {
       "symbol": "SOL-USDT",
@@ -42,9 +45,9 @@
       "initial_stop_v1": true,
       "tp_parity_v1": true,
       "early_tp1": true,
-      "peak_low": "59.162",
+      "peak_low": "59.152",
       "current_regime": "RANGE"
     }
   },
-  "ts": 1796929960.6054397
+  "ts": 1796930559.7706823
 }
