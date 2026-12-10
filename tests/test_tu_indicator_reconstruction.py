@@ -248,7 +248,7 @@ def test_tu_30m_1h_gate_uses_all_votes_including_neutral_for_62_percent() -> Non
 
     incomplete = calibrated(9, 2, 2)
     incomplete["combined_vote_counts"]["total"] = 13
-    rejected = evaluate_tu_timeframe_agreement(incomplete, passed and calibrated(16, 5, 4))
+    rejected = evaluate_tu_timeframe_agreement(incomplete, calibrated(16, 5, 4))
     assert rejected["eligible"] is False
     assert rejected["timeframes"]["30m"]["blocking_reason"] == "incomplete_25_vote_inventory"
 
