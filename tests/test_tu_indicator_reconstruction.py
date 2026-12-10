@@ -307,9 +307,27 @@ def test_indicator_warmup_boundaries_are_exact(
     }[indicator]
 
     assert before.status == "InsufficientData"
-    assert before.value is None
     assert at_boundary.status != "InsufficientData"
     assert at_boundary.value is not None
+
+
+def test_multiline_status_waits_for_all_required_components() -> None:
+    at_26 = {item.name: item for item in calculate_indicators(make_candles(26))}
+    for name in ("MACD", "PPO"):
+        assert at_26[name].value is not None
+        assert at_26[name].status == "InsufficientData"
+        assert at_26[name].components["signal"] is None
+
+    assert at_26["Ichimoku"].value is not None
+    assert at_26["Ichimoku"].status == "InsufficientData"
+    assert at_26["Ichimoku"].components["kijun"] is not None
+    assert at_26["Ichimoku"].components["senkou_a_visible"] is None
+
+    at__14 = {item.name: item for item in calculate_indicators(make_candles(14))}
+    assert at_14["ADX"].value is None
+    assert at_14["ADX"].status == "InsufficientData"
+    assert at_14["ADX"].components["plus_di"] is not None
+    assert at_14["ADX"].components["minus_di"] is not None
 
 
 def test_short_history_marks_only_unavailable_indicators() -> None:
