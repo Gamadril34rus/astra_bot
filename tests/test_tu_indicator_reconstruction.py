@@ -630,8 +630,9 @@ def test_weekly_archive_uses_monday_utc_alignment(tmp_path: Path) -> None:
     assert rows[0]["close_time"] - rows[0]["timestamp"] == REPLAY_TIMEFRAME_MS["1w"]
 
 
-def test_replay_defaults_cover_all_seven_tu_timeframes() -> None:
-    assert REPLAY_DEFAULT_TIMEFRAMES == ("5m", "15m", "30m", "1h", "4h", "1d", "1w")
+def test_replay_defaults_match_available_archive_pipeline() -> None:
+    assert REPLAY_DEFAULT_TIMEFRAMES == ("5m", "15m", "30m", "1h", "4h", "1d")
+    assert "1w" not in REPLAY_DEFAULT_TIMEFRAMES
     assert all(timeframe in REPLAY_TIMEFRAME_MS for timeframe in REPLAY_DEFAULT_TIMEFRAMES)
 
 def test_replay_cli_writes_parseable_json_with_newline(
