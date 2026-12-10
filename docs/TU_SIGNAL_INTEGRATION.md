@@ -92,6 +92,22 @@ the detailed capture. Aggregate vote snapshots and detailed rows are stored
 separately because the live published aggregate totals are not assumed to be
 the sum of the reconstructed 12+13 rows.
 
+## Candidate freshness and alignment gate
+
+The poller writes each symbol snapshot with `capture_time_utc`,
+`provider_bar_close_time_utc=null`, and `alignment_verified=false`.
+Capture time is the local fetch time; it is not a provider candle-close time.
+
+`build_tu_candidate()` reads `capture_time_utc` (with legacy
+`fetched_at` fallback) for freshness, but it does not treat fetch time as
+candle alignment. A candidate is rejected unless `alignment_verified` is
+exactly true and a timezone-aware `provider_bar_close_time_utc` is present
+and no later than the capture time. The current poller deliberately does not
+satisfy this gate, so current TU snapshots cannot create VST candidates.
+Do not set the flag manually or infer provider close time from the fetch
+timestamp. Calibration and verified provider timing must precede any
+candidate eligibility change.
+
 ## Vote model
 
 For each symbol and timeframe, preserve two independent source buckets:
