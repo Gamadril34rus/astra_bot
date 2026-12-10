@@ -210,23 +210,39 @@ def test_tu_30m_1h_gate_fails_closed_for_uncalibrated_panel() -> None:
     assert result["timeframes"]["30m"]["blocking_reason"] == "provider_panel_not_calibrated"
 
 
-def test_tu_30m_1h_gate_requires_same_direction_and_62_percent() -> None:
-    def calibrated(buy: int, sell: int) -> dict[str, object]:
+def test_tu_30m_1h_gate_uses_all_votes_including_neutral_for_62_percent() -> None:
+    def calibrated(buy: int, sell: int, neutral: int = 0) -> dict[str, object]:
         return {
             "status_calibrated": True,
             "entry_eligible": True,
             "candidate_counts": {
-                "buy": buy, "sell": sell, "neutral": 0, "unverified": 0,
-                "insufficient_data": 0, "total": 13,
+                "buy": buy, "sell": sell, "neutral": neutral, "unverified": 0,
+                "insufficient_data": 0, "total": buy + sell + neutral,
             },
         }
 
-    assert evaluate_tu_timeframe_agreement(calibrated(31, 19), calibrated(32, 18))["eligible"] is True
-    assert evaluate_tu_timeframe_agreement(calibrated(30, 20), calibrated(32, 18))["eligible"] is False
-    conflict = evaluate_tu_timeframe_agreement(calibrated(32, 18), calibrated(18, 32))
+    # 9/13 passes the strict 62% gate; neutral votes stay in the denominator.
+    passed = evaluate_tu_timeframe_agreement(
+        calibrated(9, 2, 2), calibrated(10, 1, 2)
+    )
+    assert passed["eligible"] is True
+    assert passed["timeframes"]["30m"]["strict_share"] == pytest.approx(9 / 13)
+    assert passed["timeframes"]["30m"]["directional_share"] == pytest.approx(9 / 11)
+
+    # 8/13 is below 62%, although the directional-only share is 8/11.
+    blocked = evaluate_tu_timeframe_agreement(
+        calibrated(8, 3, 2), calibrated(9, 2, 2)
+    )
+    assert blocked["eligible"] is False
+    assert blocked["timeframes"]["30m"]["strict_share"] == pytest.approx(8 / 13)
+    assert blocked["timeframes"]["30m"]["directional_share"] == pytest.approx(8 / 11)
+    assert blocked["timeframes"]["30m"]["blocking_reason"] == "strict_vote_share_below_threshold"
+
+    conflict = evaluate_tu_timeframe_agreement(
+        calibrated(9, 2, 2), calibrated(2, 9, 2)
+    )
     assert conflict["eligible"] is False
     assert conflict["blocking_reason"] == "timeframe_directions_do_not_agree"
-
 
 def test_analysis_exposes_provider_comparable_panel_separately_from_raw_rows() -> None:
     report = analyse(make_candles(), symbol="BTC-USDT", timeframe="1h")
