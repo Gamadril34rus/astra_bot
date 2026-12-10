@@ -323,7 +323,7 @@ def test_multiline_status_waits_for_all_required_components() -> None:
     assert at_26["Ichimoku"].components["kijun"] is not None
     assert at_26["Ichimoku"].components["senkou_a_visible"] is None
 
-    at__14 = {item.name: item for item in calculate_indicators(make_candles(14))}
+    at_14 = {item.name: item for item in calculate_indicators(make_candles(14))}
     assert at_14["ADX"].value is None
     assert at_14["ADX"].status == "InsufficientData"
     assert at_14["ADX"].components["plus_di"] is not None
