@@ -20,10 +20,7 @@ There is no global candle-count gate. Each indicator reports `InsufficientData` 
 ## Replaying the BingX archive
 
 The offline runner `scripts/replay_tu_indicator_archive.py` reads the append-only
-archive produced by `scripts/archive_bingx_usdm_candles.py`. Expected filenames cover `5m`, `15m`, `30m`, `1h`, `4h`, `1d`, and `1w`
-(e.g. `BTCUSDT_30m.csv` and `BTCUSDT_1w.csv`; the same pattern for ETH, SOL,
-HYPE, and INJ). Weekly bars use Monday 00:00 UTC alignment. The replay makes no
-network requests.
+archive produced by `scripts/archive_bingx_usdm_candles.py`, plus complete higher-timeframe bars derived from native 15m candles. The currently supported replay set is `5m`, `15m`, `30m`, `1h`, `4h`, and `1d` (e.g. `BTCUSDT_30m.csv`; the same pattern for ETH, SOL, HYPE, and INJ). The 5m, 15m, and 1h files are native BingX archives; 30m, 4h, and 1d are derived only from complete 15m constituents. Weekly (`1w`) data is not currently generated or included. The replay makes no network requests.
 
 After the repository owner has explicitly run the archive workflow in
 `mode=initial` and the CSVs are present, run:
@@ -34,8 +31,8 @@ python scripts/replay_tu_indicator_archive.py \
   --output data/bingx_usdm/tu_indicator_replay.json
 ```
 
-The default run covers five symbols × seven timeframes = 35 snapshots and
-produces 945 indicator rows. Shorter histories are retained with per-indicator
+The default run covers five symbols × six supported timeframes = 30 snapshots and
+produces 810 raw indicator rows. Shorter histories are retained with per-indicator
 `InsufficientData` statuses; the manifest marks whether EMA200 received its
 full 1,000-bar warm-up. Missing files, duplicate or interval-misaligned open times, invalid
 OHLCV values, and data gaps fail the run rather than being silently accepted.
