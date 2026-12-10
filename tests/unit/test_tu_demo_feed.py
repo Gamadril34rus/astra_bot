@@ -38,6 +38,9 @@ def _snapshot(now: float, *, side: str = "long"):
         hourly = _votes(2, 1, 7)
     return {
         "fetched_at": stamp,
+        "capture_time_utc": stamp,
+        "provider_bar_close_time_utc": stamp,
+        "alignment_verified": True,
         "fingerprint": "a" * 64,
         "timeframes": {"30m": thirty, "1h": hourly},
     }
@@ -107,3 +110,13 @@ def test_fingerprint_makes_signal_id_idempotent_for_same_vote_snapshot():
     second = build_tu_candidate("BTC-USDT", _snapshot(now), _candles(now), now=now)
     assert first is not None and second is not None
     assert first["signal_id"] == second["signal_id"]
+
+
+
+def test_rejects_provider_bar_close_after_capture_time():
+    now = 1_800_000_000.0
+    snapshot = _snapshot(now)
+    snapshot["provider_bar_close_time_utc"] = datetime.fromtimestamp(
+        now + 10, UTC
+    ).isoformat()
+    assert build_tu_candidate("BTC-USDT", snapshot, _candles(now), now=now) is None
