@@ -52,8 +52,12 @@ def parse_dom_counts(
     if str(payload.get("active_label") or "").strip().upper() != expected_label:
         raise ValueError("TU timeframe control did not select the requested interval")
 
-    markers = payload.get("timeframe_markers") or []
-    if not isinstance(markers, (list, tuple)) or expected_timeframe not in markers:
+    markers = payload.get("timeframe_markers")
+    if (
+        not isinstance(markers, (list, tuple))
+        or len(markers) != 1
+        or markers[0] != expected_timeframe
+    ):
         raise ValueError("TU widget timeframe marker does not match selection")
 
     ma = parse_vote_counts(
