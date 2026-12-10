@@ -119,6 +119,8 @@ def test_tu_panel_matches_published_12_ma_plus_13_indicator_inventory() -> None:
     assert any("ADX" in reason for reason in panel["blocking_reasons"])
     assert panel["candidate_buy_share_of_directional"] is None
     assert panel["candidate_counts"]["unverified"] == 11
+    assert panel["combined_vote_counts"]["total"] == 25
+    assert panel["combined_vote_counts"]["unverified"] >= 11
 
 
 
@@ -215,31 +217,31 @@ def test_tu_30m_1h_gate_uses_all_votes_including_neutral_for_62_percent() -> Non
         return {
             "status_calibrated": True,
             "entry_eligible": True,
-            "candidate_counts": {
+            "combined_vote_counts": {
                 "buy": buy, "sell": sell, "neutral": neutral, "unverified": 0,
                 "insufficient_data": 0, "total": buy + sell + neutral,
             },
         }
 
-    # 9/13 passes the strict 62% gate; neutral votes stay in the denominator.
+    # 16/25 passes the strict 62% gate across 12 MAs + 13 indicators.
     passed = evaluate_tu_timeframe_agreement(
-        calibrated(9, 2, 2), calibrated(10, 1, 2)
+        calibrated(16, 5, 4), calibrated(17, 4, 4)
     )
     assert passed["eligible"] is True
-    assert passed["timeframes"]["30m"]["strict_share"] == pytest.approx(9 / 13)
-    assert passed["timeframes"]["30m"]["directional_share"] == pytest.approx(9 / 11)
+    assert passed["timeframes"]["30m"]["strict_share"] == pytest.approx(16 / 25)
+    assert passed["timeframes"]["30m"]["directional_share"] == pytest.approx(16 / 21)
 
-    # 8/13 is below 62%, although the directional-only share is 8/11.
+    # 15/25 is below 62%, although the directional-only share is 15/21.
     blocked = evaluate_tu_timeframe_agreement(
-        calibrated(8, 3, 2), calibrated(9, 2, 2)
+        calibrated(15, 6, 4), calibrated(16, 5, 4)
     )
     assert blocked["eligible"] is False
-    assert blocked["timeframes"]["30m"]["strict_share"] == pytest.approx(8 / 13)
-    assert blocked["timeframes"]["30m"]["directional_share"] == pytest.approx(8 / 11)
+    assert blocked["timeframes"]["30m"]["strict_share"] == pytest.approx(15 / 25)
+    assert blocked["timeframes"]["30m"]["directional_share"] == pytest.approx(15 / 21)
     assert blocked["timeframes"]["30m"]["blocking_reason"] == "strict_vote_share_below_threshold"
 
     conflict = evaluate_tu_timeframe_agreement(
-        calibrated(9, 2, 2), calibrated(2, 9, 2)
+        calibrated(16, 5, 4), calibrated(5, 16, 4)
     )
     assert conflict["eligible"] is False
     assert conflict["blocking_reason"] == "timeframe_directions_do_not_agree"
