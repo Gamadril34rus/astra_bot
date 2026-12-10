@@ -120,3 +120,18 @@ def test_rejects_provider_bar_close_after_capture_time():
         now + 10, UTC
     ).isoformat()
     assert build_tu_candidate("BTC-USDT", snapshot, _candles(now), now=now) is None
+
+
+def test_rejects_provider_close_not_matching_bingx_closed_candle():
+    now = 1_800_000_000.0
+    snapshot = _snapshot(now)
+    snapshot["provider_bar_close_time_utc"] = datetime.fromtimestamp(
+        now - 900, UTC
+    ).isoformat()
+    assert build_tu_candidate("BTC-USDT", snapshot, _candles(now), now=now) is None
+
+
+def test_rejects_non_hourly_close_for_combined_30m_and_1h_votes():
+    now = 1_800_000_900.0  # 30m/15m boundary, but not a 1h boundary.
+    snapshot = _snapshot(now)
+    assert build_tu_candidate("BTC-USDT", snapshot, _candles(now), now=now) is None
