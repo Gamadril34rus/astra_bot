@@ -52,6 +52,7 @@ def test_parse_dom_counts_accepts_one_hour():
             active_label="1 HOUR",
             timeframe_markers=["1h", "1h", "1h"],
             ma_buy=3,
+            ma_neutral=0,
             ma_sell=9,
             indicator_buy=6,
             indicator_neutral=5,
@@ -74,6 +75,13 @@ def test_parse_dom_counts_accepts_one_hour():
 def test_dom_parser_fails_closed_on_bad_or_mismatched_data(raw, timeframe):
     with pytest.raises(ValueError):
         parse_dom_counts(raw, expected_timeframe=timeframe)
+
+
+def test_dom_parser_rejects_missing_ma_neutral_bucket():
+    raw = payload()
+    raw.pop("ma_neutral")
+    with pytest.raises(ValueError, match="invalid normalized vote-count payload"):
+        parse_dom_counts(raw, expected_timeframe="30m")
 
 
 def test_unknown_symbol_is_rejected():
