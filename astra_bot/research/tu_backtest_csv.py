@@ -45,6 +45,12 @@ def load_bingx_15m_csv(path: Path) -> list[dict[str, Any]]:
             raise ValueError(f"invalid_candle_row:{path}:{row}") from exc
         if not all(math.isfinite(candle[key]) and candle[key] > 0 for key in ("open", "high", "low", "close")):
             raise ValueError(f"invalid_candle_price:{path}:{open_time}")
+        if (
+            candle["high"] < max(candle["open"], candle["close"])
+            or candle["low"] > min(candle["open"], candle["close"])
+            or candle["high"] < candle["low"]
+        ):
+            raise ValueError(f"invalid_candle_ohlc:{path}:{open_time}")
         candles.append(candle)
     candles.sort(key=lambda item: item["open_time_ms"])
     if not candles:
