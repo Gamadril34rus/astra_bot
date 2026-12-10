@@ -987,6 +987,8 @@ def evaluate_tu_timeframe_agreement(
         ),
         "research_only": True,
     }
+
+
 def summarise(results: list[IndicatorResult]) -> dict[str, Any]:
     """Transparent count hypothesis, explicitly not the official TU forecast."""
     def count(group: str) -> dict[str, int]:
