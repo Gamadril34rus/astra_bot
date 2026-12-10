@@ -78,7 +78,12 @@ Aggregate counts are read from the visible
 `.ta-wg-tables__item` sections titled `Moving Averages` and
 `Technical Indicators`. The parser reads the displayed Buy / Neutral / Sell
 labels and numeric text, validates all three counts, and preserves the two
-buckets independently. It does not depend on `data-*count` attributes.
+buckets independently. It also requires both sections to expose a non-empty
+`Real-time data` refresh label and rejects the snapshot unless the two labels
+match after trimming whitespace and case-folding. The refresh label is only a
+cross-block consistency check: it does not establish a provider candle-close
+timestamp, candle alignment, or absolute data freshness. The parser does not
+depend on `data-*count` attributes.
 
 The detailed panel is read separately:
 - `table.ta-wg-table-2`: six MA periods, each expanded into SMA and EMA rows.
@@ -87,10 +92,15 @@ The detailed panel is read separately:
   only and never treated as an extra vote.
 
 Unknown or duplicate row names, missing rows, invalid/non-finite values,
-unsupported statuses, missing Forecast text, or timeframe mismatches reject
-the detailed capture. Aggregate vote snapshots and detailed rows are stored
-separately because the live published aggregate totals are not assumed to be
-the sum of the reconstructed 12+13 rows.
+unsupported statuses, timeframe mismatches, or missing/mismatched aggregate
+refresh labels reject the detailed capture. The two published aggregate
+sections must expose the same non-empty `Real-time data` label after trimming
+whitespace and case-folding. This is only a cross-block consistency check; it
+does not prove candle-close alignment or absolute freshness. Forecast text is
+ancillary commentary: it is preserved when present but is optional and is
+never counted as an indicator vote. Aggregate vote snapshots and detailed rows
+are stored separately because the live published aggregate totals are not
+assumed to be the sum of the reconstructed 12+13 rows.
 
 ## Candidate freshness and alignment gate
 
