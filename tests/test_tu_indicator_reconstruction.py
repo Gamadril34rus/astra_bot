@@ -268,6 +268,50 @@ def test_volume_is_optional_in_candle_input() -> None:
     assert len(results) == 27
 
 
+@pytest.mark.parametrize(
+    ("indicator", "first_valid_candles"),
+    [
+        ("SMA5", 5), ("EMA5", 5),
+        ("SMA10", 10), ("EMA10", 10),
+        ("SMA20", 20), ("EMA20", 20),
+        ("SMA50", 50), ("EMA50", 50),
+        ("SMA100", 100), ("EMA100", 100),
+        ("SMA200", 200), ("EMA200", 200),
+        ("RSI", 15),
+        ("MACD", 34),
+        ("StochRSI", 30),
+        ("CCI", 20),
+        ("Williams%R", 14),
+        ("Momentum", 21),
+        ("UltimateOscillator", 28),
+        ("AwesomeOscillator", 34),
+        ("PPO", 34),
+        ("HMA5", 6),
+        ("HMA9", 11),
+        ("ADX", 27),
+        ("BullPower", 13),
+        ("BearPower", 13),
+        ("Ichimoku", 78),
+    ],
+)
+def test_indicator_warmup_boundaries_are_exact(
+    indicator: str, first_valid_candles: int
+) -> None:
+    before = {
+        item.name: item
+        for item in calculate_indicators(make_candles(first_valid_candles - 1))
+    }[indicator]
+    at_boundary = {
+        item.name: item
+        for item in calculate_indicators(make_candles(first_valid_candles))
+    }[indicator]
+
+    assert before.status == "InsufficientData"
+    assert before.value is None
+    assert at_boundary.status != "InsufficientData"
+    assert at_boundary.value is not None
+
+
 def test_short_history_marks_only_unavailable_indicators() -> None:
     results = calculate_indicators(make_candles(199))
     by_name = {item.name: item for item in results}
