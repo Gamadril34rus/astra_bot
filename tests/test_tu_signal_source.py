@@ -16,7 +16,7 @@ from astra_bot.decision.tu_signal_source import (
 def payload(**overrides):
     result = {
         "active_label": "30 MIN",
-        "timeframe_markers": ["30m", "30m", "30m"],
+        "timeframe_markers": ["30m"],
         "ma_buy": "0",
         "ma_neutral": 0,
         "ma_sell": "12",
