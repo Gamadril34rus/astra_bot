@@ -512,19 +512,26 @@ def build_tu_panel(results: list[IndicatorResult]) -> dict[str, Any]:
         },
     ]
     statuses = [item["status"] for item in technical_indicators]
-    counts = {
-        "buy": sum(status in ("Buy", "Oversold") for status in statuses),
-        "sell": sum(status in ("Sell", "Overbought") for status in statuses),
-        "neutral": sum(status == "Neutral" for status in statuses),
-        "unverified": sum(status == "Unverified" for status in statuses),
-        "insufficient_data": sum(status == "InsufficientData" for status in statuses),
-        "total": len(technical_indicators),
-    }
+    ma_statuses = [item["status"] for item in moving_averages]
+
+    def count_votes(vote_statuses: list[str]) -> dict[str, int]:
+        return {
+            "buy": sum(status in ("Buy", "Oversold") for status in vote_statuses),
+            "sell": sum(status in ("Sell", "Overbought") for status in vote_statuses),
+            "neutral": sum(status == "Neutral" for status in vote_statuses),
+            "unverified": sum(status == "Unverified" for status in vote_statuses),
+            "insufficient_data": sum(status == "InsufficientData" for status in vote_statuses),
+            "total": len(vote_statuses),
+        }
+
+    counts = count_votes(statuses)
+    combined_vote_counts = count_votes(ma_statuses + statuses)
     return {
         "moving_averages": moving_averages,
         "technical_indicators": technical_indicators,
         "inventory": {"moving_averages": 12, "technical_indicators": 13},
         "candidate_counts": counts,
+        "combined_vote_counts": combined_vote_counts,
         "candidate_buy_share_of_directional": None,
         "status_calibrated": False,
         "entry_eligible": False,
