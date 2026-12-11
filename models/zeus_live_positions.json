@@ -25,8 +25,27 @@
       "be_earned": true,
       "migrate_stop_v1": true,
       "current_regime": "RANGE",
-      "peak_high": "1457.88"
+      "peak_high": "1467.76"
+    },
+    "HYPE-USDT|short": {
+      "symbol": "HYPE-USDT",
+      "side": "short",
+      "qty": "222.11983384",
+      "stop": "61.99155659481297",
+      "tp": "57.2259938728528665",
+      "entry": "58.916",
+      "leverage": 6,
+      "pending_verify": false,
+      "signal_id": "zeus_channel_boundary|HYPE-USDT|short|1796976000000",
+      "ts": 1796990614.250709,
+      "be_moved": false,
+      "initial_stop": "61.99155659481297",
+      "tp_frac": "0.3",
+      "opened_at_ms": 1796990614250,
+      "plan_qty": "222.11983384",
+      "qty_ratio": 1.0,
+      "tp1": "57.2259938728528665"
     }
   },
-  "ts": 1796989967.740809
+  "ts": 1796990614.2507262
 }
