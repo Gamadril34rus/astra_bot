@@ -19,13 +19,13 @@ failure cannot block the VST clock.
 
 ## Current provider availability
 
-As of 2026-11-29 09:03 UTC, all five configured TU pages return a Cloudflare
+As of 2026-12-04 21:21 UTC (latest committed poll state), all five configured TU pages return a Cloudflare
 access-denied page instead of the technical-analysis widget. The observed title
 is `Attention Required! | Cloudflare`, and the page body states that access to
 tradersunion.com has been blocked. This is a provider access block, not evidence
 that the DOM selectors changed.
 
-The latest poll state records:
+The latest poll state at `2026-12-04T21:21:38+00:00` records:
 - `successful_symbols=[]`;
 - `snapshots={}`;
 - five per-symbol errors with page title, URL, and body excerpt.
@@ -61,30 +61,62 @@ names.
 
 ## DOM adapter
 
-The rendered widget lives in `#technical-analysis-detailed`. The timeframe
-controls use `.timeframe-control .tf-btn`; the selected control has class
-`active`. The adapter clicks `30 MIN` and `1 HOUR` separately and validates
-the selected label before reading counts.
+The current Playwright adapter reads the rendered widget under
+`#technical-analysis-detailed`. It locates timeframe controls through
+`.timeframe-control > div`, verifies the active control by its visible label,
+and reads the selected control's `data-tooltip` marker as an independent
+30m/1h check.
 
-Count selectors:
-- Moving Averages: `b[data-ma-buy-count]`,
-  `b[data-ma-sell-count]`, optional `b[data-ma-neutral-count]`.
-- Technical Indicators: `b[data-buy-count]`,
-  `b[data-neutral-count]`, `b[data-sell-count]`.
-- Timeframe marker: `b[data-timeframe]`.
+When switching intervals, the adapter snapshots the rendered table text
+before clicking. It then waits for both the requested control to become active
+and the table contents to change before parsing. This avoids pairing a newly
+active button with stale values from the previous interval. If the table text
+does not change, the capture fails closed; it does not assume that the click
+succeeded.
 
-Counts are read from element text, not from the usually-empty data attribute
-values. Dynamic `tf623_id` attributes are not stable selectors. The adapter
-fails closed if a selector is missing, duplicated, non-numeric, or the
-selected timeframe cannot be verified.
+Aggregate counts are read from the visible
+`.ta-wg-tables__item` sections titled `Moving Averages` and
+`Technical Indicators`. The parser reads the displayed Buy / Neutral / Sell
+labels and numeric text, validates all three counts, and preserves the two
+buckets independently. It also requires both sections to expose a non-empty
+`Real-time data` refresh label and rejects the snapshot unless the two labels
+match after trimming whitespace and case-folding. The refresh label is only a
+cross-block consistency check: it does not establish a provider candle-close
+timestamp, candle alignment, or absolute data freshness. The parser does not
+depend on `data-*count` attributes.
 
-The timeframe control updates the widget dynamically; adding
-`?timeframe=30m` to the URL does not select 30m. A static page fetch therefore
-cannot be used as the 30m/1h data source. The adapter uses a headless browser
-and the visible page controls instead of guessing an undocumented API.
+The detailed panel is read separately:
+- `table.ta-wg-table-2`: six MA periods, each expanded into SMA and EMA rows.
+- `table.ta-wg-table`: thirteen named technical-indicator rows.
+- `.ta-wg__summary-body`: the displayed Forecast text, retained as evidence
+  only and never treated as an extra vote.
 
-No TP/SL levels were confirmed in the inspected technical-analysis panel.
-Do not invent TU targets or copy unrelated forecast targets into an order.
+Unknown or duplicate row names, missing rows, invalid/non-finite values,
+unsupported statuses, timeframe mismatches, or missing/mismatched aggregate
+refresh labels reject the detailed capture. The two published aggregate
+sections must expose the same non-empty `Real-time data` label after trimming
+whitespace and case-folding. This is only a cross-block consistency check; it
+does not prove candle-close alignment or absolute freshness. Forecast text is
+ancillary commentary: it is preserved when present but is optional and is
+never counted as an indicator vote. Aggregate vote snapshots and detailed rows
+are stored separately because the live published aggregate totals are not
+assumed to be the sum of the reconstructed 12+13 rows.
+
+## Candidate freshness and alignment gate
+
+The poller writes each symbol snapshot with `capture_time_utc`,
+`provider_bar_close_time_utc=null`, and `alignment_verified=false`.
+Capture time is the local fetch time; it is not a provider candle-close time.
+
+`build_tu_candidate()` reads `capture_time_utc` (with legacy
+`fetched_at` fallback) for freshness, but it does not treat fetch time as
+candle alignment. A candidate is rejected unless `alignment_verified` is
+exactly true and a timezone-aware `provider_bar_close_time_utc` is present
+and no later than the capture time. The current poller deliberately does not
+satisfy this gate, so current TU snapshots cannot create VST candidates.
+Do not set the flag manually or infer provider close time from the fetch
+timestamp. Calibration and verified provider timing must precede any
+candidate eligibility change.
 
 ## Vote model
 
