@@ -95,3 +95,15 @@ PF и дневной/недельный PnL теперь считают толь
 - ON/режим exit-engine, изменения риска на сделку, ENV вне фиксированного VST-профиля, Disable/Enable workflows и любые действия с real — только прямое слово владельца.
 - Не править `models/` вручную ради документации.
 - Force-push и отключение Gitleaks запрещены.
+
+
+## Strategy research gates (03.12.2026)
+
+- `ZEUS_MULTI_TOP_1H_FALLBACK`: default `0` (disabled). Set to `1` only
+  for an explicitly approved comparison after out-of-sample validation. The
+  4h channel and 4h multi-top/bottom checks remain the primary signal path.
+- `channel_structure_shadow` is telemetry only. It records an independent,
+  potentially asymmetric sloped channel with alternating touches over the
+  closed 4h candles supplied to the feed. It does not create or veto orders.
+- Neither research item authorizes changes to REAL routing, risk, leverage,
+  sizing, session, HALT, or live execution settings.
