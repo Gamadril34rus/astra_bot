@@ -15,11 +15,11 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from astra_bot.decision.tu_public_api import TU_API_SYMBOLS, api_url, poll_tu_api_universe
 from astra_bot.decision.tu_signal_consensus import (
     evaluate_consensus,
     snapshot_fingerprint,
 )
-from astra_bot.decision.tu_public_api import TU_API_SYMBOLS, api_url, poll_tu_api_universe
 
 STATE_PATH = Path("models/tu_signal_state.json")
 JOURNAL_PATH = Path("models/tu_signal_journal.jsonl")
