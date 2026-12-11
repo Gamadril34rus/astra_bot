@@ -1,0 +1,39 @@
+{
+  "source": "tu_web_manual",
+  "symbol": "BTC-USDT",
+  "timeframe": "30m",
+  "observed_time_utc": "2026-12-11T12:05:00+00:00",
+  "last_closed_candle_time_utc": null,
+  "price": 46543.8,
+  "manual_entry": true,
+  "alignment_verified": false,
+  "moving_averages": [
+    {"name": "SMA5", "value": null, "status": "Buy"},
+    {"name": "SMA10", "value": null, "status": "Buy"},
+    {"name": "SMA20", "value": null, "status": "Buy"},
+    {"name": "SMA50", "value": null, "status": "Buy"},
+    {"name": "SMA100", "value": null, "status": "Buy"},
+    {"name": "SMA200", "value": null, "status": "Buy"},
+    {"name": "EMA5", "value": null, "status": "Buy"},
+    {"name": "EMA10", "value": null, "status": "Buy"},
+    {"name": "EMA20", "value": null, "status": "Buy"},
+    {"name": "EMA50", "value": null, "status": "Buy"},
+    {"name": "EMA100", "value": null, "status": "Buy"},
+    {"name": "EMA200", "value": null, "status": "Buy"}
+  ],
+  "technical_indicators": [
+    {"name": "PPO", "value": null, "status": "Buy"},
+    {"name": "UltimateOscillator", "value": null, "status": "Neutral"},
+    {"name": "StochRSI", "value": null, "status": "Buy"},
+    {"name": "MACD", "value": null, "status": "Sell"},
+    {"name": "CCI", "value": null, "status": "Neutral"},
+    {"name": "Ichimoku", "value": null, "status": "Buy"},
+    {"name": "HMA", "value": null, "status": "Buy"},
+    {"name": "RSI", "value": null, "status": "Buy"},
+    {"name": "Williams%R", "value": null, "status": "Neutral"},
+    {"name": "ADX", "value": null, "status": "Neutral"},
+    {"name": "AwesomeOscillator", "value": null, "status": "Sell"},
+    {"name": "Momentum", "value": null, "status": "Buy"},
+    {"name": "BullBearPower", "value": null, "status": "Buy"}
+  ]
+}
