@@ -32,7 +32,8 @@ def _utc_now() -> str:
     return datetime.now(UTC).isoformat(timespec="seconds")
 
 
-def _load_state(path: Path = STATE_PATH) -> dict[str, Any]:
+def _load_state(path: Path | None = None) -> dict[str, Any]:
+    path = path or STATE_PATH
     try:
         value = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
@@ -50,7 +51,8 @@ def _save_json(path: Path, payload: dict[str, Any]) -> None:
     temp.replace(path)
 
 
-def _append_events(events: list[dict[str, Any]], path: Path = JOURNAL_PATH) -> None:
+def _append_events(events: list[dict[str, Any]], path: Path | None = None) -> None:
+    path = path or JOURNAL_PATH
     if not events:
         return
     path.parent.mkdir(parents=True, exist_ok=True)
