@@ -87,6 +87,11 @@ def parse_api_payload(symbol: str, payload: Mapping[str, Any]) -> dict[str, Any]
         indicators = row.get("indicators")
         if not isinstance(indicators, list):
             raise ValueError(f"TU indicators inventory missing: {timeframe}")
+        if len(indicators) != len(expected_inventory):
+            raise ValueError(
+                f"TU indicator inventory size mismatch {timeframe}: "
+                f"expected={len(expected_inventory)}, got={len(indicators)}"
+            )
         actual = {
             str(item.get("type")) for item in indicators if isinstance(item, Mapping)
         }
