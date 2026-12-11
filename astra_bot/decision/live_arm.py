@@ -342,12 +342,10 @@ async def plan_from_candidate(
     except Exception:
         tp1_rr = Decimal("0.6")
     raw_tp = cand.take_profit
-    if raw_tp is None and r_abs > 0:
-        raw_tp = entry_d + r_abs * Decimal("2.0") if side_l == "long" else entry_d - r_abs * Decimal("2.0")
-    # Preserve the TU strategy's explicit target. The public TU vote feed does
-    # not currently expose provider TP/SL, so its candidate supplies a 2R target;
-    # if a provider target is added later, the same field is passed through.
-    # Other strategies retain the established early 0.6R TP1 behavior unchanged.
+    # TU candidates must carry an explicit target from the TU feed builder.
+    # Do not silently synthesize one here: a missing target is a malformed
+    # candidate and must fail closed. The current feed's 2R target is derived
+    # from BingX candles, not supplied by TU itself.
     is_tu_strategy = cand.strategy == "tu_technical_consensus"
     if is_tu_strategy:
         if raw_tp is None:
@@ -362,6 +360,9 @@ async def plan_from_candidate(
             return None
         tp1 = tu_target
     else:
+        if raw_tp is None and r_abs > 0:
+            raw_tp = entry_d + r_abs * Decimal("2.0") if side_l == "long" else entry_d - r_abs * Decimal("2.0")
+        # Other strategies retain the established early 0.6R TP1 behavior unchanged.
         # tail at clamp kept for log/telemetry only (not exchange TP1 price)
         if raw_tp is not None and r_abs > 0:
             _tp_tail = clamp_take_rr(entry_d, stop_d, Decimal(str(raw_tp)), side_l, 2.0, 2.3)
