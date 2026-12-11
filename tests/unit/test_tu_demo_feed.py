@@ -38,6 +38,7 @@ def _snapshot(now: float, *, side: str = "long"):
         hourly = _votes(2, 1, 7)
     return {
         "fetched_at": stamp,
+        "capture_time_utc": stamp,
         "fingerprint": "a" * 64,
         "timeframes": {"30m": thirty, "1h": hourly},
     }
@@ -107,3 +108,20 @@ def test_fingerprint_makes_signal_id_idempotent_for_same_vote_snapshot():
     second = build_tu_candidate("BTC-USDT", _snapshot(now), _candles(now), now=now)
     assert first is not None and second is not None
     assert first["signal_id"] == second["signal_id"]
+
+
+def test_entry_uses_last_confirmed_close_not_forming_candle():
+    now = 1_800_000_000.0
+    candles = _candles(now)
+    candles[-1]["close"] = 999.0
+    row = build_tu_candidate("BTC-USDT", _snapshot(now), candles, now=now)
+    assert row is not None
+    assert row["entry"] == candles[-2]["close"]
+
+
+def test_snapshot_capture_time_is_accepted_without_legacy_fetched_at():
+    now = 1_800_000_000.0
+    snapshot = _snapshot(now)
+    snapshot.pop("fetched_at")
+    row = build_tu_candidate("BTC-USDT", snapshot, _candles(now), now=now)
+    assert row is not None
