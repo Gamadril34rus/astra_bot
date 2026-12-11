@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import pytest
-
 from astra_bot.decision.tu_public_api import (
     EXPECTED_INDICATORS,
     api_url,
