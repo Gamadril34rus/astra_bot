@@ -11,12 +11,14 @@ from astra_bot.decision.tu_public_api import (
 def _payload(ticker_id: int = 149):
     indicators = [{"type": name} for name in sorted(EXPECTED_INDICATORS)]
     indicators.append({"type": "moving_average"})
+
     def timeframe():
         return {
             "ma": {"buy": 8, "neutral": 1, "sell": 3},
             "ta": {"buy": 9, "neutral": 1, "sell": 3},
             "indicators": indicators,
         }
+
     return {
         "status": "success",
         "code": 200,
@@ -53,7 +55,7 @@ def test_parse_api_payload_rejects_wrong_vote_total():
 def test_parse_api_payload_rejects_incomplete_indicator_inventory():
     payload = _payload()
     payload["data"]["h1"]["indicators"].pop()
-    with pytest.raises(ValueError, match="inventory (?:size )?mismatch"):
+    with pytest.raises(ValueError, match=r"inventory (?:size )?mismatch"):
         parse_api_payload("BTC-USDT", payload)
 
 
