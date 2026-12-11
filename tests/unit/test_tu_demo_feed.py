@@ -1,3 +1,4 @@
+import asyncio
 import json
 from datetime import UTC, datetime
 
@@ -147,8 +148,6 @@ def test_produce_tu_pending_emits_candidate_from_latest_snapshot(tmp_path, monke
             return _candles(now)
 
     client = FakeClient()
-    import asyncio
-
     rows = asyncio.run(
         produce_tu_pending(
             client, symbols=("BTC-USDT",), latest_path=latest_path, now=now
@@ -171,8 +170,6 @@ def test_produce_tu_pending_fails_closed_outside_vst_or_on_mainnet(tmp_path, mon
     monkeypatch.setenv("TU_DEMO_ENABLED", "1")
     monkeypatch.setenv("ZEUS_VST", "0")
     monkeypatch.setenv("ZEUS_MAINNET", "0")
-    import asyncio
-
     assert asyncio.run(
         produce_tu_pending(NoMarketAccessClient(), latest_path=latest_path)
     ) == []
