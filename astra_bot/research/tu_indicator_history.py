@@ -232,7 +232,7 @@ def calculate_indicator_history(
 def history_metadata(history: pd.DataFrame) -> dict[str, Any]:
     """Summarize generated history without claiming provider parity."""
     return {
-        "bar_count": int(len(history)),
+        "bar_count": len(history),
         "first_open_time_utc": history["open_time_utc"].iloc[0] if len(history) else None,
         "last_open_time_utc": history["open_time_utc"].iloc[-1] if len(history) else None,
         "indicator_value_columns": sum(column.startswith("value__") for column in history),
