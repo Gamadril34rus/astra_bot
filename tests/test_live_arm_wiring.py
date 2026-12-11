@@ -282,3 +282,30 @@ def test_tu_plan_rejects_target_on_wrong_side(tmp_path, monkeypatch):
         assert plan is None
 
     asyncio.run(_())
+
+
+def test_tu_plan_rejects_missing_target(tmp_path, monkeypatch):
+    async def _():
+        monkeypatch.chdir(tmp_path)
+        from astra_bot.decision.live_arm import _COOLDOWN
+
+        _COOLDOWN.clear()
+        candidate = SignalCandidate(
+            symbol="BTC-USDT",
+            side="long",
+            entry=Decimal("100"),
+            stop=Decimal("98"),
+            take_profit=None,
+            confidence=0.80,
+            strategy="tu_technical_consensus",
+            step_size=Decimal("0.001"),
+        )
+        plan = await plan_from_candidate(
+            LiveBroker(MockClient()),
+            candidate,
+            exchange_symbols=set(),
+            exchange_open_count=0,
+        )
+        assert plan is None
+
+    asyncio.run(_())
