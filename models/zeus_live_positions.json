@@ -4,7 +4,7 @@
       "symbol": "HYPE-USDT",
       "side": "short",
       "qty": "222.11983384",
-      "stop": "61.553428571428576",
+      "stop": "61.482285714285716",
       "tp": "57.2259938728528665",
       "entry": "58.916",
       "leverage": 6,
@@ -23,7 +23,8 @@
       "early_tp1": true,
       "peak_low": "57.595",
       "be_earned": true,
-      "current_regime": "RANGE"
+      "current_regime": "RANGE",
+      "peak_high": "59.294"
     },
     "ETH-USDT|short": {
       "symbol": "ETH-USDT",
@@ -49,8 +50,28 @@
       "peak_low": "1425.55",
       "be_earned": true,
       "migrate_stop_v1": true,
-      "current_regime": "RANGE"
+      "current_regime": "RANGE",
+      "peak_high": "1452.91"
+    },
+    "SOL-USDT|short": {
+      "symbol": "SOL-USDT",
+      "side": "short",
+      "qty": "105.99653442",
+      "stop": "59.43767019026357",
+      "tp": "54.8184484143813935",
+      "entry": "56.119",
+      "leverage": 6,
+      "pending_verify": false,
+      "signal_id": "zeus_channel_boundary|SOL-USDT|short|1797004800000",
+      "ts": 1797019411.3722403,
+      "be_moved": false,
+      "initial_stop": "59.43767019026357",
+      "tp_frac": "0.3",
+      "opened_at_ms": 1797019411372,
+      "plan_qty": "105.99653442",
+      "qty_ratio": 1.0,
+      "tp1": "54.8184484143813935"
     }
   },
-  "ts": 1797018756.6067302
+  "ts": 1797019411.3722587
 }
