@@ -53,7 +53,7 @@ def test_parse_api_payload_rejects_wrong_vote_total():
 def test_parse_api_payload_rejects_incomplete_indicator_inventory():
     payload = _payload()
     payload["data"]["h1"]["indicators"].pop()
-    with pytest.raises(ValueError, match="inventory mismatch"):
+    with pytest.raises(ValueError, match="inventory (?:size )?mismatch"):
         parse_api_payload("BTC-USDT", payload)
 
 
