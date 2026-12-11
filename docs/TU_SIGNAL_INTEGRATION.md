@@ -2,6 +2,10 @@
 
 ## Active data path
 
+The branch also restores `astra_bot/research/tu_indicator_reconstruction.py`,
+which is required by the existing TU indicator-history research tests and was
+missing from the current master baseline.
+
 The VST TU poller now reads the JSON informer endpoint used by the public
 Traders Union technical-analysis page:
 
