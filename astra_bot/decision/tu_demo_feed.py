@@ -126,10 +126,8 @@ def build_tu_candidate(
 
     latest_open_ms = _open_time_ms(candles[-1])
     if latest_open_ms == forming_bar_open_ms:
-        forming_candle_present = True
         closed = candles[:-1]
     elif latest_open_ms == expected_closed_open_ms:
-        forming_candle_present = False
         closed = candles
     else:
         return None
