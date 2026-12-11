@@ -55,3 +55,12 @@ def test_parse_api_payload_rejects_incomplete_indicator_inventory():
     payload["data"]["h1"]["indicators"].pop()
     with pytest.raises(ValueError, match="inventory mismatch"):
         parse_api_payload("BTC-USDT", payload)
+
+
+def test_parse_api_payload_rejects_duplicate_indicator_rows():
+    payload = _payload()
+    payload["data"]["m30"]["indicators"].append(
+        payload["data"]["m30"]["indicators"][0]
+    )
+    with pytest.raises(ValueError, match="inventory size mismatch"):
+        parse_api_payload("BTC-USDT", payload)
