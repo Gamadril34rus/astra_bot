@@ -57,7 +57,7 @@
       "symbol": "SOL-USDT",
       "side": "short",
       "qty": "105.99653442",
-      "stop": "59.43767019026357",
+      "stop": "59.346",
       "tp": "54.8184484143813935",
       "entry": "56.119",
       "leverage": 6,
@@ -70,8 +70,13 @@
       "opened_at_ms": 1797019411372,
       "plan_qty": "105.99653442",
       "qty_ratio": 1.0,
-      "tp1": "54.8184484143813935"
+      "tp1": "54.8184484143813935",
+      "initial_stop_v1": true,
+      "tp_parity_v1": true,
+      "early_tp1": true,
+      "peak_low": "56.120",
+      "current_regime": "RANGE"
     }
   },
-  "ts": 1797019411.3722587
+  "ts": 1797019974.5578399
 }
