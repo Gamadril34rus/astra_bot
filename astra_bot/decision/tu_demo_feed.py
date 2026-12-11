@@ -91,7 +91,7 @@ def build_tu_candidate(
 ) -> dict[str, Any] | None:
     """Pure candidate builder; returns None whenever source/market data is unsafe."""
     now = time.time() if now is None else float(now)
-    fetched_at = _iso_timestamp(snapshot.get("fetched_at"))
+    fetched_at = _iso_timestamp(snapshot.get("capture_time_utc")) or _iso_timestamp(snapshot.get("fetched_at"))
     if fetched_at is None or fetched_at > now + 5 or now - fetched_at > MAX_SNAPSHOT_AGE_SEC:
         return None
     if len(candles) < 2:
@@ -145,10 +145,9 @@ def build_tu_candidate(
     if close_time > now + 5 or now - close_time >= MAX_CANDLE_AGE_SEC:
         return None
 
-    # Use the forming bar's latest close as the entry reference when present;
-    # otherwise the last confirmed close is the freshest available price.
-    entry_candle = candles[-1] if forming_candle_present else last
-    entry = _value(entry_candle, "close", "close_price", "c")
+    # Anchor risk levels to the last confirmed BingX 15m close. The live
+    # executor determines the actual fill price and applies its slippage checks.
+    entry = _value(last, "close", "close_price", "c")
     if entry is None or entry <= 0:
         return None
 
@@ -213,7 +212,7 @@ def build_tu_candidate(
         "prior_r": round(net_reward / net_risk, 4),
         "source": "traders_union",
         "source_fingerprint": fingerprint,
-        "source_fetched_at": snapshot.get("fetched_at"),
+        "source_fetched_at": snapshot.get("capture_time_utc") or snapshot.get("fetched_at"),
         "source_timeframes": decision.timeframe_metrics,
         "execution_timeframe": "15m",
         "atr_15m": atr,
