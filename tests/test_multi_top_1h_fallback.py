@@ -65,6 +65,7 @@ def test_detect_prefers_2_when_3rd_not_flat():
 
 @pytest.mark.asyncio
 async def test_scan_1h_fallback_when_4h_silent(monkeypatch):
+    monkeypatch.setenv("ZEUS_MULTI_TOP_1H_FALLBACK", "1")
     h, l, c = _series_two_flat_tops()
     bars_1h = _candles_from_hlc(h, l, c, step_ms=3_600_000)
     # Last candle is still forming; the confirmed break is the previous bar.
@@ -112,8 +113,30 @@ async def test_scan_prefers_4h_when_present(monkeypatch):
     )
     bars.append(forming)
 
+    breakout_close_ms = bars[-2].open_time + 14_400_000
+    first_1h_open = breakout_close_ms - 31 * 3_600_000
+    bars_1h = [
+        SimpleNamespace(
+            open=98.0 - 1.8 * i / 31,
+            high=98.5 - 1.8 * i / 31,
+            low=97.5 - 1.8 * i / 31,
+            close=98.0 - 1.8 * i / 31,
+            open_time=first_1h_open + i * 3_600_000,
+        )
+        for i in range(32)
+    ]
+    bars_1h[-1] = SimpleNamespace(
+        open=96.3, high=96.6, low=95.8, close=96.2,
+        open_time=breakout_close_ms,
+    )
+    forming_1h = SimpleNamespace(
+        open=96.2, high=96.4, low=95.9, close=96.1,
+        open_time=breakout_close_ms + 3_600_000,
+    )
+    bars_1h.append(forming_1h)
+
     async def fake_candles(client, symbol, *, timeframe="4h", limit=120):
-        return bars
+        return bars if timeframe == "4h" else bars_1h
 
     class Silent:
         async def evaluate(self, symbol, series, current_price=None):
@@ -124,6 +147,8 @@ async def test_scan_prefers_4h_when_present(monkeypatch):
     row = await scan_symbol(MagicMock(), "BTC-USDT", strategy=Silent())
     assert row is not None
     assert row.get("tf") == "4h"
+    assert row.get("confirmation_tf") == "1h"
+    assert row["confirmation_ts"] == breakout_close_ms
     assert row["retest_ts"] == bars[-2].open_time
     assert row["entry"] == pytest.approx(96.0)
 
@@ -284,3 +309,44 @@ async def test_silent_scan_logs_channel_reject_and_fallback_reason(
     assert "reject=few_touches" in caplog.text
     assert "arm feed fallback diagnostic" in caplog.text
     assert "multi_top_4h=none multi_top_1h=none" in caplog.text
+
+
+
+@pytest.mark.asyncio
+async def test_4h_setup_without_first_retest_does_not_fall_back_to_1h(monkeypatch):
+    monkeypatch.setenv("ZEUS_MULTI_TOP_1H_FALLBACK", "1")
+    h, l, close = _series_two_flat_tops()
+    bars_4h = _candles_from_hlc(h, l, close, step_ms=14_400_000)
+    forming_4h = SimpleNamespace(
+        open=96.1, high=96.2, low=95.8, close=96.0,
+        open_time=bars_4h[-1].open_time + 14_400_000,
+    )
+    bars_4h.append(forming_4h)
+    breakout_close_ms = bars_4h[-2].open_time + 14_400_000
+
+    bars_1h = _candles_from_hlc(h, l, close, step_ms=3_600_000)
+    shift = breakout_close_ms - bars_1h[-1].open_time
+    for bar in bars_1h:
+        bar.open_time += shift
+    # The last closed 1h bar is a breakdown candle, not a neckline retest.
+    forming_1h = SimpleNamespace(
+        open=94.5, high=95.0, low=92.5, close=93.1,
+        open_time=breakout_close_ms + 3_600_000,
+    )
+    bars_1h.append(forming_1h)
+
+    async def fake_candles(client, symbol, *, timeframe="4h", limit=120):
+        return bars_4h if timeframe == "4h" else bars_1h
+
+    class Silent:
+        async def evaluate(self, symbol, series, current_price=None):
+            return None
+
+        def diagnose(self, series, current_price=None):
+            return {"would_signal": False}
+
+    monkeypatch.setattr("astra_bot.decision.live_arm_feed.fetch_candles", fake_candles)
+    monkeypatch.setattr("astra_bot.decision.live_arm_feed._channel_strategy", lambda: Silent())
+
+    row = await scan_symbol(MagicMock(), "BTC-USDT", strategy=Silent())
+    assert row is None
