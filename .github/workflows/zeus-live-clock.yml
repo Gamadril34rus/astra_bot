@@ -19,29 +19,16 @@ concurrency:
 
 jobs:
   live-tick:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-24.04-playwright-1.56.0
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
       - uses: actions/setup-python@0b93645e9fea7318ecaed2b359559ac225c90a2b  # v5.3.0
         with:
           python-version: "3.11"
-      - name: Install deps
+      - name: Install deps (bounded)
         run: |
-          pip install -q -r requirements.txt
-      - name: Cache Playwright browser
-        uses: actions/cache@1bd1e32a3bdc45362d1e726936510720a7c30a57  # v4.2.0
-        with:
-          path: ~/.cache/ms-playwright
-          key: ${{ runner.os }}-ubuntu-24.04-playwright-1.56.0
-        continue-on-error: true
-      - name: Install TU browser (best effort, bounded)
-        run: |
-          timeout 120s bash -euo pipefail -c '
-            pip install -q -r requirements-tu.txt
-            python -m playwright install chromium --only-shell
-          ' || echo "::warning::TU browser setup timed out or failed; live position management continues"
-        continue-on-error: true
+          timeout 120s bash -euo pipefail -c 'pip install -q -r requirements.txt'
       - name: Poll TU technical votes (read-only, best effort)
         run: |
           PYTHONPATH="${GITHUB_WORKSPACE}" timeout 90s python scripts/poll_tu_signals.py || echo "::warning::TU poll timed out or failed; live position management continues"
