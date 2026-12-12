@@ -2,19 +2,25 @@
   "schema_version": 1,
   "exchange": "BingX",
   "market": "USDT-M perpetual swaps",
-  "source_endpoint": "/openApi/swap/v3/quote/klines",
-  "generated_at": "2026-12-12T09:25:48.690055+00:00",
-  "requested_history_start_utc": "2023-01-01T00:00:00+00:00",
-  "downloaded_through_utc": "2026-12-12T09:25:46.632000+00:00",
-  "mode": "initial",
+  "source_endpoint": "/openApi/swap/v2/quote/klines (archive build) + /openApi/swap/v3/quote/klines (client default)",
+  "generated_at": "2026-12-12T09:33:58.082240+00:00",
+  "regenerated_by": "scripts/regen_bingx_manifest.py",
   "symbols": [
+    "BTC-USDT",
+    "ETH-USDT",
+    "HYPE-USDT",
+    "INJ-USDT",
     "SOL-USDT"
   ],
   "timeframes": [
+    "5m",
+    "15m",
+    "30m",
+    "1h",
+    "4h",
     "1d"
   ],
   "interval_ms": {
-    "1m": 60000,
     "5m": 300000,
     "15m": 900000,
     "30m": 1800000,
@@ -23,24 +29,250 @@
     "1d": 86400000
   },
   "archives": {
+    "BTC-USDT:15m": {
+      "bar_count": 5605,
+      "first_open_utc": "2026-10-15T00:00:00+00:00",
+      "last_open_utc": "2026-12-12T09:00:00+00:00",
+      "duplicates": 0,
+      "grid_gaps": 0,
+      "gap_details": []
+    },
+    "BTC-USDT:1d": {
+      "bar_count": 1802,
+      "first_open_utc": "2022-01-05T00:00:00+00:00",
+      "last_open_utc": "2026-12-11T00:00:00+00:00",
+      "duplicates": 0,
+      "grid_gaps": 0,
+      "gap_details": []
+    },
+    "BTC-USDT:1h": {
+      "bar_count": 22185,
+      "first_open_utc": "2024-06-01T00:00:00+00:00",
+      "last_open_utc": "2026-12-12T08:00:00+00:00",
+      "duplicates": 0,
+      "grid_gaps": 0,
+      "gap_details": []
+    },
+    "BTC-USDT:30m": {
+      "bar_count": 29778,
+      "first_open_utc": "2025-04-01T00:00:00+00:00",
+      "last_open_utc": "2026-12-12T08:30:00+00:00",
+      "duplicates": 0,
+      "grid_gaps": 0,
+      "gap_details": []
+    },
+    "BTC-USDT:4h": {
+      "bar_count": 8648,
+      "first_open_utc": "2023-01-01T00:00:00+00:00",
+      "last_open_utc": "2026-12-12T04:00:00+00:00",
+      "duplicates": 0,
+      "grid_gaps": 0,
+      "gap_details": []
+    },
+    "BTC-USDT:5m": {
+      "bar_count": 9328,
+      "first_open_utc": "2026-11-10T00:00:00+00:00",
+      "last_open_utc": "2026-12-12T09:15:00+00:00",
+      "duplicates": 0,
+      "grid_gaps": 0,
+      "gap_details": []
+    },
+    "ETH-USDT:15m": {
+      "bar_count": 5605,
+      "first_open_utc": "2026-10-15T00:00:00+00:00",
+      "last_open_utc": "2026-12-12T09:00:00+00:00",
+      "duplicates": 0,
+      "grid_gaps": 0,
+      "gap_details": []
+    },
+    "ETH-USDT:1d": {
+      "bar_count": 1441,
+      "first_open_utc": "2023-01-01T00:00:00+00:00",
+      "last_open_utc": "2026-12-11T00:00:00+00:00",
+      "duplicates": 0,
+      "grid_gaps": 0,
+      "gap_details": []
+    },
+    "ETH-USDT:1h": {
+      "bar_count": 22185,
+      "first_open_utc": "2024-06-01T00:00:00+00:00",
+      "last_open_utc": "2026-12-12T08:00:00+00:00",
+      "duplicates": 0,
+      "grid_gaps": 0,
+      "gap_details": []
+    },
+    "ETH-USDT:30m": {
+      "bar_count": 29778,
+      "first_open_utc": "2025-04-01T00:00:00+00:00",
+      "last_open_utc": "2026-12-12T08:30:00+00:00",
+      "duplicates": 0,
+      "grid_gaps": 0,
+      "gap_details": []
+    },
+    "ETH-USDT:4h": {
+      "bar_count": 8648,
+      "first_open_utc": "2023-01-01T00:00:00+00:00",
+      "last_open_utc": "2026-12-12T04:00:00+00:00",
+      "duplicates": 0,
+      "grid_gaps": 0,
+      "gap_details": []
+    },
+    "ETH-USDT:5m": {
+      "bar_count": 9328,
+      "first_open_utc": "2026-11-10T00:00:00+00:00",
+      "last_open_utc": "2026-12-12T09:15:00+00:00",
+      "duplicates": 0,
+      "grid_gaps": 0,
+      "gap_details": []
+    },
+    "HYPE-USDT:15m": {
+      "bar_count": 5605,
+      "first_open_utc": "2026-10-15T00:00:00+00:00",
+      "last_open_utc": "2026-12-12T09:00:00+00:00",
+      "duplicates": 0,
+      "grid_gaps": 0,
+      "gap_details": []
+    },
+    "HYPE-USDT:1d": {
+      "bar_count": 710,
+      "first_open_utc": "2025-01-01T00:00:00+00:00",
+      "last_open_utc": "2026-12-11T00:00:00+00:00",
+      "duplicates": 0,
+      "grid_gaps": 0,
+      "gap_details": []
+    },
+    "HYPE-USDT:1h": {
+      "bar_count": 17049,
+      "first_open_utc": "2025-01-01T00:00:00+00:00",
+      "last_open_utc": "2026-12-12T08:00:00+00:00",
+      "duplicates": 0,
+      "grid_gaps": 0,
+      "gap_details": []
+    },
+    "HYPE-USDT:30m": {
+      "bar_count": 29778,
+      "first_open_utc": "2025-04-01T00:00:00+00:00",
+      "last_open_utc": "2026-12-12T08:30:00+00:00",
+      "duplicates": 0,
+      "grid_gaps": 0,
+      "gap_details": []
+    },
+    "HYPE-USDT:4h": {
+      "bar_count": 4262,
+      "first_open_utc": "2025-01-01T00:00:00+00:00",
+      "last_open_utc": "2026-12-12T04:00:00+00:00",
+      "duplicates": 0,
+      "grid_gaps": 0,
+      "gap_details": []
+    },
+    "HYPE-USDT:5m": {
+      "bar_count": 9328,
+      "first_open_utc": "2026-11-10T00:00:00+00:00",
+      "last_open_utc": "2026-12-12T09:15:00+00:00",
+      "duplicates": 0,
+      "grid_gaps": 0,
+      "gap_details": []
+    },
+    "INJ-USDT:15m": {
+      "bar_count": 5605,
+      "first_open_utc": "2026-10-15T00:00:00+00:00",
+      "last_open_utc": "2026-12-12T09:00:00+00:00",
+      "duplicates": 0,
+      "grid_gaps": 0,
+      "gap_details": []
+    },
+    "INJ-USDT:1d": {
+      "bar_count": 1175,
+      "first_open_utc": "2023-09-24T00:00:00+00:00",
+      "last_open_utc": "2026-12-11T00:00:00+00:00",
+      "duplicates": 0,
+      "grid_gaps": 0,
+      "gap_details": []
+    },
+    "INJ-USDT:1h": {
+      "bar_count": 22185,
+      "first_open_utc": "2024-06-01T00:00:00+00:00",
+      "last_open_utc": "2026-12-12T08:00:00+00:00",
+      "duplicates": 0,
+      "grid_gaps": 0,
+      "gap_details": []
+    },
+    "INJ-USDT:30m": {
+      "bar_count": 29778,
+      "first_open_utc": "2025-04-01T00:00:00+00:00",
+      "last_open_utc": "2026-12-12T08:30:00+00:00",
+      "duplicates": 0,
+      "grid_gaps": 0,
+      "gap_details": []
+    },
+    "INJ-USDT:4h": {
+      "bar_count": 7010,
+      "first_open_utc": "2023-10-01T00:00:00+00:00",
+      "last_open_utc": "2026-12-12T04:00:00+00:00",
+      "duplicates": 0,
+      "grid_gaps": 0,
+      "gap_details": []
+    },
+    "INJ-USDT:5m": {
+      "bar_count": 9328,
+      "first_open_utc": "2026-11-10T00:00:00+00:00",
+      "last_open_utc": "2026-12-12T09:15:00+00:00",
+      "duplicates": 0,
+      "grid_gaps": 0,
+      "gap_details": []
+    },
+    "SOL-USDT:15m": {
+      "bar_count": 5605,
+      "first_open_utc": "2026-10-15T00:00:00+00:00",
+      "last_open_utc": "2026-12-12T09:00:00+00:00",
+      "duplicates": 0,
+      "grid_gaps": 0,
+      "gap_details": []
+    },
     "SOL-USDT:1d": {
       "bar_count": 1441,
-      "first_open_time": 1672531200000,
-      "first_open_time_utc": "2023-01-01T00:00:00+00:00",
-      "last_open_time": 1796947200000,
-      "last_open_time_utc": "2026-12-11T00:00:00+00:00",
-      "gap_count": 0,
-      "gap_samples": [],
-      "symbol": "SOL-USDT",
-      "timeframe": "1d",
-      "source": "BingX USDT-M perpetual swap public klines",
-      "mode": "initial",
-      "new_bars": 1441,
-      "verified_overlap_bars": 0,
-      "immutable_conflicts_detected": 0,
-      "immutable_conflicts_newly_recorded": 0,
-      "pages_requested": 3,
-      "optional_fields_refresh": false
+      "first_open_utc": "2023-01-01T00:00:00+00:00",
+      "last_open_utc": "2026-12-11T00:00:00+00:00",
+      "duplicates": 0,
+      "grid_gaps": 0,
+      "gap_details": []
+    },
+    "SOL-USDT:1h": {
+      "bar_count": 22185,
+      "first_open_utc": "2024-06-01T00:00:00+00:00",
+      "last_open_utc": "2026-12-12T08:00:00+00:00",
+      "duplicates": 0,
+      "grid_gaps": 0,
+      "gap_details": []
+    },
+    "SOL-USDT:30m": {
+      "bar_count": 29778,
+      "first_open_utc": "2025-04-01T00:00:00+00:00",
+      "last_open_utc": "2026-12-12T08:30:00+00:00",
+      "duplicates": 0,
+      "grid_gaps": 0,
+      "gap_details": []
+    },
+    "SOL-USDT:4h": {
+      "bar_count": 8648,
+      "first_open_utc": "2023-01-01T00:00:00+00:00",
+      "last_open_utc": "2026-12-12T04:00:00+00:00",
+      "duplicates": 0,
+      "grid_gaps": 0,
+      "gap_details": []
+    },
+    "SOL-USDT:5m": {
+      "bar_count": 9328,
+      "first_open_utc": "2026-11-10T00:00:00+00:00",
+      "last_open_utc": "2026-12-12T09:15:00+00:00",
+      "duplicates": 0,
+      "grid_gaps": 0,
+      "gap_details": []
     }
-  }
+  },
+  "notes": [
+    "История ограничена глубиной публичного API BingX (по интервалам): 1h ~ с 2024-05, 30m ~ с 2025-03, 15m ~ с 2026-10, 5m ~ с 2026-11, 4h/1d глубже; фактическое покрытие — в каждом archives[*].",
+    "Гэпы сетки — реальные пропуски биржи (обслуживание/листинг); искусственных свечей нет.",
+    "Только закрытые свечи; незакрытый хвост исключён."
+  ]
 }

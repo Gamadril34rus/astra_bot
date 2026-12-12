@@ -1,0 +1,298 @@
+{
+  "A:development": {
+    "trades": 64,
+    "win_rate": 0.4844,
+    "profit_factor": 0.9922,
+    "net_pnl": -29.89,
+    "gross_profit": 3814.37,
+    "gross_loss": 3844.25,
+    "fees_total": 823.31,
+    "expectancy": -0.467,
+    "avg_r": 0.0022,
+    "max_drawdown_pct": 0.1017,
+    "max_loss_streak": 8,
+    "sharpe_proxy": -0.0301,
+    "sortino_proxy": -0.1569,
+    "avg_hold_hours": 2.98,
+    "avg_win": 123.0441,
+    "avg_loss": -116.4926,
+    "monthly_pnl": {
+      "2025-04": -29.89
+    },
+    "per_symbol": {
+      "BTC-USDT": -29.89
+    },
+    "exit_reasons": {
+      "stop": 30,
+      "take": 27,
+      "time_stop": 7
+    }
+  },
+  "A:validation": {
+    "trades": 57,
+    "win_rate": 0.4561,
+    "profit_factor": 0.8603,
+    "net_pnl": -499.53,
+    "gross_profit": 3075.08,
+    "gross_loss": 3574.61,
+    "fees_total": 873.17,
+    "expectancy": -8.7637,
+    "avg_r": -0.0828,
+    "max_drawdown_pct": 0.1019,
+    "max_loss_streak": 7,
+    "sharpe_proxy": -0.5564,
+    "sortino_proxy": -2.9639,
+    "avg_hold_hours": 3.16,
+    "avg_win": 118.2724,
+    "avg_loss": -115.3101,
+    "monthly_pnl": {
+      "2026-04": -499.53
+    },
+    "per_symbol": {
+      "BTC-USDT": -499.53
+    },
+    "exit_reasons": {
+      "stop": 28,
+      "take": 23,
+      "time_stop": 6
+    }
+  },
+  "A:out_of_sample": {
+    "trades": 56,
+    "win_rate": 0.5893,
+    "profit_factor": 1.2619,
+    "net_pnl": 822.98,
+    "gross_profit": 3964.87,
+    "gross_loss": 3141.89,
+    "fees_total": 1346.24,
+    "expectancy": 14.6961,
+    "avg_r": 0.149,
+    "max_drawdown_pct": 0.1051,
+    "max_loss_streak": 5,
+    "sharpe_proxy": 0.8462,
+    "sortino_proxy": 3.5707,
+    "avg_hold_hours": 2.84,
+    "avg_win": 120.1476,
+    "avg_loss": -136.604,
+    "monthly_pnl": {
+      "2026-08": 822.98
+    },
+    "per_symbol": {
+      "BTC-USDT": 822.98
+    },
+    "exit_reasons": {
+      "take": 31,
+      "stop": 19,
+      "time_stop": 6
+    }
+  },
+  "B:development": {
+    "trades": 62,
+    "win_rate": 0.4839,
+    "profit_factor": 1.0557,
+    "net_pnl": 205.52,
+    "gross_profit": 3892.97,
+    "gross_loss": 3687.45,
+    "fees_total": 801.85,
+    "expectancy": 3.3149,
+    "avg_r": 0.0396,
+    "max_drawdown_pct": 0.1042,
+    "max_loss_streak": 8,
+    "sharpe_proxy": 0.2056,
+    "sortino_proxy": 0.8359,
+    "avg_hold_hours": 3.1,
+    "avg_win": 129.7658,
+    "avg_loss": -115.2328,
+    "monthly_pnl": {
+      "2025-04": 205.52
+    },
+    "per_symbol": {
+      "BTC-USDT": 205.52
+    },
+    "exit_reasons": {
+      "stop": 28,
+      "take": 27,
+      "time_stop": 7
+    }
+  },
+  "B:validation": {
+    "trades": 39,
+    "win_rate": 0.4359,
+    "profit_factor": 0.8126,
+    "net_pnl": -464.23,
+    "gross_profit": 2013.12,
+    "gross_loss": 2477.35,
+    "fees_total": 578.27,
+    "expectancy": -11.9035,
+    "avg_r": -0.115,
+    "max_drawdown_pct": 0.1103,
+    "max_loss_streak": 6,
+    "sharpe_proxy": -0.6305,
+    "sortino_proxy": -2.899,
+    "avg_hold_hours": 3.03,
+    "avg_win": 118.4186,
+    "avg_loss": -112.6068,
+    "monthly_pnl": {
+      "2026-04": -464.23
+    },
+    "per_symbol": {
+      "BTC-USDT": -464.23
+    },
+    "exit_reasons": {
+      "stop": 19,
+      "take": 15,
+      "time_stop": 5
+    }
+  },
+  "B:out_of_sample": {
+    "trades": 50,
+    "win_rate": 0.58,
+    "profit_factor": 1.256,
+    "net_pnl": 719.1,
+    "gross_profit": 3528.09,
+    "gross_loss": 2808.98,
+    "fees_total": 1145.89,
+    "expectancy": 14.3821,
+    "avg_r": 0.1465,
+    "max_drawdown_pct": 0.1051,
+    "max_loss_streak": 5,
+    "sharpe_proxy": 0.7838,
+    "sortino_proxy": 3.3522,
+    "avg_hold_hours": 2.91,
+    "avg_win": 121.6582,
+    "avg_loss": -133.7611,
+    "monthly_pnl": {
+      "2026-08": 719.1
+    },
+    "per_symbol": {
+      "BTC-USDT": 719.1
+    },
+    "exit_reasons": {
+      "take": 27,
+      "stop": 17,
+      "time_stop": 6
+    }
+  },
+  "C:development": {
+    "trades": 0
+  },
+  "C:validation": {
+    "trades": 0
+  },
+  "C:out_of_sample": {
+    "trades": 15,
+    "win_rate": 0.2,
+    "profit_factor": 0.2548,
+    "net_pnl": -997.1,
+    "gross_profit": 340.85,
+    "gross_loss": 1337.96,
+    "fees_total": 333.25,
+    "expectancy": -66.4734,
+    "avg_r": -0.6927,
+    "max_drawdown_pct": 0.1113,
+    "max_loss_streak": 6,
+    "sharpe_proxy": -2.6395,
+    "sortino_proxy": -6.2565,
+    "avg_hold_hours": 3.03,
+    "avg_win": 113.618,
+    "avg_loss": -111.4963,
+    "monthly_pnl": {
+      "2026-10": -997.1
+    },
+    "per_symbol": {
+      "BTC-USDT": -997.1
+    },
+    "exit_reasons": {
+      "stop": 10,
+      "take": 3,
+      "time_stop": 2
+    }
+  },
+  "D:development": {
+    "trades": 64,
+    "win_rate": 0.4844,
+    "profit_factor": 0.9922,
+    "net_pnl": -29.89,
+    "gross_profit": 3814.37,
+    "gross_loss": 3844.25,
+    "fees_total": 823.31,
+    "expectancy": -0.467,
+    "avg_r": 0.0022,
+    "max_drawdown_pct": 0.1017,
+    "max_loss_streak": 8,
+    "sharpe_proxy": -0.0301,
+    "sortino_proxy": -0.1569,
+    "avg_hold_hours": 2.98,
+    "avg_win": 123.0441,
+    "avg_loss": -116.4926,
+    "monthly_pnl": {
+      "2025-04": -29.89
+    },
+    "per_symbol": {
+      "BTC-USDT": -29.89
+    },
+    "exit_reasons": {
+      "stop": 30,
+      "take": 27,
+      "time_stop": 7
+    }
+  },
+  "D:validation": {
+    "trades": 57,
+    "win_rate": 0.4561,
+    "profit_factor": 0.8603,
+    "net_pnl": -499.53,
+    "gross_profit": 3075.08,
+    "gross_loss": 3574.61,
+    "fees_total": 873.17,
+    "expectancy": -8.7637,
+    "avg_r": -0.0828,
+    "max_drawdown_pct": 0.1019,
+    "max_loss_streak": 7,
+    "sharpe_proxy": -0.5564,
+    "sortino_proxy": -2.9639,
+    "avg_hold_hours": 3.16,
+    "avg_win": 118.2724,
+    "avg_loss": -115.3101,
+    "monthly_pnl": {
+      "2026-04": -499.53
+    },
+    "per_symbol": {
+      "BTC-USDT": -499.53
+    },
+    "exit_reasons": {
+      "stop": 28,
+      "take": 23,
+      "time_stop": 6
+    }
+  },
+  "D:out_of_sample": {
+    "trades": 56,
+    "win_rate": 0.5893,
+    "profit_factor": 1.2619,
+    "net_pnl": 822.98,
+    "gross_profit": 3964.87,
+    "gross_loss": 3141.89,
+    "fees_total": 1346.24,
+    "expectancy": 14.6961,
+    "avg_r": 0.149,
+    "max_drawdown_pct": 0.1051,
+    "max_loss_streak": 5,
+    "sharpe_proxy": 0.8462,
+    "sortino_proxy": 3.5707,
+    "avg_hold_hours": 2.84,
+    "avg_win": 120.1476,
+    "avg_loss": -136.604,
+    "monthly_pnl": {
+      "2026-08": 822.98
+    },
+    "per_symbol": {
+      "BTC-USDT": 822.98
+    },
+    "exit_reasons": {
+      "take": 31,
+      "stop": 19,
+      "time_stop": 6
+    }
+  }
+}
