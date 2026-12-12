@@ -1,0 +1,35 @@
+{
+  "development": {
+    "per_symbol_pct": {
+      "BTC-USDT": -13.42,
+      "ETH-USDT": 22.83,
+      "SOL-USDT": -32.24,
+      "HYPE-USDT": 198.11,
+      "INJ-USDT": -65.44
+    },
+    "equal_weight_pct": 21.97,
+    "window": "2025-04-01 .. 2026-04-08"
+  },
+  "validation": {
+    "per_symbol_pct": {
+      "BTC-USDT": -8.86,
+      "ETH-USDT": -14.06,
+      "SOL-USDT": -9.01,
+      "HYPE-USDT": 40.81,
+      "INJ-USDT": 46.92
+    },
+    "equal_weight_pct": 11.16,
+    "window": "2026-04-08 .. 2026-08-10"
+  },
+  "out_of_sample": {
+    "per_symbol_pct": {
+      "BTC-USDT": -27.26,
+      "ETH-USDT": -24.18,
+      "SOL-USDT": -25.06,
+      "HYPE-USDT": 9.57,
+      "INJ-USDT": 9.81
+    },
+    "equal_weight_pct": -11.42,
+    "window": "2026-08-10 .. 2026-12-12"
+  }
+}

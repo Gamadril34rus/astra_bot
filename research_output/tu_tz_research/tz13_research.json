@@ -1,0 +1,293 @@
+{
+  "1_fixed_alignment": {
+    "ADX": {
+      "n": 278,
+      "median_pct_anchor": 3.3102,
+      "median_pct_prev": 4.1706,
+      "mean_abs_anchor": 1.5361
+    },
+    "AwesomeOscillator": {
+      "n": 277,
+      "median_pct_anchor": 4.4618,
+      "median_pct_prev": 8.4523,
+      "mean_abs_anchor": 162.2637
+    },
+    "CCI": {
+      "n": 278,
+      "median_pct_anchor": 16.6214,
+      "median_pct_prev": 26.7011,
+      "mean_abs_anchor": 25.5272
+    },
+    "EMA10": {
+      "n": 278,
+      "median_pct_anchor": 0.1122,
+      "median_pct_prev": 0.0926,
+      "mean_abs_anchor": 108.5308
+    },
+    "EMA100": {
+      "n": 270,
+      "median_pct_anchor": 0.062,
+      "median_pct_prev": 0.0564,
+      "mean_abs_anchor": 17.8231
+    },
+    "EMA20": {
+      "n": 278,
+      "median_pct_anchor": 0.0871,
+      "median_pct_prev": 0.0881,
+      "mean_abs_anchor": 69.0905
+    },
+    "EMA200": {
+      "n": 262,
+      "median_pct_anchor": 0.9246,
+      "median_pct_prev": 0.9201,
+      "mean_abs_anchor": 137.4393
+    },
+    "EMA5": {
+      "n": 278,
+      "median_pct_anchor": 0.1451,
+      "median_pct_prev": 0.1393,
+      "mean_abs_anchor": 132.2272
+    },
+    "EMA50": {
+      "n": 278,
+      "median_pct_anchor": 0.0638,
+      "median_pct_prev": 0.0588,
+      "mean_abs_anchor": 36.6376
+    },
+    "Ichimoku": {
+      "n": 278,
+      "median_pct_anchor": 0.0758,
+      "median_pct_prev": 0.1158,
+      "mean_abs_anchor": 14.6764
+    },
+    "MACD": {
+      "n": 274,
+      "median_pct_anchor": 22.4487,
+      "median_pct_prev": 25.8831,
+      "mean_abs_anchor": 165.7687
+    },
+    "Momentum": {
+      "n": 278,
+      "median_pct_anchor": 0.46,
+      "median_pct_prev": 0.7027,
+      "mean_abs_anchor": 0.7815
+    },
+    "PPO": {
+      "n": 276,
+      "median_pct_anchor": 9.4473,
+      "median_pct_prev": 9.9448,
+      "mean_abs_anchor": 0.2801
+    },
+    "RSI": {
+      "n": 278,
+      "median_pct_anchor": 4.3172,
+      "median_pct_prev": 5.6136,
+      "mean_abs_anchor": 2.5083
+    },
+    "SMA10": {
+      "n": 278,
+      "median_pct_anchor": 0.0863,
+      "median_pct_prev": 0.0976,
+      "mean_abs_anchor": 118.4266
+    },
+    "SMA100": {
+      "n": 270,
+      "median_pct_anchor": 0.0543,
+      "median_pct_prev": 0.0687,
+      "mean_abs_anchor": 18.6788
+    },
+    "SMA20": {
+      "n": 278,
+      "median_pct_anchor": 0.0693,
+      "median_pct_prev": 0.0915,
+      "mean_abs_anchor": 30.8805
+    },
+    "SMA200": {
+      "n": 262,
+      "median_pct_anchor": 0.0545,
+      "median_pct_prev": 0.0597,
+      "mean_abs_anchor": 10.5661
+    },
+    "SMA5": {
+      "n": 278,
+      "median_pct_anchor": 0.1219,
+      "median_pct_prev": 0.186,
+      "mean_abs_anchor": 168.5306
+    },
+    "SMA50": {
+      "n": 278,
+      "median_pct_anchor": 0.0593,
+      "median_pct_prev": 0.0933,
+      "mean_abs_anchor": 28.5623
+    },
+    "StochRSI": {
+      "n": 238,
+      "median_pct_anchor": 20.3619,
+      "median_pct_prev": 28.4211,
+      "mean_abs_anchor": 12.5581
+    },
+    "UltimateOscillator": {
+      "n": 278,
+      "median_pct_anchor": 4.1949,
+      "median_pct_prev": 6.4373,
+      "mean_abs_anchor": 2.8176
+    },
+    "Williams%R": {
+      "n": 276,
+      "median_pct_anchor": 7.72,
+      "median_pct_prev": 10.2517,
+      "mean_abs_anchor": 9.0725
+    }
+  },
+  "2_135_vs_042": {
+    "identity_check.json": {
+      "что сравнивалось": "replay-свечи BingX (fetch 2026-12-11) против одновременно снятых свечей BingX из архива (2026-12-10)",
+      "баров": 620,
+      "медиана %": "0.0",
+      "максимум %": 0.4184
+    },
+    "price_pairs": {
+      "что сравнивалось": "котировка TU (window.quote) против закрытия формируемой свечи BingX (кросс-площадки, разное время обновления котировок)",
+      "пар": 82,
+      "медиана %": 0.2751,
+      "максимум %": 1.346,
+      "источник": "tu_bingx_pairs.csv: tu_current_price vs bingx_forming_candle_close_price"
+    },
+    "вывод": "1.35% и 0.4184% — разные выборки: 1.35% это максимум кросс-площадочного расхождения (котировка TU против закрытия формируемой свечи BingX, 82 пары, медиана 0.28%); 0.4184% — максимум внутрибиржевого расхождения (replay-свечи BingX, снятые 2026-12-11, против одновременно снятых свечей BingX 2026-12-10, 620 баров, медиана 0.0%). Оба числа корректны, но несравнимы между собой."
+  },
+  "3_autocorrelation": {
+    "naive_rate": 0.9457,
+    "rows": 3336,
+    "independent_clusters": 34,
+    "cluster_bootstrap_95ci": [
+      0.9152,
+      0.9686
+    ],
+    "mean_within_cluster_autocorr": 0.1072,
+    "вывод": "8–9 раундов одной сессии не независимы; доверительный интервал шире наивного, но согласие MA остаётся выше 90% во всём интервале"
+  },
+  "4_uo_wr_anomalies": {
+    "UltimateOscillator": {
+      "n_mid": 250,
+      "mid_tu_distribution": {
+        "Neutral": 225,
+        "Sell": 14,
+        "Buy": 11
+      },
+      "mid_by_timeframe": {
+        "15m": {
+          "Neutral": 28,
+          "Buy": 7,
+          "Sell": 1
+        },
+        "1D": {
+          "Neutral": 41
+        },
+        "1W": {
+          "Neutral": 32
+        },
+        "1h": {
+          "Neutral": 25
+        },
+        "30m": {
+          "Neutral": 29,
+          "Buy": 3,
+          "Sell": 3
+        },
+        "4h": {
+          "Neutral": 35,
+          "Sell": 6
+        },
+        "5m": {
+          "Neutral": 35,
+          "Sell": 4,
+          "Buy": 1
+        }
+      }
+    },
+    "Williams%R": {
+      "n_mid": 152,
+      "mid_tu_distribution": {
+        "Neutral": 105,
+        "Buy": 24,
+        "Oversold": 9,
+        "Overbought": 8,
+        "Sell": 6
+      },
+      "mid_by_timeframe": {
+        "15m": {
+          "Neutral": 19,
+          "Buy": 3,
+          "Sell": 2,
+          "Oversold": 2,
+          "Overbought": 2
+        },
+        "1D": {
+          "Neutral": 32,
+          "Buy": 9
+        },
+        "1h": {
+          "Neutral": 6,
+          "Buy": 3
+        },
+        "30m": {
+          "Neutral": 13,
+          "Oversold": 3,
+          "Buy": 2
+        },
+        "4h": {
+          "Neutral": 22,
+          "Buy": 6,
+          "Sell": 3,
+          "Overbought": 1
+        },
+        "5m": {
+          "Neutral": 13,
+          "Overbought": 5,
+          "Oversold": 4,
+          "Sell": 1,
+          "Buy": 1
+        }
+      }
+    }
+  },
+  "5_bbp_per_instrument": {
+    "BTC-USDT": {
+      "n": 24,
+      "median_err_high": 94.3727,
+      "median_err_mid": 23.4539,
+      "median_err_low": 150.4836
+    },
+    "ETH-USDT": {
+      "n": 27,
+      "median_err_high": 4.0395,
+      "median_err_mid": 1.6205,
+      "median_err_low": 4.4661
+    },
+    "HYPE-USDT": {
+      "n": 24,
+      "median_err_high": 0.0862,
+      "median_err_mid": 0.149,
+      "median_err_low": 0.3905
+    },
+    "INJ-USDT": {
+      "n": 24,
+      "median_err_high": 0.0094,
+      "median_err_mid": 0.0092,
+      "median_err_low": 0.028
+    },
+    "SOL-USDT": {
+      "n": 24,
+      "median_err_high": 0.175,
+      "median_err_mid": 0.077,
+      "median_err_low": 0.2041
+    }
+  },
+  "6_votes_threshold_impact": {
+    "snapshots": 278,
+    "mean_share_diff": 0.0399,
+    "p95_share_diff": 0.1667,
+    "threshold_zone_flips": 4,
+    "вывод": "расхождение счётчиков — в среднем доли голосов различаются на 4.0%; пороговое решение 0.62 может перевернуться в 4 из 278 снимков (зона ±8 п.п. вокруг порога)"
+  }
+}
