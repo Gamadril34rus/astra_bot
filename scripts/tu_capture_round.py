@@ -90,6 +90,51 @@ def extract_all_analysis(html: str):
         return None
 
 
+def normalise_all_analysis(data: dict) -> dict:
+    """Привести свежий формат страницы к схеме архива 2026-12-10.
+
+    С 2026-12-12 allAnalysis[tf] содержит список: 12 MA внутри элемента
+    type="moving_average".values[].{sma,ema}, 13 индикаторов — элементы с
+    value/direction; агрегаты в ключах ma/ta. Архивная схема: moving_averages
+    {ma{N}_{sma|ema}: {value,forecast,direction}}, indicators {key: {...}},
+    aggregates {ma,ta}. Нормализованная версия сохраняется рядом с сырой.
+    """
+    if not isinstance(data, dict):
+        return data
+    indicators = data.get("indicators")
+    if isinstance(indicators, dict) and data.get("moving_averages"):
+        return data  # уже архивная схема
+    out = {
+        "forecast": data.get("forecast"),
+        "direction": data.get("direction"),
+        "aggregates": {"ma": data.get("ma"), "ta": data.get("ta")},
+        "moving_averages": {},
+        "indicators": {},
+    }
+    for element in indicators or []:
+        if not isinstance(element, dict):
+            continue
+        etype = element.get("type")
+        if etype == "moving_average":
+            for item in element.get("values") or []:
+                period = item.get("period")  # ma5, ma10...
+                for method in ("sma", "ema"):
+                    entry = item.get(method)
+                    if isinstance(entry, dict):
+                        out["moving_averages"][f"{period}_{method}"] = {
+                            "value": entry.get("value"),
+                            "forecast": entry.get("forecast"),
+                            "direction": entry.get("direction"),
+                        }
+        elif etype:
+            out["indicators"][etype] = {
+                "value": element.get("value"),
+                "forecast": element.get("forecast"),
+                "direction": element.get("direction"),
+            }
+    return out
+
+
 def extract_window_quote(html: str):
     match = re.search(r"window\.quote\s*=\s*(\{.*?\});\s*\n", html, re.S) \
         or re.search(r"window\.quote\s*=\s*(\{.*?\})\s*;", html, re.S)
@@ -178,6 +223,10 @@ def main() -> int:
                 "API node is one refresh tick ahead of the server-rendered page HTML; both stored",
             "quote": quote,
             "all_analysis": all_analysis,
+            "all_analysis_normalised": (
+                {tf: normalise_all_analysis(tf_data)
+                 for tf, tf_data in all_analysis.items()}
+                if isinstance(all_analysis, dict) else None),
             "alignment_unverified": True,
             "alignment_note": "TU does not publish the candle-close time; resolve alignment via the desync journal",
             "quality": "ok" if (page_ok and api_ok) else ("page_only" if page_ok else "failed"),

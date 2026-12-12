@@ -34,18 +34,26 @@ RULE_PROVENANCE = {
     "UltimateOscillator": "confirmed: <=30 Oversold / >=70 Overbought / neutral middle, 87.4%, n=278",
     "MACD": "confirmed: sign of the MACD line, 86.7%, n=278",
     "PPO": "confirmed: sign of the PPO line, 87.1%, n=278",
-    "Ichimoku": "confirmed: tenkan(9) vs kijun(26) cross, 84.2%, n=82 (15m/1h only)",
-    "ADX": "confirmed: ADX>=25 with +DI/-DI direction else Neutral, 85.4%, n=82 (15m/1h only)",
+    # 2026-12-12: оба правила понижены до UNRESOLVED — воспроизведение на полном
+    # архиве 2026-12-10 (n=246) и свежей сессии 2026-12-12 (n=60) показало
+    # нестабильность по ТФ и сессиям: Ichimoku 20–85% по ТФ (итого 63% и 50%),
+    # ADX 34–100% (итого 73% и 78%). Прежние 84.2%/85.4% были артефактом
+    # подвыборки 15m/1h (n=82).
     "Williams%R": "partial: -80/-20 extremes + neutral middle, 77.3%, n=278",
     "CCI": "partial: +/-100 + midline, 67.6%, n=278",
 }
-UNRESOLVED = ("StochRSI", "HMA", "AwesomeOscillator", "Momentum", "BullBearPower")
+UNRESOLVED = ("StochRSI", "HMA", "AwesomeOscillator", "Momentum", "BullBearPower",
+              "Ichimoku", "ADX")
 UNRESOLVED_NOTE = {
     "StochRSI": "value formula unresolved (best candidate raw %K still 5.55 median abs error); thresholds untestable",
     "HMA": "value confirmed = HMA9, but status rule unresolved (price>HMA9 58.6%, HMA5>HMA9 55.0%)",
     "AwesomeOscillator": "value confirmed, status unresolved (TU 64% Neutral; sign 33%, bands 51%)",
     "Momentum": "value confirmed ratio*100, status unresolved (TU 70% Neutral; band around 100 58%)",
     "BullBearPower": "value formula unresolved; status unresolved (sign 53.7%)",
+    "Ichimoku": "value confirmed = Kijun(26); status rule unresolved: tenkan/kijun cross "
+                "unstable across TFs and sessions (archive 63%, fresh 50%; per-TF 20-85%)",
+    "ADX": "status rule unresolved: ADX>=25+DI unstable across TFs and sessions "
+           "(archive 73%, fresh 78%; per-TF 34-100%)",
 }
 
 VERIFIED = "verified"
@@ -228,19 +236,12 @@ def build_status_panel(
         put("CCI", status, PARTIAL)
 
     tenkan, kijun = _tenkan_kijun(frame)
-    if tenkan is None or kijun is None or len(frame) < 26:
-        put("Ichimoku", STATUS_UNRESOLVED, STATUS_UNRESOLVED)
-    else:
-        put("Ichimoku", _sign(tenkan - kijun) if tenkan != kijun else "Neutral", VERIFIED)
+    put("Ichimoku", STATUS_UNRESOLVED, STATUS_UNRESOLVED)
+    _ = (tenkan, kijun)  # значение Kijun подтверждено; правило статуса не установлено
 
     adx = value("ADX")
-    if adx is None or len(frame) < 26:
-        put("ADX", STATUS_UNRESOLVED, STATUS_UNRESOLVED)
-    elif adx < 25.0:
-        put("ADX", "Neutral", VERIFIED)
-    else:
-        direction = _di_direction(frame)
-        put("ADX", direction if direction is not None else STATUS_UNRESOLVED, VERIFIED)
+    put("ADX", STATUS_UNRESOLVED, STATUS_UNRESOLVED)
+    _ = adx  # правило статуса не установлено (нестабильно по ТФ и сессиям)
 
     # TU vocabulary parity: Buy/Oversold count as buy-side votes,
     # Sell/Overbought as sell-side (observed on the TU aggregate blocks).

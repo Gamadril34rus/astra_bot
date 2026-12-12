@@ -3,18 +3,15 @@
   "exchange": "BingX",
   "market": "USDT-M perpetual swaps",
   "source_endpoint": "/openApi/swap/v3/quote/klines",
-  "generated_at": "2026-12-12T09:16:11.779522+00:00",
-  "requested_history_start_utc": "2024-06-01T00:00:00+00:00",
-  "downloaded_through_utc": "2026-12-12T09:14:06.902000+00:00",
+  "generated_at": "2026-12-12T09:25:48.690055+00:00",
+  "requested_history_start_utc": "2023-01-01T00:00:00+00:00",
+  "downloaded_through_utc": "2026-12-12T09:25:46.632000+00:00",
   "mode": "initial",
   "symbols": [
-    "BTC-USDT",
-    "ETH-USDT",
-    "SOL-USDT",
-    "INJ-USDT"
+    "SOL-USDT"
   ],
   "timeframes": [
-    "1h"
+    "1d"
   ],
   "interval_ms": {
     "1m": 60000,
@@ -26,80 +23,23 @@
     "1d": 86400000
   },
   "archives": {
-    "BTC-USDT:1h": {
-      "bar_count": 22185,
-      "first_open_time": 1717200000000,
-      "first_open_time_utc": "2024-06-01T00:00:00+00:00",
-      "last_open_time": 1797062400000,
-      "last_open_time_utc": "2026-12-12T08:00:00+00:00",
-      "gap_count": 0,
-      "gap_samples": [],
-      "symbol": "BTC-USDT",
-      "timeframe": "1h",
-      "source": "BingX USDT-M perpetual swap public klines",
-      "mode": "initial",
-      "new_bars": 22185,
-      "verified_overlap_bars": 0,
-      "immutable_conflicts_detected": 0,
-      "immutable_conflicts_newly_recorded": 0,
-      "pages_requested": 45,
-      "optional_fields_refresh": false
-    },
-    "ETH-USDT:1h": {
-      "bar_count": 22185,
-      "first_open_time": 1717200000000,
-      "first_open_time_utc": "2024-06-01T00:00:00+00:00",
-      "last_open_time": 1797062400000,
-      "last_open_time_utc": "2026-12-12T08:00:00+00:00",
-      "gap_count": 0,
-      "gap_samples": [],
-      "symbol": "ETH-USDT",
-      "timeframe": "1h",
-      "source": "BingX USDT-M perpetual swap public klines",
-      "mode": "initial",
-      "new_bars": 22185,
-      "verified_overlap_bars": 0,
-      "immutable_conflicts_detected": 0,
-      "immutable_conflicts_newly_recorded": 0,
-      "pages_requested": 45,
-      "optional_fields_refresh": false
-    },
-    "SOL-USDT:1h": {
-      "bar_count": 22185,
-      "first_open_time": 1717200000000,
-      "first_open_time_utc": "2024-06-01T00:00:00+00:00",
-      "last_open_time": 1797062400000,
-      "last_open_time_utc": "2026-12-12T08:00:00+00:00",
+    "SOL-USDT:1d": {
+      "bar_count": 1441,
+      "first_open_time": 1672531200000,
+      "first_open_time_utc": "2023-01-01T00:00:00+00:00",
+      "last_open_time": 1796947200000,
+      "last_open_time_utc": "2026-12-11T00:00:00+00:00",
       "gap_count": 0,
       "gap_samples": [],
       "symbol": "SOL-USDT",
-      "timeframe": "1h",
+      "timeframe": "1d",
       "source": "BingX USDT-M perpetual swap public klines",
       "mode": "initial",
-      "new_bars": 22185,
+      "new_bars": 1441,
       "verified_overlap_bars": 0,
       "immutable_conflicts_detected": 0,
       "immutable_conflicts_newly_recorded": 0,
-      "pages_requested": 45,
-      "optional_fields_refresh": false
-    },
-    "INJ-USDT:1h": {
-      "bar_count": 22185,
-      "first_open_time": 1717200000000,
-      "first_open_time_utc": "2024-06-01T00:00:00+00:00",
-      "last_open_time": 1797062400000,
-      "last_open_time_utc": "2026-12-12T08:00:00+00:00",
-      "gap_count": 0,
-      "gap_samples": [],
-      "symbol": "INJ-USDT",
-      "timeframe": "1h",
-      "source": "BingX USDT-M perpetual swap public klines",
-      "mode": "initial",
-      "new_bars": 22185,
-      "verified_overlap_bars": 0,
-      "immutable_conflicts_detected": 0,
-      "immutable_conflicts_newly_recorded": 0,
-      "pages_requested": 45,
+      "pages_requested": 3,
       "optional_fields_refresh": false
     }
   }

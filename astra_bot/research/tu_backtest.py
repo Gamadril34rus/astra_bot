@@ -39,9 +39,9 @@ from astra_bot.research.tu_strategy_engine import TUStrategyConfig, TUMultiTimef
 SYMBOLS = ("BTC-USDT", "ETH-USDT", "SOL-USDT", "HYPE-USDT", "INJ-USDT")
 DECISION_TF = "30m"
 
-#: TA-строки с подтверждёнными правилами (участвуют в голосовании)
-VOTING_TA_ROWS = ("RSI", "UltimateOscillator", "MACD", "PPO", "Ichimoku",
-                  "ADX", "Williams%R", "CCI")
+#: TA-строки с подтверждёнными правилами (участвуют в голосовании).
+#: 2026-12-12: Ichimoku/ADX исключены — правила статусов нестабильны по ТФ/сессиям.
+VOTING_TA_ROWS = ("RSI", "UltimateOscillator", "MACD", "PPO", "Williams%R", "CCI")
 MA_ROW_NAMES = tuple(f"{prefix}{period}"
                      for period in (5, 10, 20, 50, 100, 200)
                      for prefix in ("SMA", "EMA"))
@@ -116,33 +116,17 @@ def _statuses_vectorised(frame: pd.DataFrame, history: pd.DataFrame) -> dict[str
     out["PPO"] = sign_status(col("PPO"))
     out["Williams%R"] = extremes(col("Williams%R"), -80.0, -20.0)
 
+    # 2026-12-12: Ichimoku/ADX — статусные правила не установлены (нестабильны
+    # по ТФ и сессиям); строки не голосуют (Unresolved).
+    out["Ichimoku"] = np.array(["Unresolved"] * len(frame), dtype=object)
+    out["ADX"] = np.array(["Unresolved"] * len(frame), dtype=object)
+
     cci = col("CCI")
     out["CCI"] = np.where(np.isnan(cci), "Unresolved",
                           np.where(cci <= -100, "Oversold",
                                    np.where(cci >= 100, "Overbought",
                                             np.where(cci > 0, "Buy",
                                                      np.where(cci < 0, "Sell", "Neutral")))))
-
-    high, low = frame["high"], frame["low"]
-    tenkan = (high.rolling(9).max() + low.rolling(9).min()) / 2
-    kijun = (high.rolling(26).max() + low.rolling(26).min()) / 2
-    out["Ichimoku"] = sign_status((tenkan - kijun).to_numpy(dtype=float))
-
-    up = frame["high"].diff()
-    down = -frame["low"].diff()
-    plus_dm = up.where((up > down) & (up > 0), 0.0)
-    minus_dm = down.where((down > up) & (down > 0), 0.0)
-    prev_close = frame["close"].shift()
-    tr = pd.concat([frame["high"] - frame["low"],
-                    (frame["high"] - prev_close).abs(),
-                    (frame["low"] - prev_close).abs()], axis=1).max(axis=1)
-    atr_w = tr.ewm(alpha=1 / 14, adjust=False).mean()
-    pdi = (100 * plus_dm.ewm(alpha=1 / 14, adjust=False).mean() / atr_w).to_numpy(dtype=float)
-    mdi = (100 * minus_dm.ewm(alpha=1 / 14, adjust=False).mean() / atr_w).to_numpy(dtype=float)
-    adx = col("ADX")
-    di_dir = np.where(np.isnan(pdi) | np.isnan(mdi), "Unresolved",
-                      np.where(pdi > mdi, "Buy", np.where(pdi < mdi, "Sell", "Neutral")))
-    out["ADX"] = np.where(np.isnan(adx) | (adx < 25.0), "Neutral", di_dir)
 
     for name in MA_ROW_NAMES:
         values = col(name)
