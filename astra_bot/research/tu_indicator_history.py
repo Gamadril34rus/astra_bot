@@ -203,13 +203,8 @@ def calculate_indicator_history(
         out[f"value__{name}"] = values[name]
         out[f"status__{name}"] = statuses[name]
 
-    # Provider-facing moving-average rows reuse the price-vs-average
-    # directional labels exposed by build_tu_panel.
-    for period in MA_PERIODS:
-        for prefix in ("SMA", "EMA"):
-            name = f"{prefix}{period}"
-            out[f"tu_status__{name}"] = statuses[name]
-
+    # TU's technical-indicator panel contains 13 rows. Moving-average
+    # votes are a separate 12-row panel and must not inflate this series.
     # Provider-facing projection follows build_tu_panel. Unverified rows remain
     # explicitly unverified on every historical bar; this is not TU calibration.
     for name in ("PPO", "StochRSI", "MACD", "CCI", "Ichimoku", "HMA",
@@ -237,7 +232,7 @@ def calculate_indicator_history(
 def history_metadata(history: pd.DataFrame) -> dict[str, Any]:
     """Summarize generated history without claiming provider parity."""
     return {
-        "bar_count": int(len(history)),
+        "bar_count": len(history),
         "first_open_time_utc": history["open_time_utc"].iloc[0] if len(history) else None,
         "last_open_time_utc": history["open_time_utc"].iloc[-1] if len(history) else None,
         "indicator_value_columns": sum(column.startswith("value__") for column in history),
