@@ -342,19 +342,38 @@ async def plan_from_candidate(
     except Exception:
         tp1_rr = Decimal("0.6")
     raw_tp = cand.take_profit
-    if raw_tp is None and r_abs > 0:
-        raw_tp = entry_d + r_abs * Decimal("2.0") if side_l == "long" else entry_d - r_abs * Decimal("2.0")
-    # tail at clamp kept for log/telemetry only (not exchange TP1 price)
-    if raw_tp is not None and r_abs > 0:
-        _tp_tail = clamp_take_rr(entry_d, stop_d, Decimal(str(raw_tp)), side_l, 2.0, 2.3)
-        logger.debug("arm tp1_rr early=%s tail_clamp=%s", tp1_rr, _tp_tail)
-    if r_abs > 0:
-        if side_l == "long":
-            tp1 = entry_d + r_abs * tp1_rr
-        else:
-            tp1 = entry_d - r_abs * tp1_rr
+    # TU candidates must carry an explicit target from the TU feed builder.
+    # Do not silently synthesize one here: a missing target is a malformed
+    # candidate and must fail closed. The current feed's 2R target is derived
+    # from BingX candles, not supplied by TU itself.
+    is_tu_strategy = cand.strategy == "tu_technical_consensus"
+    if is_tu_strategy:
+        if raw_tp is None:
+            logger.warning("arm: reject TU candidate without target: %s", cand.symbol)
+            return None
+        tu_target = Decimal(str(raw_tp))
+        if not tu_target.is_finite() or (
+            (side_l == "long" and tu_target <= entry_d)
+            or (side_l == "short" and tu_target >= entry_d)
+        ):
+            logger.warning("arm: reject TU candidate with invalid target: %s", cand.symbol)
+            return None
+        tp1 = tu_target
     else:
-        tp1 = cand.take_profit  # fail-open
+        if raw_tp is None and r_abs > 0:
+            raw_tp = entry_d + r_abs * Decimal("2.0") if side_l == "long" else entry_d - r_abs * Decimal("2.0")
+        # Other strategies retain the established early 0.6R TP1 behavior unchanged.
+        # tail at clamp kept for log/telemetry only (not exchange TP1 price)
+        if raw_tp is not None and r_abs > 0:
+            _tp_tail = clamp_take_rr(entry_d, stop_d, Decimal(str(raw_tp)), side_l, 2.0, 2.3)
+            logger.debug("arm tp1_rr early=%s tail_clamp=%s", tp1_rr, _tp_tail)
+        if r_abs > 0:
+            if side_l == "long":
+                tp1 = entry_d + r_abs * tp1_rr
+            else:
+                tp1 = entry_d - r_abs * tp1_rr
+        else:
+            tp1 = cand.take_profit  # fail-open
     tp_frac = float(PLAN_TP_FRACTIONS[0]) if PLAN_TP_FRACTIONS else 0.3
     try:
         heat_on = False

@@ -1,0 +1,70 @@
+{
+  "rsi_short_history": {
+    "bars": 41,
+    "max_abs_diff_early_bars": 18.2480223998084,
+    "per_bar": {
+      "14": {
+        "ewm": 79.2317,
+        "wilder_sma_seed": 60.9837,
+        "abs_diff": 18.248
+      },
+      "16": {
+        "ewm": 78.7114,
+        "wilder_sma_seed": 63.2864,
+        "abs_diff": 15.4251
+      },
+      "18": {
+        "ewm": 72.8697,
+        "wilder_sma_seed": 57.736,
+        "abs_diff": 15.1337
+      },
+      "20": {
+        "ewm": 72.7805,
+        "wilder_sma_seed": 60.0677,
+        "abs_diff": 12.7127
+      },
+      "25": {
+        "ewm": 70.9789,
+        "wilder_sma_seed": 62.2813,
+        "abs_diff": 8.6976
+      },
+      "30": {
+        "ewm": 63.4162,
+        "wilder_sma_seed": 56.5274,
+        "abs_diff": 6.8888
+      },
+      "39": {
+        "ewm": 59.7501,
+        "wilder_sma_seed": 56.1158,
+        "abs_diff": 3.6343
+      }
+    }
+  },
+  "rsi_long_history": {
+    "bars": 601,
+    "abs_diff_last": 0.0,
+    "max_abs_diff_overall": 18.2480223998084
+  },
+  "macd_decelerating_momentum": {
+    "bars_total": 85,
+    "disagreement_bars": 13,
+    "disagreement_rate": 0.25,
+    "last_bar": {
+      "macd": 8.109917767265102,
+      "signal": 10.224221957733944,
+      "status_signal_cross": "Sell",
+      "status_zero_line": "Buy"
+    }
+  },
+  "macd_mixed_tape": {
+    "bars_total": 201,
+    "disagreement_bars": 56,
+    "disagreement_rate": 0.3333333333333333,
+    "last_bar": {
+      "macd": 1.9536798574136185,
+      "signal": 1.912636478487796,
+      "status_signal_cross": "Buy",
+      "status_zero_line": "Buy"
+    }
+  }
+}

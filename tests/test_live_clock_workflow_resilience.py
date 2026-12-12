@@ -12,7 +12,7 @@ WORKFLOW = (
 
 def test_tu_setup_and_poll_are_bounded_and_non_blocking() -> None:
     src = WORKFLOW.read_text(encoding="utf-8")
-    assert "timeout 120s bash -euo pipefail" in src
+    assert "timeout 120s bash -euo pipefail -c 'pip install -q -r requirements.txt'" in src
     assert 'PYTHONPATH="${GITHUB_WORKSPACE}" timeout 90s python scripts/poll_tu_signals.py' in src
     assert "TU poll timed out or failed; live position management continues" in src
 
@@ -25,7 +25,8 @@ def test_telegram_poll_is_optional_bounded_and_non_blocking() -> None:
     assert "TELEGRAM_LIVE_BOT_TOKEN is required for live TG poll" not in src
 
 
-def test_tu_browser_uses_playwright_supported_runner() -> None:
+def test_tu_public_api_poll_does_not_install_browser() -> None:
     src = WORKFLOW.read_text(encoding="utf-8")
     assert "runs-on: ubuntu-24.04" in src
-    assert "ubuntu-24.04-playwright-1.56.0" in src
+    assert "playwright install chromium" not in src
+    assert "requirements-tu.txt" not in src
