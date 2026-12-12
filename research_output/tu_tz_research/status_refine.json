@@ -1,0 +1,208 @@
+{
+  "AwesomeOscillator": {
+    "n": 278,
+    "tu_distribution": {
+      "Neutral": 177,
+      "Sell": 87,
+      "Buy": 14
+    },
+    "band_q30(eps=0.8107)": 0.4353,
+    "band_q50(eps=1.659)": 0.4424,
+    "band_q60(eps=3.88)": 0.482,
+    "band_q70(eps=13.17)": 0.5108
+  },
+  "Momentum": {
+    "n": 278,
+    "tu_distribution": {
+      "Neutral": 194,
+      "Sell": 42,
+      "Buy": 42
+    },
+    "band_q30(eps=0.7241)": 0.2986,
+    "band_q50(eps=2.205)": 0.4317,
+    "band_q60(eps=3.341)": 0.4892,
+    "band_q70(eps=4.24)": 0.5827
+  },
+  "MACD": {
+    "n": 278,
+    "tu_distribution": {
+      "Sell": 204,
+      "Buy": 37,
+      "Neutral": 37
+    },
+    "band_q10(eps=0.02766)": 0.8129,
+    "band_q20(eps=0.1286)": 0.7554,
+    "band_q30(eps=0.3398)": 0.6727,
+    "band_q50(eps=0.5862)": 0.4892
+  },
+  "PPO": {
+    "n": 278,
+    "tu_distribution": {
+      "Sell": 210,
+      "Neutral": 34,
+      "Buy": 34
+    },
+    "band_q10(eps=0.05171)": 0.8777,
+    "band_q20(eps=0.1345)": 0.8345,
+    "band_q30(eps=0.2499)": 0.7914,
+    "band_q50(eps=0.6541)": 0.6187
+  },
+  "Ichimoku": {
+    "n": 82,
+    "tu_distribution": {
+      "Sell": 64,
+      "Buy": 10,
+      "Neutral": 8
+    },
+    "price>kijun": 0.7927,
+    "price>tenkan": 0.8049,
+    "tenkan>kijun": 0.8415
+  },
+  "ADX": {
+    "n": 82,
+    "tu_distribution": {
+      "Neutral": 50,
+      "Sell": 32
+    },
+    "thr20+DI": 0.8415,
+    "thr25+DI": 0.8537,
+    "thr30+DI": 0.6707,
+    "DI_only": 0.3902
+  },
+  "HMA": {
+    "n": 278,
+    "tu_distribution": {
+      "Buy": 172,
+      "Neutral": 68,
+      "Sell": 38
+    },
+    "price>HMA9": 0.5863,
+    "price>HMA5": 0.518,
+    "HMA5>HMA9": 0.5504
+  },
+  "BBP": {
+    "n": 123,
+    "per_symbol": {
+      "BTC-USDT": {
+        "n": 24,
+        "median_err_high": 94.3727,
+        "median_err_mid": 23.4539,
+        "median_err_low": 150.4836
+      },
+      "ETH-USDT": {
+        "n": 27,
+        "median_err_high": 4.0395,
+        "median_err_mid": 1.6205,
+        "median_err_low": 4.4661
+      },
+      "HYPE-USDT": {
+        "n": 24,
+        "median_err_high": 0.0862,
+        "median_err_mid": 0.149,
+        "median_err_low": 0.3905
+      },
+      "INJ-USDT": {
+        "n": 24,
+        "median_err_high": 0.0094,
+        "median_err_mid": 0.0092,
+        "median_err_low": 0.028
+      },
+      "SOL-USDT": {
+        "n": 24,
+        "median_err_high": 0.175,
+        "median_err_mid": 0.077,
+        "median_err_low": 0.2041
+      }
+    },
+    "tu_status_distribution": {
+      "Oversold": 57,
+      "Sell": 33,
+      "Overbought": 22,
+      "Buy": 11
+    },
+    "status_sign(mid>0=Overbought)": 0.5366
+  },
+  "UltimateOscillator_mid_range": {
+    "n_mid": 250,
+    "mid_tu_distribution": {
+      "Neutral": 225,
+      "Sell": 14,
+      "Buy": 11
+    },
+    "mid_by_timeframe": {
+      "15m": {
+        "Neutral": 28,
+        "Buy": 7,
+        "Sell": 1
+      },
+      "1D": {
+        "Neutral": 41
+      },
+      "1W": {
+        "Neutral": 32
+      },
+      "1h": {
+        "Neutral": 25
+      },
+      "30m": {
+        "Neutral": 29,
+        "Buy": 3,
+        "Sell": 3
+      },
+      "4h": {
+        "Neutral": 35,
+        "Sell": 6
+      },
+      "5m": {
+        "Neutral": 35,
+        "Sell": 4,
+        "Buy": 1
+      }
+    }
+  },
+  "Williams%R_mid_range": {
+    "n_mid": 152,
+    "mid_tu_distribution": {
+      "Neutral": 105,
+      "Buy": 24,
+      "Oversold": 9,
+      "Overbought": 8,
+      "Sell": 6
+    },
+    "mid_by_timeframe": {
+      "15m": {
+        "Neutral": 19,
+        "Buy": 3,
+        "Sell": 2,
+        "Oversold": 2,
+        "Overbought": 2
+      },
+      "1D": {
+        "Neutral": 32,
+        "Buy": 9
+      },
+      "1h": {
+        "Neutral": 6,
+        "Buy": 3
+      },
+      "30m": {
+        "Neutral": 13,
+        "Oversold": 3,
+        "Buy": 2
+      },
+      "4h": {
+        "Neutral": 22,
+        "Buy": 6,
+        "Sell": 3,
+        "Overbought": 1
+      },
+      "5m": {
+        "Neutral": 13,
+        "Overbought": 5,
+        "Oversold": 4,
+        "Sell": 1,
+        "Buy": 1
+      }
+    }
+  }
+}
