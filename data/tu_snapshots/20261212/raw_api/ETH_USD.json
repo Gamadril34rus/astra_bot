@@ -1,0 +1,3836 @@
+{
+ "status": "success",
+ "code": 200,
+ "data": {
+  "ticker_id": 150,
+  "m5": {
+   "forecast": "Buy",
+   "direction": "buy",
+   "ta": {
+    "forecast": "Sell",
+    "direction": "sell",
+    "buy": 2,
+    "sell": 4,
+    "neutral": 7
+   },
+   "ma": {
+    "forecast": "Strong Buy",
+    "direction": "buy",
+    "buy": 12,
+    "sell": 0,
+    "neutral": 0
+   },
+   "indicators": [
+    {
+     "type": "moving_average",
+     "forecast": "Strong Buy",
+     "direction": "buy",
+     "timeframes": {
+      "w1": {
+       "forecast": "Strong Sell",
+       "direction": "sell"
+      },
+      "m30": {
+       "forecast": "Strong Buy",
+       "direction": "buy"
+      },
+      "m15": {
+       "forecast": "Strong Buy",
+       "direction": "buy"
+      },
+      "d1": {
+       "forecast": "Strong Sell",
+       "direction": "sell"
+      },
+      "h1": {
+       "forecast": "Strong Buy",
+       "direction": "buy"
+      },
+      "h4": {
+       "forecast": "Sell",
+       "direction": "sell"
+      }
+     },
+     "values": [
+      {
+       "period": "ma5",
+       "sma": {
+        "value": "1461.06",
+        "forecast": "Buy",
+        "direction": "buy"
+       },
+       "ema": {
+        "value": "1461.71",
+        "forecast": "Buy",
+        "direction": "buy"
+       }
+      },
+      {
+       "period": "ma10",
+       "sma": {
+        "value": "1460.84",
+        "forecast": "Buy",
+        "direction": "buy"
+       },
+       "ema": {
+        "value": "1461.19",
+        "forecast": "Buy",
+        "direction": "buy"
+       }
+      },
+      {
+       "period": "ma20",
+       "sma": {
+        "value": "1460.96",
+        "forecast": "Buy",
+        "direction": "buy"
+       },
+       "ema": {
+        "value": "1461.03",
+        "forecast": "Buy",
+        "direction": "buy"
+       }
+      },
+      {
+       "period": "ma50",
+       "sma": {
+        "value": "1460.77",
+        "forecast": "Buy",
+        "direction": "buy"
+       },
+       "ema": {
+        "value": "1460.32",
+        "forecast": "Buy",
+        "direction": "buy"
+       }
+      },
+      {
+       "period": "ma100",
+       "sma": {
+        "value": "1458.74",
+        "forecast": "Buy",
+        "direction": "buy"
+       },
+       "ema": {
+        "value": "1457.95",
+        "forecast": "Buy",
+        "direction": "buy"
+       }
+      },
+      {
+       "period": "ma200",
+       "sma": {
+        "value": "1451.45",
+        "forecast": "Buy",
+        "direction": "buy"
+       },
+       "ema": {
+        "value": "1454.07",
+        "forecast": "Buy",
+        "direction": "buy"
+       }
+      }
+     ]
+    },
+    {
+     "type": "cci",
+     "forecast": "Overbought",
+     "direction": "overbought",
+     "value": "105.54",
+     "timeframes": {
+      "d1": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "m30": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "w1": {
+       "forecast": "Oversold",
+       "direction": "oversold"
+      },
+      "m15": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h1": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "h4": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      }
+     }
+    },
+    {
+     "type": "momentum",
+     "forecast": "Neutral",
+     "direction": "neutral",
+     "value": "100.00",
+     "timeframes": {
+      "d1": {
+       "forecast": "Strong Sell",
+       "direction": "sell"
+      },
+      "m30": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "w1": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "m15": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h4": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h1": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      }
+     }
+    },
+    {
+     "type": "hma",
+     "forecast": "Buy",
+     "direction": "buy",
+     "value": "1461.75",
+     "timeframes": {
+      "d1": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "m30": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "w1": {
+       "forecast": "Strong Buy",
+       "direction": "buy"
+      },
+      "m15": {
+       "forecast": "Strong Buy",
+       "direction": "buy"
+      },
+      "h4": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "h1": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      }
+     }
+    },
+    {
+     "type": "williams_r",
+     "forecast": "Overbought",
+     "direction": "overbought",
+     "value": "-1.67",
+     "timeframes": {
+      "d1": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "w1": {
+       "forecast": "Oversold",
+       "direction": "oversold"
+      },
+      "m30": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "m15": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h4": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h1": {
+       "forecast": "Overbought",
+       "direction": "overbought"
+      }
+     }
+    },
+    {
+     "type": "ultimate_oscillator",
+     "forecast": "Neutral",
+     "direction": "neutral",
+     "value": "53.47",
+     "timeframes": {
+      "d1": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "m30": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "w1": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h1": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "m15": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h4": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      }
+     }
+    },
+    {
+     "type": "adx",
+     "forecast": "Neutral",
+     "direction": "neutral",
+     "value": "16.52",
+     "timeframes": {
+      "d1": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "m30": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "w1": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "m15": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "h1": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h4": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      }
+     }
+    },
+    {
+     "type": "ichimoku",
+     "forecast": "Neutral",
+     "direction": "neutral",
+     "value": "1462.00",
+     "timeframes": {
+      "d1": {
+       "forecast": "Strong Sell",
+       "direction": "sell"
+      },
+      "m30": {
+       "forecast": "Strong Buy",
+       "direction": "buy"
+      },
+      "w1": {
+       "forecast": "Strong Sell",
+       "direction": "sell"
+      },
+      "m15": {
+       "forecast": "Strong Buy",
+       "direction": "buy"
+      },
+      "h1": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h4": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      }
+     }
+    },
+    {
+     "type": "stoch_rsi",
+     "forecast": "Overbought",
+     "direction": "overbought",
+     "value": "100.00",
+     "timeframes": {
+      "m30": {
+       "forecast": "Oversold",
+       "direction": "oversold"
+      },
+      "w1": {
+       "forecast": "Oversold",
+       "direction": "oversold"
+      },
+      "m15": {
+       "forecast": "Strong Buy",
+       "direction": "buy"
+      },
+      "d1": {
+       "forecast": "Overbought",
+       "direction": "overbought"
+      },
+      "h1": {
+       "forecast": "Overbought",
+       "direction": "overbought"
+      },
+      "h4": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      }
+     }
+    },
+    {
+     "type": "awesome_oscillator",
+     "forecast": "Neutral",
+     "direction": "neutral",
+     "value": "-0.51",
+     "timeframes": {
+      "m30": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "w1": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "h1": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "m15": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "d1": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h4": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      }
+     }
+    },
+    {
+     "type": "bbp",
+     "forecast": "Overbought",
+     "direction": "overbought",
+     "value": "2.40",
+     "timeframes": {
+      "m30": {
+       "forecast": "Overbought",
+       "direction": "overbought"
+      },
+      "w1": {
+       "forecast": "Oversold",
+       "direction": "oversold"
+      },
+      "m15": {
+       "forecast": "Overbought",
+       "direction": "overbought"
+      },
+      "d1": {
+       "forecast": "Oversold",
+       "direction": "oversold"
+      },
+      "h4": {
+       "forecast": "Overbought",
+       "direction": "overbought"
+      },
+      "h1": {
+       "forecast": "Overbought",
+       "direction": "overbought"
+      }
+     }
+    },
+    {
+     "type": "macd",
+     "forecast": "Neutral",
+     "direction": "neutral",
+     "value": "0.27",
+     "timeframes": {
+      "m30": {
+       "forecast": "Strong Buy",
+       "direction": "buy"
+      },
+      "w1": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "m15": {
+       "forecast": "Strong Buy",
+       "direction": "buy"
+      },
+      "h1": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "d1": {
+       "forecast": "Strong Sell",
+       "direction": "sell"
+      },
+      "h4": {
+       "forecast": "Sell",
+       "direction": "sell"
+      }
+     }
+    },
+    {
+     "type": "ppo",
+     "forecast": "Neutral",
+     "direction": "neutral",
+     "value": "0.01",
+     "timeframes": {
+      "m30": {
+       "forecast": "Strong Buy",
+       "direction": "buy"
+      },
+      "w1": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "m15": {
+       "forecast": "Strong Buy",
+       "direction": "buy"
+      },
+      "h1": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "d1": {
+       "forecast": "Strong Sell",
+       "direction": "sell"
+      },
+      "h4": {
+       "forecast": "Strong Sell",
+       "direction": "sell"
+      }
+     }
+    },
+    {
+     "type": "rsi",
+     "forecast": "Buy",
+     "direction": "buy",
+     "value": "59.83",
+     "timeframes": {
+      "w1": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "m30": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "m15": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "d1": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "h4": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "h1": {
+       "forecast": "Buy",
+       "direction": "buy"
+      }
+     }
+    }
+   ]
+  },
+  "m15": {
+   "forecast": "Strong Buy",
+   "direction": "buy",
+   "ta": {
+    "forecast": "Buy",
+    "direction": "buy",
+    "buy": 7,
+    "sell": 1,
+    "neutral": 5
+   },
+   "ma": {
+    "forecast": "Strong Buy",
+    "direction": "buy",
+    "buy": 12,
+    "sell": 0,
+    "neutral": 0
+   },
+   "indicators": [
+    {
+     "type": "moving_average",
+     "forecast": "Strong Buy",
+     "direction": "buy",
+     "timeframes": {
+      "m5": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "w1": {
+       "forecast": "Strong Sell",
+       "direction": "sell"
+      },
+      "m30": {
+       "forecast": "Strong Buy",
+       "direction": "buy"
+      },
+      "d1": {
+       "forecast": "Strong Sell",
+       "direction": "sell"
+      },
+      "h1": {
+       "forecast": "Strong Buy",
+       "direction": "buy"
+      },
+      "h4": {
+       "forecast": "Sell",
+       "direction": "sell"
+      }
+     },
+     "values": [
+      {
+       "period": "ma5",
+       "sma": {
+        "value": "1460.22",
+        "forecast": "Buy",
+        "direction": "buy"
+       },
+       "ema": {
+        "value": "1460.81",
+        "forecast": "Buy",
+        "direction": "buy"
+       }
+      },
+      {
+       "period": "ma10",
+       "sma": {
+        "value": "1461.39",
+        "forecast": "Buy",
+        "direction": "buy"
+       },
+       "ema": {
+        "value": "1460.80",
+        "forecast": "Buy",
+        "direction": "buy"
+       }
+      },
+      {
+       "period": "ma20",
+       "sma": {
+        "value": "1460.63",
+        "forecast": "Buy",
+        "direction": "buy"
+       },
+       "ema": {
+        "value": "1459.88",
+        "forecast": "Buy",
+        "direction": "buy"
+       }
+      },
+      {
+       "period": "ma50",
+       "sma": {
+        "value": "1454.28",
+        "forecast": "Buy",
+        "direction": "buy"
+       },
+       "ema": {
+        "value": "1455.80",
+        "forecast": "Buy",
+        "direction": "buy"
+       }
+      },
+      {
+       "period": "ma100",
+       "sma": {
+        "value": "1449.51",
+        "forecast": "Buy",
+        "direction": "buy"
+       },
+       "ema": {
+        "value": "1453.77",
+        "forecast": "Buy",
+        "direction": "buy"
+       }
+      },
+      {
+       "period": "ma200",
+       "sma": {
+        "value": "1455.71",
+        "forecast": "Buy",
+        "direction": "buy"
+       },
+       "ema": {
+        "value": "1458.40",
+        "forecast": "Buy",
+        "direction": "buy"
+       }
+      }
+     ]
+    },
+    {
+     "type": "cci",
+     "forecast": "Neutral",
+     "direction": "neutral",
+     "value": "12.12",
+     "timeframes": {
+      "d1": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "m30": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "w1": {
+       "forecast": "Oversold",
+       "direction": "oversold"
+      },
+      "m5": {
+       "forecast": "Overbought",
+       "direction": "overbought"
+      },
+      "h1": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "h4": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      }
+     }
+    },
+    {
+     "type": "momentum",
+     "forecast": "Neutral",
+     "direction": "neutral",
+     "value": "100.00",
+     "timeframes": {
+      "d1": {
+       "forecast": "Strong Sell",
+       "direction": "sell"
+      },
+      "m30": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "w1": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "m5": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h4": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h1": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      }
+     }
+    },
+    {
+     "type": "hma",
+     "forecast": "Strong Buy",
+     "direction": "buy",
+     "value": "1459.93",
+     "timeframes": {
+      "d1": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "m30": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "w1": {
+       "forecast": "Strong Buy",
+       "direction": "buy"
+      },
+      "m5": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "h4": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "h1": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      }
+     }
+    },
+    {
+     "type": "williams_r",
+     "forecast": "Neutral",
+     "direction": "neutral",
+     "value": "-53.33",
+     "timeframes": {
+      "d1": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "w1": {
+       "forecast": "Oversold",
+       "direction": "oversold"
+      },
+      "m30": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "m5": {
+       "forecast": "Overbought",
+       "direction": "overbought"
+      },
+      "h4": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h1": {
+       "forecast": "Overbought",
+       "direction": "overbought"
+      }
+     }
+    },
+    {
+     "type": "ultimate_oscillator",
+     "forecast": "Neutral",
+     "direction": "neutral",
+     "value": "51.12",
+     "timeframes": {
+      "d1": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "m30": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "w1": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "m5": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h1": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h4": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      }
+     }
+    },
+    {
+     "type": "adx",
+     "forecast": "Buy",
+     "direction": "buy",
+     "value": "35.37",
+     "timeframes": {
+      "d1": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "m30": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "w1": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "m5": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h1": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h4": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      }
+     }
+    },
+    {
+     "type": "ichimoku",
+     "forecast": "Strong Buy",
+     "direction": "buy",
+     "value": "1459.94",
+     "timeframes": {
+      "d1": {
+       "forecast": "Strong Sell",
+       "direction": "sell"
+      },
+      "m30": {
+       "forecast": "Strong Buy",
+       "direction": "buy"
+      },
+      "w1": {
+       "forecast": "Strong Sell",
+       "direction": "sell"
+      },
+      "m5": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h1": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h4": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      }
+     }
+    },
+    {
+     "type": "stoch_rsi",
+     "forecast": "Strong Buy",
+     "direction": "buy",
+     "value": "32.06",
+     "timeframes": {
+      "m30": {
+       "forecast": "Oversold",
+       "direction": "oversold"
+      },
+      "w1": {
+       "forecast": "Oversold",
+       "direction": "oversold"
+      },
+      "m5": {
+       "forecast": "Overbought",
+       "direction": "overbought"
+      },
+      "d1": {
+       "forecast": "Overbought",
+       "direction": "overbought"
+      },
+      "h1": {
+       "forecast": "Overbought",
+       "direction": "overbought"
+      },
+      "h4": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      }
+     }
+    },
+    {
+     "type": "awesome_oscillator",
+     "forecast": "Neutral",
+     "direction": "neutral",
+     "value": "1.53",
+     "timeframes": {
+      "m30": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "w1": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "m5": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h1": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "d1": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h4": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      }
+     }
+    },
+    {
+     "type": "bbp",
+     "forecast": "Overbought",
+     "direction": "overbought",
+     "value": "0.76",
+     "timeframes": {
+      "m30": {
+       "forecast": "Overbought",
+       "direction": "overbought"
+      },
+      "w1": {
+       "forecast": "Oversold",
+       "direction": "oversold"
+      },
+      "m5": {
+       "forecast": "Overbought",
+       "direction": "overbought"
+      },
+      "d1": {
+       "forecast": "Oversold",
+       "direction": "oversold"
+      },
+      "h4": {
+       "forecast": "Overbought",
+       "direction": "overbought"
+      },
+      "h1": {
+       "forecast": "Overbought",
+       "direction": "overbought"
+      }
+     }
+    },
+    {
+     "type": "macd",
+     "forecast": "Strong Buy",
+     "direction": "buy",
+     "value": "1.81",
+     "timeframes": {
+      "m30": {
+       "forecast": "Strong Buy",
+       "direction": "buy"
+      },
+      "w1": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "m5": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h1": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "d1": {
+       "forecast": "Strong Sell",
+       "direction": "sell"
+      },
+      "h4": {
+       "forecast": "Sell",
+       "direction": "sell"
+      }
+     }
+    },
+    {
+     "type": "ppo",
+     "forecast": "Strong Buy",
+     "direction": "buy",
+     "value": "0.12",
+     "timeframes": {
+      "m30": {
+       "forecast": "Strong Buy",
+       "direction": "buy"
+      },
+      "w1": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "h1": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "d1": {
+       "forecast": "Strong Sell",
+       "direction": "sell"
+      },
+      "m5": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h4": {
+       "forecast": "Strong Sell",
+       "direction": "sell"
+      }
+     }
+    },
+    {
+     "type": "rsi",
+     "forecast": "Buy",
+     "direction": "buy",
+     "value": "57.75",
+     "timeframes": {
+      "w1": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "m30": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "m5": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "d1": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "h4": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "h1": {
+       "forecast": "Buy",
+       "direction": "buy"
+      }
+     }
+    }
+   ]
+  },
+  "m30": {
+   "forecast": "Strong Buy",
+   "direction": "buy",
+   "ta": {
+    "forecast": "Buy",
+    "direction": "buy",
+    "buy": 7,
+    "sell": 3,
+    "neutral": 3
+   },
+   "ma": {
+    "forecast": "Strong Buy",
+    "direction": "buy",
+    "buy": 12,
+    "sell": 0,
+    "neutral": 0
+   },
+   "indicators": [
+    {
+     "type": "moving_average",
+     "forecast": "Strong Buy",
+     "direction": "buy",
+     "timeframes": {
+      "m5": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "w1": {
+       "forecast": "Strong Sell",
+       "direction": "sell"
+      },
+      "m15": {
+       "forecast": "Strong Buy",
+       "direction": "buy"
+      },
+      "d1": {
+       "forecast": "Strong Sell",
+       "direction": "sell"
+      },
+      "h1": {
+       "forecast": "Strong Buy",
+       "direction": "buy"
+      },
+      "h4": {
+       "forecast": "Sell",
+       "direction": "sell"
+      }
+     },
+     "values": [
+      {
+       "period": "ma5",
+       "sma": {
+        "value": "1461.28",
+        "forecast": "Buy",
+        "direction": "buy"
+       },
+       "ema": {
+        "value": "1460.64",
+        "forecast": "Buy",
+        "direction": "buy"
+       }
+      },
+      {
+       "period": "ma10",
+       "sma": {
+        "value": "1460.69",
+        "forecast": "Buy",
+        "direction": "buy"
+       },
+       "ema": {
+        "value": "1459.87",
+        "forecast": "Buy",
+        "direction": "buy"
+       }
+      },
+      {
+       "period": "ma20",
+       "sma": {
+        "value": "1457.44",
+        "forecast": "Buy",
+        "direction": "buy"
+       },
+       "ema": {
+        "value": "1457.08",
+        "forecast": "Buy",
+        "direction": "buy"
+       }
+      },
+      {
+       "period": "ma50",
+       "sma": {
+        "value": "1449.80",
+        "forecast": "Buy",
+        "direction": "buy"
+       },
+       "ema": {
+        "value": "1453.91",
+        "forecast": "Buy",
+        "direction": "buy"
+       }
+      },
+      {
+       "period": "ma100",
+       "sma": {
+        "value": "1455.77",
+        "forecast": "Buy",
+        "direction": "buy"
+       },
+       "ema": {
+        "value": "1455.23",
+        "forecast": "Buy",
+        "direction": "buy"
+       }
+      },
+      {
+       "period": "ma200",
+       "sma": {
+        "value": "1456.55",
+        "forecast": "Buy",
+        "direction": "buy"
+       },
+       "ema": {
+        "value": "1453.09",
+        "forecast": "Buy",
+        "direction": "buy"
+       }
+      }
+     ]
+    },
+    {
+     "type": "cci",
+     "forecast": "Buy",
+     "direction": "buy",
+     "value": "55.37",
+     "timeframes": {
+      "d1": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "w1": {
+       "forecast": "Oversold",
+       "direction": "oversold"
+      },
+      "m15": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "m5": {
+       "forecast": "Overbought",
+       "direction": "overbought"
+      },
+      "h1": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "h4": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      }
+     }
+    },
+    {
+     "type": "momentum",
+     "forecast": "Neutral",
+     "direction": "neutral",
+     "value": "101.00",
+     "timeframes": {
+      "d1": {
+       "forecast": "Strong Sell",
+       "direction": "sell"
+      },
+      "w1": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "m5": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "m15": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h4": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h1": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      }
+     }
+    },
+    {
+     "type": "hma",
+     "forecast": "Sell",
+     "direction": "sell",
+     "value": "1460.96",
+     "timeframes": {
+      "d1": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "w1": {
+       "forecast": "Strong Buy",
+       "direction": "buy"
+      },
+      "m5": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "m15": {
+       "forecast": "Strong Buy",
+       "direction": "buy"
+      },
+      "h4": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "h1": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      }
+     }
+    },
+    {
+     "type": "williams_r",
+     "forecast": "Neutral",
+     "direction": "neutral",
+     "value": "-48.71",
+     "timeframes": {
+      "d1": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "w1": {
+       "forecast": "Oversold",
+       "direction": "oversold"
+      },
+      "m15": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "m5": {
+       "forecast": "Overbought",
+       "direction": "overbought"
+      },
+      "h4": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h1": {
+       "forecast": "Overbought",
+       "direction": "overbought"
+      }
+     }
+    },
+    {
+     "type": "ultimate_oscillator",
+     "forecast": "Sell",
+     "direction": "sell",
+     "value": "46.62",
+     "timeframes": {
+      "d1": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "w1": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "m5": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h1": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "m15": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h4": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      }
+     }
+    },
+    {
+     "type": "adx",
+     "forecast": "Buy",
+     "direction": "buy",
+     "value": "22.75",
+     "timeframes": {
+      "d1": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "w1": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "m15": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "m5": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h1": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h4": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      }
+     }
+    },
+    {
+     "type": "ichimoku",
+     "forecast": "Strong Buy",
+     "direction": "buy",
+     "value": "1449.61",
+     "timeframes": {
+      "d1": {
+       "forecast": "Strong Sell",
+       "direction": "sell"
+      },
+      "w1": {
+       "forecast": "Strong Sell",
+       "direction": "sell"
+      },
+      "m15": {
+       "forecast": "Strong Buy",
+       "direction": "buy"
+      },
+      "m5": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h1": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h4": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      }
+     }
+    },
+    {
+     "type": "stoch_rsi",
+     "forecast": "Oversold",
+     "direction": "oversold",
+     "value": "0.00",
+     "timeframes": {
+      "w1": {
+       "forecast": "Oversold",
+       "direction": "oversold"
+      },
+      "m15": {
+       "forecast": "Strong Buy",
+       "direction": "buy"
+      },
+      "m5": {
+       "forecast": "Overbought",
+       "direction": "overbought"
+      },
+      "d1": {
+       "forecast": "Overbought",
+       "direction": "overbought"
+      },
+      "h1": {
+       "forecast": "Overbought",
+       "direction": "overbought"
+      },
+      "h4": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      }
+     }
+    },
+    {
+     "type": "awesome_oscillator",
+     "forecast": "Neutral",
+     "direction": "neutral",
+     "value": "10.21",
+     "timeframes": {
+      "w1": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "m5": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h1": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "m15": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "d1": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h4": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      }
+     }
+    },
+    {
+     "type": "bbp",
+     "forecast": "Overbought",
+     "direction": "overbought",
+     "value": "2.14",
+     "timeframes": {
+      "w1": {
+       "forecast": "Oversold",
+       "direction": "oversold"
+      },
+      "m5": {
+       "forecast": "Overbought",
+       "direction": "overbought"
+      },
+      "m15": {
+       "forecast": "Overbought",
+       "direction": "overbought"
+      },
+      "d1": {
+       "forecast": "Oversold",
+       "direction": "oversold"
+      },
+      "h4": {
+       "forecast": "Overbought",
+       "direction": "overbought"
+      },
+      "h1": {
+       "forecast": "Overbought",
+       "direction": "overbought"
+      }
+     }
+    },
+    {
+     "type": "macd",
+     "forecast": "Strong Buy",
+     "direction": "buy",
+     "value": "4.37",
+     "timeframes": {
+      "w1": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "m15": {
+       "forecast": "Strong Buy",
+       "direction": "buy"
+      },
+      "m5": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h1": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "d1": {
+       "forecast": "Strong Sell",
+       "direction": "sell"
+      },
+      "h4": {
+       "forecast": "Sell",
+       "direction": "sell"
+      }
+     }
+    },
+    {
+     "type": "ppo",
+     "forecast": "Strong Buy",
+     "direction": "buy",
+     "value": "0.25",
+     "timeframes": {
+      "w1": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "m15": {
+       "forecast": "Strong Buy",
+       "direction": "buy"
+      },
+      "h1": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "d1": {
+       "forecast": "Strong Sell",
+       "direction": "sell"
+      },
+      "m5": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h4": {
+       "forecast": "Strong Sell",
+       "direction": "sell"
+      }
+     }
+    },
+    {
+     "type": "rsi",
+     "forecast": "Buy",
+     "direction": "buy",
+     "value": "57.40",
+     "timeframes": {
+      "w1": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "m5": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "m15": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "d1": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "h4": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "h1": {
+       "forecast": "Buy",
+       "direction": "buy"
+      }
+     }
+    }
+   ]
+  },
+  "h1": {
+   "forecast": "Strong Buy",
+   "direction": "buy",
+   "ta": {
+    "forecast": "Buy",
+    "direction": "buy",
+    "buy": 5,
+    "sell": 3,
+    "neutral": 5
+   },
+   "ma": {
+    "forecast": "Strong Buy",
+    "direction": "buy",
+    "buy": 11,
+    "sell": 1,
+    "neutral": 0
+   },
+   "indicators": [
+    {
+     "type": "moving_average",
+     "forecast": "Strong Buy",
+     "direction": "buy",
+     "timeframes": {
+      "m5": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "w1": {
+       "forecast": "Strong Sell",
+       "direction": "sell"
+      },
+      "m30": {
+       "forecast": "Strong Buy",
+       "direction": "buy"
+      },
+      "m15": {
+       "forecast": "Strong Buy",
+       "direction": "buy"
+      },
+      "d1": {
+       "forecast": "Strong Sell",
+       "direction": "sell"
+      },
+      "h4": {
+       "forecast": "Sell",
+       "direction": "sell"
+      }
+     },
+     "values": [
+      {
+       "period": "ma5",
+       "sma": {
+        "value": "1460.08",
+        "forecast": "Buy",
+        "direction": "buy"
+       },
+       "ema": {
+        "value": "1459.35",
+        "forecast": "Buy",
+        "direction": "buy"
+       }
+      },
+      {
+       "period": "ma10",
+       "sma": {
+        "value": "1457.25",
+        "forecast": "Buy",
+        "direction": "buy"
+       },
+       "ema": {
+        "value": "1456.72",
+        "forecast": "Buy",
+        "direction": "buy"
+       }
+      },
+      {
+       "period": "ma20",
+       "sma": {
+        "value": "1448.71",
+        "forecast": "Buy",
+        "direction": "buy"
+       },
+       "ema": {
+        "value": "1453.80",
+        "forecast": "Buy",
+        "direction": "buy"
+       }
+      },
+      {
+       "period": "ma50",
+       "sma": {
+        "value": "1454.88",
+        "forecast": "Buy",
+        "direction": "buy"
+       },
+       "ema": {
+        "value": "1454.89",
+        "forecast": "Buy",
+        "direction": "buy"
+       }
+      },
+      {
+       "period": "ma100",
+       "sma": {
+        "value": "1456.47",
+        "forecast": "Buy",
+        "direction": "buy"
+       },
+       "ema": {
+        "value": "1458.16",
+        "forecast": "Buy",
+        "direction": "buy"
+       }
+      },
+      {
+       "period": "ma200",
+       "sma": {
+        "value": "1450.18",
+        "forecast": "Buy",
+        "direction": "buy"
+       },
+       "ema": {
+        "value": "1490.42",
+        "forecast": "Sell",
+        "direction": "sell"
+       }
+      }
+     ]
+    },
+    {
+     "type": "cci",
+     "forecast": "Buy",
+     "direction": "buy",
+     "value": "83.60",
+     "timeframes": {
+      "d1": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "m30": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "w1": {
+       "forecast": "Oversold",
+       "direction": "oversold"
+      },
+      "m15": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "m5": {
+       "forecast": "Overbought",
+       "direction": "overbought"
+      },
+      "h4": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      }
+     }
+    },
+    {
+     "type": "momentum",
+     "forecast": "Neutral",
+     "direction": "neutral",
+     "value": "100.00",
+     "timeframes": {
+      "d1": {
+       "forecast": "Strong Sell",
+       "direction": "sell"
+      },
+      "m30": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "w1": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "m5": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "m15": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h4": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      }
+     }
+    },
+    {
+     "type": "hma",
+     "forecast": "Neutral",
+     "direction": "neutral",
+     "value": "1461.61",
+     "timeframes": {
+      "d1": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "m30": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "w1": {
+       "forecast": "Strong Buy",
+       "direction": "buy"
+      },
+      "m5": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "m15": {
+       "forecast": "Strong Buy",
+       "direction": "buy"
+      },
+      "h4": {
+       "forecast": "Buy",
+       "direction": "buy"
+      }
+     }
+    },
+    {
+     "type": "williams_r",
+     "forecast": "Overbought",
+     "direction": "overbought",
+     "value": "-17.79",
+     "timeframes": {
+      "d1": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "w1": {
+       "forecast": "Oversold",
+       "direction": "oversold"
+      },
+      "m30": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "m15": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "m5": {
+       "forecast": "Overbought",
+       "direction": "overbought"
+      },
+      "h4": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      }
+     }
+    },
+    {
+     "type": "ultimate_oscillator",
+     "forecast": "Neutral",
+     "direction": "neutral",
+     "value": "44.32",
+     "timeframes": {
+      "d1": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "m30": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "w1": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "m5": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "m15": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h4": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      }
+     }
+    },
+    {
+     "type": "adx",
+     "forecast": "Neutral",
+     "direction": "neutral",
+     "value": "18.34",
+     "timeframes": {
+      "d1": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "m30": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "w1": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "m15": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "m5": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h4": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      }
+     }
+    },
+    {
+     "type": "ichimoku",
+     "forecast": "Neutral",
+     "direction": "neutral",
+     "value": "1439.61",
+     "timeframes": {
+      "d1": {
+       "forecast": "Strong Sell",
+       "direction": "sell"
+      },
+      "m30": {
+       "forecast": "Strong Buy",
+       "direction": "buy"
+      },
+      "w1": {
+       "forecast": "Strong Sell",
+       "direction": "sell"
+      },
+      "m15": {
+       "forecast": "Strong Buy",
+       "direction": "buy"
+      },
+      "m5": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h4": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      }
+     }
+    },
+    {
+     "type": "stoch_rsi",
+     "forecast": "Overbought",
+     "direction": "overbought",
+     "value": "86.96",
+     "timeframes": {
+      "m30": {
+       "forecast": "Oversold",
+       "direction": "oversold"
+      },
+      "w1": {
+       "forecast": "Oversold",
+       "direction": "oversold"
+      },
+      "m15": {
+       "forecast": "Strong Buy",
+       "direction": "buy"
+      },
+      "m5": {
+       "forecast": "Overbought",
+       "direction": "overbought"
+      },
+      "d1": {
+       "forecast": "Overbought",
+       "direction": "overbought"
+      },
+      "h4": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      }
+     }
+    },
+    {
+     "type": "awesome_oscillator",
+     "forecast": "Buy",
+     "direction": "buy",
+     "value": "10.67",
+     "timeframes": {
+      "m30": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "w1": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "m5": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "m15": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "d1": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h4": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      }
+     }
+    },
+    {
+     "type": "bbp",
+     "forecast": "Overbought",
+     "direction": "overbought",
+     "value": "5.36",
+     "timeframes": {
+      "m30": {
+       "forecast": "Overbought",
+       "direction": "overbought"
+      },
+      "w1": {
+       "forecast": "Oversold",
+       "direction": "oversold"
+      },
+      "m5": {
+       "forecast": "Overbought",
+       "direction": "overbought"
+      },
+      "m15": {
+       "forecast": "Overbought",
+       "direction": "overbought"
+      },
+      "d1": {
+       "forecast": "Oversold",
+       "direction": "oversold"
+      },
+      "h4": {
+       "forecast": "Overbought",
+       "direction": "overbought"
+      }
+     }
+    },
+    {
+     "type": "macd",
+     "forecast": "Buy",
+     "direction": "buy",
+     "value": "3.68",
+     "timeframes": {
+      "m30": {
+       "forecast": "Strong Buy",
+       "direction": "buy"
+      },
+      "w1": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "m15": {
+       "forecast": "Strong Buy",
+       "direction": "buy"
+      },
+      "m5": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "d1": {
+       "forecast": "Strong Sell",
+       "direction": "sell"
+      },
+      "h4": {
+       "forecast": "Sell",
+       "direction": "sell"
+      }
+     }
+    },
+    {
+     "type": "ppo",
+     "forecast": "Buy",
+     "direction": "buy",
+     "value": "0.16",
+     "timeframes": {
+      "m30": {
+       "forecast": "Strong Buy",
+       "direction": "buy"
+      },
+      "w1": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "m15": {
+       "forecast": "Strong Buy",
+       "direction": "buy"
+      },
+      "d1": {
+       "forecast": "Strong Sell",
+       "direction": "sell"
+      },
+      "m5": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h4": {
+       "forecast": "Strong Sell",
+       "direction": "sell"
+      }
+     }
+    },
+    {
+     "type": "rsi",
+     "forecast": "Buy",
+     "direction": "buy",
+     "value": "55.20",
+     "timeframes": {
+      "w1": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "m30": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "m5": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "m15": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "d1": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "h4": {
+       "forecast": "Sell",
+       "direction": "sell"
+      }
+     }
+    }
+   ]
+  },
+  "h4": {
+   "forecast": "Sell",
+   "direction": "sell",
+   "ta": {
+    "forecast": "Sell",
+    "direction": "sell",
+    "buy": 1,
+    "sell": 4,
+    "neutral": 8
+   },
+   "ma": {
+    "forecast": "Neutral",
+    "direction": "neutral",
+    "buy": 6,
+    "sell": 6,
+    "neutral": 0
+   },
+   "indicators": [
+    {
+     "type": "moving_average",
+     "forecast": "Neutral",
+     "direction": "neutral",
+     "timeframes": {
+      "m5": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "w1": {
+       "forecast": "Strong Sell",
+       "direction": "sell"
+      },
+      "m30": {
+       "forecast": "Strong Buy",
+       "direction": "buy"
+      },
+      "m15": {
+       "forecast": "Strong Buy",
+       "direction": "buy"
+      },
+      "d1": {
+       "forecast": "Strong Sell",
+       "direction": "sell"
+      },
+      "h1": {
+       "forecast": "Strong Buy",
+       "direction": "buy"
+      }
+     },
+     "values": [
+      {
+       "period": "ma5",
+       "sma": {
+        "value": "1449.66",
+        "forecast": "Buy",
+        "direction": "buy"
+       },
+       "ema": {
+        "value": "1453.73",
+        "forecast": "Buy",
+        "direction": "buy"
+       }
+      },
+      {
+       "period": "ma10",
+       "sma": {
+        "value": "1451.23",
+        "forecast": "Buy",
+        "direction": "buy"
+       },
+       "ema": {
+        "value": "1454.24",
+        "forecast": "Buy",
+        "direction": "buy"
+       }
+      },
+      {
+       "period": "ma20",
+       "sma": {
+        "value": "1461.92",
+        "forecast": "Sell",
+        "direction": "sell"
+       },
+       "ema": {
+        "value": "1456.32",
+        "forecast": "Buy",
+        "direction": "buy"
+       }
+      },
+      {
+       "period": "ma50",
+       "sma": {
+        "value": "1450.29",
+        "forecast": "Buy",
+        "direction": "buy"
+       },
+       "ema": {
+        "value": "1481.12",
+        "forecast": "Sell",
+        "direction": "sell"
+       }
+      },
+      {
+       "period": "ma100",
+       "sma": {
+        "value": "1557.60",
+        "forecast": "Sell",
+        "direction": "sell"
+       },
+       "ema": {
+        "value": "1552.14",
+        "forecast": "Sell",
+        "direction": "sell"
+       }
+      },
+      {
+       "period": "ma200",
+       "sma": {
+        "value": "1699.17",
+        "forecast": "Sell",
+        "direction": "sell"
+       },
+       "ema": {
+        "value": "1728.92",
+        "forecast": "Sell",
+        "direction": "sell"
+       }
+      }
+     ]
+    },
+    {
+     "type": "cci",
+     "forecast": "Neutral",
+     "direction": "neutral",
+     "value": "-4.48",
+     "timeframes": {
+      "d1": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "m30": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "w1": {
+       "forecast": "Oversold",
+       "direction": "oversold"
+      },
+      "m15": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "m5": {
+       "forecast": "Overbought",
+       "direction": "overbought"
+      },
+      "h1": {
+       "forecast": "Buy",
+       "direction": "buy"
+      }
+     }
+    },
+    {
+     "type": "momentum",
+     "forecast": "Neutral",
+     "direction": "neutral",
+     "value": "102.00",
+     "timeframes": {
+      "d1": {
+       "forecast": "Strong Sell",
+       "direction": "sell"
+      },
+      "m30": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "w1": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "m5": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "m15": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h1": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      }
+     }
+    },
+    {
+     "type": "hma",
+     "forecast": "Buy",
+     "direction": "buy",
+     "value": "1454.60",
+     "timeframes": {
+      "d1": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "m30": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "w1": {
+       "forecast": "Strong Buy",
+       "direction": "buy"
+      },
+      "m5": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "m15": {
+       "forecast": "Strong Buy",
+       "direction": "buy"
+      },
+      "h1": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      }
+     }
+    },
+    {
+     "type": "williams_r",
+     "forecast": "Neutral",
+     "direction": "neutral",
+     "value": "-52.17",
+     "timeframes": {
+      "d1": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "w1": {
+       "forecast": "Oversold",
+       "direction": "oversold"
+      },
+      "m30": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "m15": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "m5": {
+       "forecast": "Overbought",
+       "direction": "overbought"
+      },
+      "h1": {
+       "forecast": "Overbought",
+       "direction": "overbought"
+      }
+     }
+    },
+    {
+     "type": "ultimate_oscillator",
+     "forecast": "Neutral",
+     "direction": "neutral",
+     "value": "53.38",
+     "timeframes": {
+      "d1": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "m30": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "w1": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "m5": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h1": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "m15": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      }
+     }
+    },
+    {
+     "type": "adx",
+     "forecast": "Neutral",
+     "direction": "neutral",
+     "value": "15.23",
+     "timeframes": {
+      "d1": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "m30": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "w1": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "m15": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "m5": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h1": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      }
+     }
+    },
+    {
+     "type": "ichimoku",
+     "forecast": "Neutral",
+     "direction": "neutral",
+     "value": "1472.20",
+     "timeframes": {
+      "d1": {
+       "forecast": "Strong Sell",
+       "direction": "sell"
+      },
+      "m30": {
+       "forecast": "Strong Buy",
+       "direction": "buy"
+      },
+      "w1": {
+       "forecast": "Strong Sell",
+       "direction": "sell"
+      },
+      "m15": {
+       "forecast": "Strong Buy",
+       "direction": "buy"
+      },
+      "m5": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h1": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      }
+     }
+    },
+    {
+     "type": "stoch_rsi",
+     "forecast": "Neutral",
+     "direction": "neutral",
+     "value": "72.23",
+     "timeframes": {
+      "m30": {
+       "forecast": "Oversold",
+       "direction": "oversold"
+      },
+      "w1": {
+       "forecast": "Oversold",
+       "direction": "oversold"
+      },
+      "m15": {
+       "forecast": "Strong Buy",
+       "direction": "buy"
+      },
+      "m5": {
+       "forecast": "Overbought",
+       "direction": "overbought"
+      },
+      "d1": {
+       "forecast": "Overbought",
+       "direction": "overbought"
+      },
+      "h1": {
+       "forecast": "Overbought",
+       "direction": "overbought"
+      }
+     }
+    },
+    {
+     "type": "awesome_oscillator",
+     "forecast": "Neutral",
+     "direction": "neutral",
+     "value": "-9.22",
+     "timeframes": {
+      "m30": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "w1": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "m5": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h1": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "m15": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "d1": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      }
+     }
+    },
+    {
+     "type": "bbp",
+     "forecast": "Overbought",
+     "direction": "overbought",
+     "value": "6.34",
+     "timeframes": {
+      "m30": {
+       "forecast": "Overbought",
+       "direction": "overbought"
+      },
+      "w1": {
+       "forecast": "Oversold",
+       "direction": "oversold"
+      },
+      "m5": {
+       "forecast": "Overbought",
+       "direction": "overbought"
+      },
+      "m15": {
+       "forecast": "Overbought",
+       "direction": "overbought"
+      },
+      "d1": {
+       "forecast": "Oversold",
+       "direction": "oversold"
+      },
+      "h1": {
+       "forecast": "Overbought",
+       "direction": "overbought"
+      }
+     }
+    },
+    {
+     "type": "macd",
+     "forecast": "Sell",
+     "direction": "sell",
+     "value": "-4.63",
+     "timeframes": {
+      "m30": {
+       "forecast": "Strong Buy",
+       "direction": "buy"
+      },
+      "w1": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "m15": {
+       "forecast": "Strong Buy",
+       "direction": "buy"
+      },
+      "m5": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h1": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "d1": {
+       "forecast": "Strong Sell",
+       "direction": "sell"
+      }
+     }
+    },
+    {
+     "type": "ppo",
+     "forecast": "Strong Sell",
+     "direction": "sell",
+     "value": "-0.26",
+     "timeframes": {
+      "m30": {
+       "forecast": "Strong Buy",
+       "direction": "buy"
+      },
+      "w1": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "m15": {
+       "forecast": "Strong Buy",
+       "direction": "buy"
+      },
+      "h1": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "d1": {
+       "forecast": "Strong Sell",
+       "direction": "sell"
+      },
+      "m5": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      }
+     }
+    },
+    {
+     "type": "rsi",
+     "forecast": "Sell",
+     "direction": "sell",
+     "value": "49.98",
+     "timeframes": {
+      "w1": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "m30": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "m5": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "m15": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "d1": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "h1": {
+       "forecast": "Buy",
+       "direction": "buy"
+      }
+     }
+    }
+   ]
+  },
+  "d1": {
+   "forecast": "Strong Sell",
+   "direction": "sell",
+   "ta": {
+    "forecast": "Strong Sell",
+    "direction": "sell",
+    "buy": 2,
+    "sell": 9,
+    "neutral": 2
+   },
+   "ma": {
+    "forecast": "Strong Sell",
+    "direction": "sell",
+    "buy": 0,
+    "sell": 12,
+    "neutral": 0
+   },
+   "indicators": [
+    {
+     "type": "moving_average",
+     "forecast": "Strong Sell",
+     "direction": "sell",
+     "timeframes": {
+      "m5": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "w1": {
+       "forecast": "Strong Sell",
+       "direction": "sell"
+      },
+      "m30": {
+       "forecast": "Strong Buy",
+       "direction": "buy"
+      },
+      "m15": {
+       "forecast": "Strong Buy",
+       "direction": "buy"
+      },
+      "h1": {
+       "forecast": "Strong Buy",
+       "direction": "buy"
+      },
+      "h4": {
+       "forecast": "Sell",
+       "direction": "sell"
+      }
+     },
+     "values": [
+      {
+       "period": "ma5",
+       "sma": {
+        "value": "1455.35",
+        "forecast": "Sell",
+        "direction": "sell"
+       },
+       "ema": {
+        "value": "1457.21",
+        "forecast": "Sell",
+        "direction": "sell"
+       }
+      },
+      {
+       "period": "ma10",
+       "sma": {
+        "value": "1471.45",
+        "forecast": "Sell",
+        "direction": "sell"
+       },
+       "ema": {
+        "value": "1488.32",
+        "forecast": "Sell",
+        "direction": "sell"
+       }
+      },
+      {
+       "period": "ma20",
+       "sma": {
+        "value": "1575.36",
+        "forecast": "Sell",
+        "direction": "sell"
+       },
+       "ema": {
+        "value": "1577.67",
+        "forecast": "Sell",
+        "direction": "sell"
+       }
+      },
+      {
+       "period": "ma50",
+       "sma": {
+        "value": "1894.65",
+        "forecast": "Sell",
+        "direction": "sell"
+       },
+       "ema": {
+        "value": "1826.96",
+        "forecast": "Sell",
+        "direction": "sell"
+       }
+      },
+      {
+       "period": "ma100",
+       "sma": {
+        "value": "2223.36",
+        "forecast": "Sell",
+        "direction": "sell"
+       },
+       "ema": {
+        "value": "2008.15",
+        "forecast": "Sell",
+        "direction": "sell"
+       }
+      },
+      {
+       "period": "ma200",
+       "sma": {
+        "value": "2063.37",
+        "forecast": "Sell",
+        "direction": "sell"
+       },
+       "ema": {
+        "value": "2082.67",
+        "forecast": "Sell",
+        "direction": "sell"
+       }
+      }
+     ]
+    },
+    {
+     "type": "cci",
+     "forecast": "Sell",
+     "direction": "sell",
+     "value": "-79.23",
+     "timeframes": {
+      "m30": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "w1": {
+       "forecast": "Oversold",
+       "direction": "oversold"
+      },
+      "m15": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "m5": {
+       "forecast": "Overbought",
+       "direction": "overbought"
+      },
+      "h1": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "h4": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      }
+     }
+    },
+    {
+     "type": "momentum",
+     "forecast": "Strong Sell",
+     "direction": "sell",
+     "value": "86.00",
+     "timeframes": {
+      "m30": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "w1": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "m5": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "m15": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h4": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h1": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      }
+     }
+    },
+    {
+     "type": "hma",
+     "forecast": "Sell",
+     "direction": "sell",
+     "value": "1469.56",
+     "timeframes": {
+      "m30": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "w1": {
+       "forecast": "Strong Buy",
+       "direction": "buy"
+      },
+      "m5": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "m15": {
+       "forecast": "Strong Buy",
+       "direction": "buy"
+      },
+      "h4": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "h1": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      }
+     }
+    },
+    {
+     "type": "williams_r",
+     "forecast": "Neutral",
+     "direction": "neutral",
+     "value": "-58.18",
+     "timeframes": {
+      "w1": {
+       "forecast": "Oversold",
+       "direction": "oversold"
+      },
+      "m30": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "m15": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "m5": {
+       "forecast": "Overbought",
+       "direction": "overbought"
+      },
+      "h4": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h1": {
+       "forecast": "Overbought",
+       "direction": "overbought"
+      }
+     }
+    },
+    {
+     "type": "ultimate_oscillator",
+     "forecast": "Buy",
+     "direction": "buy",
+     "value": "50.54",
+     "timeframes": {
+      "m30": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "w1": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "m5": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h1": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "m15": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h4": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      }
+     }
+    },
+    {
+     "type": "adx",
+     "forecast": "Sell",
+     "direction": "sell",
+     "value": "45.31",
+     "timeframes": {
+      "m30": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "w1": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "m15": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "m5": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h1": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h4": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      }
+     }
+    },
+    {
+     "type": "ichimoku",
+     "forecast": "Strong Sell",
+     "direction": "sell",
+     "value": "1555.05",
+     "timeframes": {
+      "m30": {
+       "forecast": "Strong Buy",
+       "direction": "buy"
+      },
+      "w1": {
+       "forecast": "Strong Sell",
+       "direction": "sell"
+      },
+      "m15": {
+       "forecast": "Strong Buy",
+       "direction": "buy"
+      },
+      "m5": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h1": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h4": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      }
+     }
+    },
+    {
+     "type": "stoch_rsi",
+     "forecast": "Overbought",
+     "direction": "overbought",
+     "value": "83.66",
+     "timeframes": {
+      "m30": {
+       "forecast": "Oversold",
+       "direction": "oversold"
+      },
+      "w1": {
+       "forecast": "Oversold",
+       "direction": "oversold"
+      },
+      "m15": {
+       "forecast": "Strong Buy",
+       "direction": "buy"
+      },
+      "m5": {
+       "forecast": "Overbought",
+       "direction": "overbought"
+      },
+      "h1": {
+       "forecast": "Overbought",
+       "direction": "overbought"
+      },
+      "h4": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      }
+     }
+    },
+    {
+     "type": "awesome_oscillator",
+     "forecast": "Neutral",
+     "direction": "neutral",
+     "value": "-249.73",
+     "timeframes": {
+      "m30": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "w1": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "m5": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h1": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "m15": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h4": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      }
+     }
+    },
+    {
+     "type": "bbp",
+     "forecast": "Oversold",
+     "direction": "oversold",
+     "value": "-45.79",
+     "timeframes": {
+      "m30": {
+       "forecast": "Overbought",
+       "direction": "overbought"
+      },
+      "w1": {
+       "forecast": "Oversold",
+       "direction": "oversold"
+      },
+      "m5": {
+       "forecast": "Overbought",
+       "direction": "overbought"
+      },
+      "m15": {
+       "forecast": "Overbought",
+       "direction": "overbought"
+      },
+      "h4": {
+       "forecast": "Overbought",
+       "direction": "overbought"
+      },
+      "h1": {
+       "forecast": "Overbought",
+       "direction": "overbought"
+      }
+     }
+    },
+    {
+     "type": "macd",
+     "forecast": "Strong Sell",
+     "direction": "sell",
+     "value": "-154.05",
+     "timeframes": {
+      "m30": {
+       "forecast": "Strong Buy",
+       "direction": "buy"
+      },
+      "w1": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "m15": {
+       "forecast": "Strong Buy",
+       "direction": "buy"
+      },
+      "m5": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h1": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "h4": {
+       "forecast": "Sell",
+       "direction": "sell"
+      }
+     }
+    },
+    {
+     "type": "ppo",
+     "forecast": "Strong Sell",
+     "direction": "sell",
+     "value": "-7.96",
+     "timeframes": {
+      "m30": {
+       "forecast": "Strong Buy",
+       "direction": "buy"
+      },
+      "w1": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "m15": {
+       "forecast": "Strong Buy",
+       "direction": "buy"
+      },
+      "h1": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "m5": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h4": {
+       "forecast": "Strong Sell",
+       "direction": "sell"
+      }
+     }
+    },
+    {
+     "type": "rsi",
+     "forecast": "Sell",
+     "direction": "sell",
+     "value": "33.32",
+     "timeframes": {
+      "w1": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "m30": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "m5": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "m15": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "h4": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "h1": {
+       "forecast": "Buy",
+       "direction": "buy"
+      }
+     }
+    }
+   ]
+  },
+  "w1": {
+   "forecast": "Strong Sell",
+   "direction": "sell",
+   "ta": {
+    "forecast": "Sell",
+    "direction": "sell",
+    "buy": 5,
+    "sell": 7,
+    "neutral": 1
+   },
+   "ma": {
+    "forecast": "Strong Sell",
+    "direction": "sell",
+    "buy": 0,
+    "sell": 12,
+    "neutral": 0
+   },
+   "indicators": [
+    {
+     "type": "moving_average",
+     "forecast": "Strong Sell",
+     "direction": "sell",
+     "timeframes": {
+      "m5": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "m30": {
+       "forecast": "Strong Buy",
+       "direction": "buy"
+      },
+      "m15": {
+       "forecast": "Strong Buy",
+       "direction": "buy"
+      },
+      "d1": {
+       "forecast": "Strong Sell",
+       "direction": "sell"
+      },
+      "h1": {
+       "forecast": "Strong Buy",
+       "direction": "buy"
+      },
+      "h4": {
+       "forecast": "Sell",
+       "direction": "sell"
+      }
+     },
+     "values": [
+      {
+       "period": "ma5",
+       "sma": {
+        "value": "1621.63",
+        "forecast": "Sell",
+        "direction": "sell"
+       },
+       "ema": {
+        "value": "1645.30",
+        "forecast": "Sell",
+        "direction": "sell"
+       }
+      },
+      {
+       "period": "ma10",
+       "sma": {
+        "value": "1978.80",
+        "forecast": "Sell",
+        "direction": "sell"
+       },
+       "ema": {
+        "value": "1861.38",
+        "forecast": "Sell",
+        "direction": "sell"
+       }
+      },
+      {
+       "period": "ma20",
+       "sma": {
+        "value": "2169.64",
+        "forecast": "Sell",
+        "direction": "sell"
+       },
+       "ema": {
+        "value": "2025.77",
+        "forecast": "Sell",
+        "direction": "sell"
+       }
+      },
+      {
+       "period": "ma50",
+       "sma": {
+        "value": "2162.41",
+        "forecast": "Sell",
+        "direction": "sell"
+       },
+       "ema": {
+        "value": "2257.36",
+        "forecast": "Sell",
+        "direction": "sell"
+       }
+      },
+      {
+       "period": "ma100",
+       "sma": {
+        "value": "2613.63",
+        "forecast": "Sell",
+        "direction": "sell"
+       },
+       "ema": {
+        "value": "2462.36",
+        "forecast": "Sell",
+        "direction": "sell"
+       }
+      },
+      {
+       "period": "ma200",
+       "sma": {
+        "value": "2558.70",
+        "forecast": "Sell",
+        "direction": "sell"
+       },
+       "ema": {
+        "value": "2497.75",
+        "forecast": "Sell",
+        "direction": "sell"
+       }
+      }
+     ]
+    },
+    {
+     "type": "cci",
+     "forecast": "Oversold",
+     "direction": "oversold",
+     "value": "-135.20",
+     "timeframes": {
+      "d1": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "m30": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "m15": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "m5": {
+       "forecast": "Overbought",
+       "direction": "overbought"
+      },
+      "h1": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "h4": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      }
+     }
+    },
+    {
+     "type": "momentum",
+     "forecast": "Sell",
+     "direction": "sell",
+     "value": "75.00",
+     "timeframes": {
+      "d1": {
+       "forecast": "Strong Sell",
+       "direction": "sell"
+      },
+      "m30": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "m5": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "m15": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h4": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h1": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      }
+     }
+    },
+    {
+     "type": "hma",
+     "forecast": "Strong Buy",
+     "direction": "buy",
+     "value": "1350.72",
+     "timeframes": {
+      "d1": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "m30": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "m5": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "m15": {
+       "forecast": "Strong Buy",
+       "direction": "buy"
+      },
+      "h4": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "h1": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      }
+     }
+    },
+    {
+     "type": "williams_r",
+     "forecast": "Oversold",
+     "direction": "oversold",
+     "value": "-85.49",
+     "timeframes": {
+      "d1": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "m30": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "m15": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "m5": {
+       "forecast": "Overbought",
+       "direction": "overbought"
+      },
+      "h4": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h1": {
+       "forecast": "Overbought",
+       "direction": "overbought"
+      }
+     }
+    },
+    {
+     "type": "ultimate_oscillator",
+     "forecast": "Neutral",
+     "direction": "neutral",
+     "value": "37.05",
+     "timeframes": {
+      "d1": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "m30": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "m5": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h1": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "m15": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h4": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      }
+     }
+    },
+    {
+     "type": "adx",
+     "forecast": "Sell",
+     "direction": "sell",
+     "value": "27.13",
+     "timeframes": {
+      "d1": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "m30": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "m15": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "m5": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h1": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h4": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      }
+     }
+    },
+    {
+     "type": "ichimoku",
+     "forecast": "Strong Sell",
+     "direction": "sell",
+     "value": "1991.35",
+     "timeframes": {
+      "d1": {
+       "forecast": "Strong Sell",
+       "direction": "sell"
+      },
+      "m30": {
+       "forecast": "Strong Buy",
+       "direction": "buy"
+      },
+      "m15": {
+       "forecast": "Strong Buy",
+       "direction": "buy"
+      },
+      "m5": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h1": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h4": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      }
+     }
+    },
+    {
+     "type": "stoch_rsi",
+     "forecast": "Oversold",
+     "direction": "oversold",
+     "value": "3.31",
+     "timeframes": {
+      "m30": {
+       "forecast": "Oversold",
+       "direction": "oversold"
+      },
+      "m15": {
+       "forecast": "Strong Buy",
+       "direction": "buy"
+      },
+      "m5": {
+       "forecast": "Overbought",
+       "direction": "overbought"
+      },
+      "d1": {
+       "forecast": "Overbought",
+       "direction": "overbought"
+      },
+      "h1": {
+       "forecast": "Overbought",
+       "direction": "overbought"
+      },
+      "h4": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      }
+     }
+    },
+    {
+     "type": "awesome_oscillator",
+     "forecast": "Sell",
+     "direction": "sell",
+     "value": "-431.55",
+     "timeframes": {
+      "m30": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "m5": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h1": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "m15": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "d1": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h4": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      }
+     }
+    },
+    {
+     "type": "bbp",
+     "forecast": "Oversold",
+     "direction": "oversold",
+     "value": "-391.62",
+     "timeframes": {
+      "m30": {
+       "forecast": "Overbought",
+       "direction": "overbought"
+      },
+      "m5": {
+       "forecast": "Overbought",
+       "direction": "overbought"
+      },
+      "m15": {
+       "forecast": "Overbought",
+       "direction": "overbought"
+      },
+      "d1": {
+       "forecast": "Oversold",
+       "direction": "oversold"
+      },
+      "h4": {
+       "forecast": "Overbought",
+       "direction": "overbought"
+      },
+      "h1": {
+       "forecast": "Overbought",
+       "direction": "overbought"
+      }
+     }
+    },
+    {
+     "type": "macd",
+     "forecast": "Sell",
+     "direction": "sell",
+     "value": "-249.15",
+     "timeframes": {
+      "m30": {
+       "forecast": "Strong Buy",
+       "direction": "buy"
+      },
+      "m15": {
+       "forecast": "Strong Buy",
+       "direction": "buy"
+      },
+      "m5": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h1": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "d1": {
+       "forecast": "Strong Sell",
+       "direction": "sell"
+      },
+      "h4": {
+       "forecast": "Sell",
+       "direction": "sell"
+      }
+     }
+    },
+    {
+     "type": "ppo",
+     "forecast": "Sell",
+     "direction": "sell",
+     "value": "-7.96",
+     "timeframes": {
+      "m30": {
+       "forecast": "Strong Buy",
+       "direction": "buy"
+      },
+      "m15": {
+       "forecast": "Strong Buy",
+       "direction": "buy"
+      },
+      "h1": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "d1": {
+       "forecast": "Strong Sell",
+       "direction": "sell"
+      },
+      "m5": {
+       "forecast": "Neutral",
+       "direction": "neutral"
+      },
+      "h4": {
+       "forecast": "Strong Sell",
+       "direction": "sell"
+      }
+     }
+    },
+    {
+     "type": "rsi",
+     "forecast": "Sell",
+     "direction": "sell",
+     "value": "30.47",
+     "timeframes": {
+      "m30": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "m5": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "m15": {
+       "forecast": "Buy",
+       "direction": "buy"
+      },
+      "d1": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "h4": {
+       "forecast": "Sell",
+       "direction": "sell"
+      },
+      "h1": {
+       "forecast": "Buy",
+       "direction": "buy"
+      }
+     }
+    }
+   ]
+  }
+ }
+}
