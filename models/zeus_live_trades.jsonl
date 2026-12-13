@@ -4996,3 +4996,4 @@
 {"event": "order_cancel", "symbol": "BTC-USDT", "order_id": "2132083979431010304", "type": "STOP", "reason": "already_exists_retry", "path": "move_stop", "ts": 1797170564.514541, "environment": "VST"}
 {"event": "partial_fill", "symbol": "BTC-USDT", "side": "long", "qty": "0.35765903", "exch_qty": "0.3436", "plan_qty": "0.70125903", "price": null, "ts": 1797170565.0702958, "source": "be_catchup_qty_gap"}
 {"event": "leverage_reconcile", "symbol": "BTC-USDT", "side": "long", "old_leverage": 5, "exchange_leverage": 6, "source": "bingx_position", "signal_id": "zeus_channel_boundary|BTC-USDT|long|1797148800000", "ts": 1797171129.7212725, "environment": "VST"}
+{"event": "order_cancel", "symbol": "BTC-USDT", "order_id": "2132113998647746560", "type": "STOP", "reason": "already_exists_retry", "path": "move_stop", "ts": 1797174162.6675146, "environment": "VST"}
