@@ -48,7 +48,26 @@
       "peak_high": "61.876",
       "be_earned": true,
       "current_regime": "RANGE"
+    },
+    "BTC-USDT|long": {
+      "symbol": "BTC-USDT",
+      "side": "long",
+      "qty": "1.04782701",
+      "stop": "47240.622",
+      "tp": "47932.53010",
+      "entry": "47715.3",
+      "leverage": 6,
+      "pending_verify": false,
+      "signal_id": "zeus_channel_boundary|BTC-USDT|long|1797177600000",
+      "ts": 1797199946.4065037,
+      "be_moved": false,
+      "initial_stop": "47240.622",
+      "tp_frac": "0.3",
+      "opened_at_ms": 1797199946406,
+      "plan_qty": "1.04782701",
+      "qty_ratio": 1.0,
+      "tp1": "47932.53010"
     }
   },
-  "ts": 1797199376.2579637
+  "ts": 1797199946.4065328
 }
