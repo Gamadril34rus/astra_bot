@@ -25,7 +25,26 @@
       "be_earned": true,
       "migrate_stop_v1": true,
       "current_regime": "RANGE"
+    },
+    "BTC-USDT|long": {
+      "symbol": "BTC-USDT",
+      "side": "long",
+      "qty": "0.70125903",
+      "stop": "47124.098999999995",
+      "tp": "47814.30045000000225",
+      "entry": "47599.6",
+      "leverage": 6,
+      "pending_verify": false,
+      "signal_id": "zeus_channel_boundary|BTC-USDT|long|1797148800000",
+      "ts": 1797163408.0813134,
+      "be_moved": false,
+      "initial_stop": "47124.098999999995",
+      "tp_frac": "0.3",
+      "opened_at_ms": 1797163408081,
+      "plan_qty": "0.70125903",
+      "qty_ratio": 1.0,
+      "tp1": "47814.30045000000225"
     }
   },
-  "ts": 1797162744.220153
+  "ts": 1797163408.0813344
 }
