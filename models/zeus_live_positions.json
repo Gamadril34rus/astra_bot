@@ -29,7 +29,7 @@
     "BTC-USDT|long": {
       "symbol": "BTC-USDT",
       "side": "long",
-      "qty": 0.4908,
+      "qty": "0.34356000",
       "stop": "47124.098999999995",
       "tp": "48312.8515000000075",
       "entry": "47599.6",
@@ -47,12 +47,14 @@
       "initial_stop_v1": true,
       "tp_parity_v1": true,
       "early_tp1": true,
-      "peak_high": "47765.6",
+      "peak_high": "47910.8",
       "be_earned": true,
       "current_regime": "RANGE",
       "runner_tp_rr": 1.5,
-      "runner_tp_healed_v1": true
+      "runner_tp_healed_v1": true,
+      "early_scaled": true,
+      "early_tp_repair_v1": true
     }
   },
-  "ts": 1797168774.7591739
+  "ts": 1797169337.2769866
 }
