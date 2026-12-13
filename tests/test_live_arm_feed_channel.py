@@ -400,3 +400,16 @@ def test_zone_scan_failure_invalidates_previous_cache(monkeypatch):
     assert symbol not in feed._ZONE_CACHE
     assert symbol not in feed._ZONE_SHADOW_CACHE
     assert symbol not in feed._ZONE_PROFILE_META
+
+
+def test_multi_top_1h_fallback_is_opt_in(monkeypatch):
+    import astra_bot.decision.live_arm_feed as feed
+
+    monkeypatch.delenv("ZEUS_MULTI_TOP_1H_FALLBACK", raising=False)
+    assert feed._allow_multi_top_1h_fallback() is False
+
+    monkeypatch.setenv("ZEUS_MULTI_TOP_1H_FALLBACK", "1")
+    assert feed._allow_multi_top_1h_fallback() is True
+
+    monkeypatch.setenv("ZEUS_MULTI_TOP_1H_FALLBACK", "false")
+    assert feed._allow_multi_top_1h_fallback() is False

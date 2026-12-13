@@ -17,6 +17,7 @@ from astra_bot.strategies.zeus_channel_boundary import (
     ZeusChannelBoundaryConfig,
     ZeusChannelBoundaryStrategy,
 )
+from astra_bot.strategies.zeus_channel_structure import detect_alternating_channel
 from astra_bot.strategies.zeus_multi_top_breakdown import (
     detect_breakdown_from_ohlc,
     series_from_candles,
@@ -141,6 +142,40 @@ async def fetch_candles(
 
 def _channel_strategy() -> ZeusChannelBoundaryStrategy:
     return ZeusChannelBoundaryStrategy(paper_channel_config())
+
+
+def _journal_channel_structure_shadow(
+    symbol: str, candles: list[Any], bar_ts: int,
+) -> None:
+    """Record alternate channel geometry without affecting entry decisions."""
+    try:
+        from astra_bot.decision.live_arm_wiring import append_journal
+
+        structure = detect_alternating_channel(candles).as_dict()
+        append_journal(
+            {
+                "event": "channel_structure_shadow",
+                "symbol": symbol,
+                "bar_ts": int(bar_ts),
+                "timeframe": "4h",
+                **structure,
+                "ts": time.time(),
+            }
+        )
+    except Exception as exc:
+        logger.warning(
+            "arm feed: %s channel structure shadow failed: %s",
+            symbol,
+            type(exc).__name__,
+        )
+
+
+def _allow_multi_top_1h_fallback() -> bool:
+    """Keep the lower-timeframe multi-top fallback opt-in until validated."""
+    import os
+
+    value = (os.environ.get("ZEUS_MULTI_TOP_1H_FALLBACK") or "0").strip().lower()
+    return value in {"1", "true", "yes", "on"}
 
 
 def _candle_value(row: Any, key: str) -> float:
@@ -575,6 +610,7 @@ async def scan_symbol(
     if bar_ts <= 0:
         logger.warning("arm feed: %s closed bar/live price missing - skip", symbol)
         return None
+    _journal_channel_structure_shadow(symbol, closed_series, bar_ts)
     try:
         sig = await strat.evaluate(symbol, closed_series, current_price=live_price)
     except Exception as exc:
@@ -661,7 +697,7 @@ async def scan_symbol(
             )
     except Exception as exc:
         logger.warning("arm feed: %s breakdown 4h failed: %s", symbol, type(exc).__name__)
-    if br is None:
+    if br is None and _allow_multi_top_1h_fallback():
         try:
             c1h = await fetch_candles(client, symbol, timeframe="1h", limit=120)
             if c1h and len(c1h) >= 30:
@@ -677,6 +713,11 @@ async def scan_symbol(
                         bar_ts = int(getattr(closed_1h[-1], "open_time", 0) or bar_ts)
         except Exception as exc:
             logger.warning("arm feed: %s breakdown 1h failed: %s", symbol, type(exc).__name__)
+    elif br is None:
+        logger.info(
+            "arm feed: %s multi-top 1h fallback disabled; awaiting 4h setup",
+            symbol,
+        )
     if br is None:
         logger.info(
             "arm feed fallback diagnostic: symbol=%s channel_reject=%s "
