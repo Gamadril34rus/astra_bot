@@ -1,0 +1,310 @@
+name: TU indicator archive replay (research)
+
+on:
+  push:
+    branches:
+      - research/tu-indicator-reconstruction
+    paths:
+      - ".github/workflows/tu-indicator-replay.yml"
+      - "data/bingx_usdm/*.csv"
+      - "data/bingx_usdm/manifest.json"
+      - "scripts/replay_tu_indicator_archive.py"
+      - "scripts/derive_bingx_usdm_timeframes.py"
+      - "scripts/replay_tu_indicator_history.py"
+      - "astra_bot/research/tu_indicator_reconstruction.py"
+      - "astra_bot/research/tu_indicator_history.py"
+      - "scripts/replay_tu_indicator_history.py"
+      - "tests/test_tu_indicator_history.py"
+  workflow_dispatch:
+    inputs:
+      timeframes:
+        description: "Optional comma-separated archived BingX timeframes; blank auto-adds native 5m when all five archives exist"
+        type: string
+        default: ""
+        required: false
+      archive_artifact_id:
+        description: "GitHub Actions artifact ID containing data/bingx_usdm candle CSVs"
+        type: string
+        default: "13881448651"
+        required: true
+  workflow_call:
+    inputs:
+      timeframes:
+        description: "Optional comma-separated archived BingX timeframes; blank auto-adds native 5m when all five archives exist"
+        type: string
+        default: ""
+        required: false
+      archive_artifact_id:
+        description: "Fallback GitHub Actions artifact ID containing data/bingx_usdm candle CSVs"
+        type: string
+        default: "13881448651"
+        required: false
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.ref }}
+      - uses: actions/setup-python@0b93645e9fea7318ecaed2b359559ac225c90a2b
+        with:
+          python-version: "3.11"
+      - name: Install indicator dependencies only
+        run: |
+          python -m pip install --upgrade pip
+          pip install 'numpy>=2.4.6,<3' 'pandas>=3.1.0'
+      - name: Test vectorized historical indicator replay
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+        run: |
+          set -euo pipefail
+          pip install pytest
+          python -m pytest --noconftest -q tests/test_tu_indicator_history.py
+      - name: Select committed BingX archive or download pinned artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARCHIVE_ARTIFACT_ID: ${{ inputs.archive_artifact_id || '13881448651' }}
+          REQUESTED_TIMEFRAMES_INPUT: ${{ inputs.timeframes || '' }}
+        run: |
+          set -euo pipefail
+          archive_dir="data/bingx_usdm"
+          use_committed=false
+          if [[ -f "$archive_dir/manifest.json" ]]; then
+            use_committed=true
+            for symbol in BTCUSDT ETHUSDT SOLUSDT HYPEUSDT INJUSDT; do
+              if [[ ! -f "$archive_dir/${symbol}_15m.csv" ]]; then
+                use_committed=false
+                break
+              fi
+            done
+          fi
+          if [[ "$use_committed" == "true" ]]; then
+            echo "Using complete BingX candle archive committed on $GITHUB_REF"
+          else
+            [[ "$ARCHIVE_ARTIFACT_ID" =~ ^[0-9]+$ ]]
+            archive_zip="$RUNNER_TEMP/bingx-candles.zip"
+            curl --fail --location --retry 3 \
+              -H "Authorization: Bearer $GH_TOKEN" \
+              -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/$ARCHIVE_ARTIFACT_ID/zip" \
+              --output "$archive_zip"
+            mkdir -p "$RUNNER_TEMP/bingx-candles"
+            unzip -q "$archive_zip" -d "$RUNNER_TEMP/bingx-candles"
+            test -f "$RUNNER_TEMP/bingx-candles/data/bingx_usdm/manifest.json"
+            mkdir -p "$archive_dir"
+            cp -a "$RUNNER_TEMP/bingx-candles/data/bingx_usdm/." "$archive_dir/"
+            echo "Downloaded pinned archive artifact $ARCHIVE_ARTIFACT_ID"
+          fi
+          printf 'Native candle files available: '
+          find "$archive_dir" -maxdepth 1 -name '*_*.csv' | wc -l
+          requested_timeframes="$REQUESTED_TIMEFRAMES_INPUT"
+          if [[ -z "$requested_timeframes" ]]; then
+            requested_timeframes="15m,30m,1h,4h,1d"
+            has_native_5m=true
+            missing_native_5m=()
+            for symbol in BTCUSDT ETHUSDT SOLUSDT HYPEUSDT INJUSDT; do
+              if [[ ! -f "$archive_dir/${symbol}_5m.csv" ]]; then
+                has_native_5m=false
+                missing_native_5m+=("${symbol}_5m.csv")
+              fi
+            done
+            if [[ "$has_native_5m" == "true" ]]; then
+              requested_timeframes="5m,$requested_timeframes"
+            else
+              echo "::warning::Native BingX 5m replay is excluded because the archive is incomplete. Missing files: ${missing_native_5m[*]}"
+            fi
+          fi
+          echo "REQUESTED_TIMEFRAMES=$requested_timeframes" >> "$GITHUB_ENV"
+          echo "Historical replay timeframes: $requested_timeframes"
+      - name: Derive complete higher timeframes from BingX 15m archive
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+        run: |
+          set -euo pipefail
+          python scripts/derive_bingx_usdm_timeframes.py \
+            --archive-dir data/bingx_usdm \
+            --timeframes "30m,4h,1d"
+      - name: Generate per-candle historical indicator series
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+        run: |
+          set -euo pipefail
+          python scripts/replay_tu_indicator_history.py --archive-dir data/bingx_usdm --output-dir data/bingx_usdm/indicator_history --manifest data/bingx_usdm/indicator_history_manifest.json --timeframes "$REQUESTED_TIMEFRAMES"
+      - name: Verify historical replay outputs and manifest hashes
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib
+          import json
+          from pathlib import Path
+
+          manifest = json.loads(Path("data/bingx_usdm/indicator_history_manifest.json").read_text())
+          requested_timeframes = {
+              item.strip()
+              for item in __import__("os").environ["REQUESTED_TIMEFRAMES"].split(",")
+              if item.strip()
+          }
+          expected_dataset_keys = {
+              f"{symbol}:{timeframe}"
+              for symbol in ("BTC-USDT", "ETH-USDT", "SOL-USDT", "HYPE-USDT", "INJ-USDT")
+              for timeframe in requested_timeframes
+          }
+          assert set(manifest["results"]) == expected_dataset_keys, (
+              set(manifest["results"]), expected_dataset_keys
+          )
+          assert manifest["result_count"] == len(expected_dataset_keys), manifest["result_count"]
+          assert manifest["total_historical_bars"] > 0
+          assert manifest["provider_parity_verified"] is False
+          assert manifest["status_calibrated"] is False
+          assert manifest["entry_eligible"] is False
+          for key, item in manifest["results"].items():
+              path = Path(item["output_path"])
+              assert path.is_file(), (key, path)
+              assert hashlib.sha256(path.read_bytes()).hexdigest() == item["output_sha256"], key
+              assert item["tu_status_columns"] == 25, key
+              assert item["entry_eligible"] is False, key
+          print(json.dumps({
+              "datasets": manifest["result_count"],
+              "historical_bars": manifest["total_historical_bars"],
+              "entry_eligible": manifest["entry_eligible"],
+          }))
+          PY
+      - name: Replay available BingX archive
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+        run: |
+          set -euo pipefail
+          python scripts/replay_tu_indicator_archive.py \
+            --archive-dir data/bingx_usdm \
+            --output data/bingx_usdm/tu_indicator_replay.json \
+            --timeframes "$REQUESTED_TIMEFRAMES"
+      - name: Cross-check historical final bars against snapshot replay
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import csv
+          import gzip
+          import json
+          import math
+          from datetime import datetime
+          from pathlib import Path
+
+          root = Path("data/bingx_usdm")
+          snapshots = json.loads((root / "tu_indicator_replay.json").read_text())
+          raw_checks = 0
+          panel_checks = 0
+          for key, item in snapshots["results"].items():
+              symbol, timeframe = key.split(":")
+              history_path = root / "indicator_history" / (
+                  f"{symbol.replace('-', '')}_{timeframe}_indicator_history.csv.gz"
+              )
+              with gzip.open(history_path, "rt", encoding="utf-8", newline="") as handle:
+                  rows = csv.DictReader(handle)
+                  last = None
+                  for last in rows:
+                      pass
+              assert last is not None, key
+              history_close = datetime.fromisoformat(last["close_time_utc"].replace("Z", "+00:00"))
+              snapshot_close = datetime.fromisoformat(item["manifest"]["last_closed_candle_time_utc"])
+              assert history_close == snapshot_close, (key, history_close, snapshot_close)
+
+              raw = {row["name"]: row for row in item["indicators"]}
+              for name, expected in raw.items():
+                  actual_value = last[f"value__{name}"]
+                  if expected["value"] is None:
+                      assert actual_value == "", (key, name, actual_value)
+                  else:
+                      assert math.isclose(
+                          float(actual_value), float(expected["value"]),
+                          rel_tol=1e-10, abs_tol=1e-10,
+                      ), (key, name, expected["value"], actual_value)
+                  assert last[f"status__{name}"] == expected["status"], (
+                      key, name, expected["status"], last[f"status__{name}"]
+                  )
+                  raw_checks += 1
+
+              for group in ("moving_averages", "technical_indicators"):
+                  for expected in item["tu_panel"][group]:
+                      name = expected["name"]
+                      actual = last[f"tu_status__{name}"]
+                      assert actual == expected["status"], (
+                          key, name, expected["status"], actual
+                      )
+                      panel_checks += 1
+
+          print(json.dumps({
+              "snapshot_count": snapshots["result_count"],
+              "raw_indicator_checks": raw_checks,
+              "tu_panel_status_checks": panel_checks,
+              "mismatches": 0,
+          }))
+          PY
+      - name: Write research summary
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("data/bingx_usdm/tu_indicator_replay.json").read_text())
+          history = json.loads(Path("data/bingx_usdm/indicator_history_manifest.json").read_text())
+          lines = [
+              "# TU indicator replay (research only)",
+              "",
+              f"- Exchange: {report['exchange']}",
+              f"- Snapshots: {report['result_count']}",
+              f"- Requested timeframes: {', '.join(sorted({key.split(':', 1)[1] for key in history['results']}))}",
+              f"- Raw indicator rows: {report['result_count'] * report['indicator_rows_per_result']}",
+              "- Official TU parity: not verified",
+              "- Trading eligibility: disabled; this workflow does not modify signal routing.",
+              f"- Per-candle historical replay: {history['total_historical_bars']:,} closed bars across {history['result_count']} symbol/timeframe datasets.",
+              "- Historical calculations: 27 raw indicator values/statuses plus 25 TU panel status series per bar.",
+              "- TU provider parity and entry eligibility: false.",
+              "",
+              "| Symbol / timeframe | Bars | First open (UTC) | Last open (UTC) | Gaps | EMA200 warm-up | TU status calibrated |",
+              "|---|---:|---|---|---:|---|---|",
+          ]
+          from datetime import datetime, timezone
+          for key, item in report["results"].items():
+              c = item["coverage"]
+              fmt = lambda ms: datetime.fromtimestamp(ms / 1000, timezone.utc).isoformat()
+              manifest = item.get("manifest", {})
+              panel = item.get("tu_panel", {})
+              lines.append(
+                  f"| {key} | {c['bar_count']} | {fmt(c['first_open_time_ms'])} | "
+                  f"{fmt(c['last_open_time_ms'])} | {c['gap_count']} | "
+                  f"{manifest.get('ema200_full_warmup_complete')} | "
+                  f"{panel.get('status_calibrated')} |"
+              )
+          history_report = json.loads(Path("data/bingx_usdm/indicator_history_manifest.json").read_text())
+          lines.extend([
+              "",
+              "## Per-candle historical indicator series",
+              f"- Datasets: {history_report['result_count']}",
+              f"- Historical candle rows: {history_report['total_historical_bars']}",
+              "- Calculation: single-pass causal vectorized series",
+              "- TU parity / status calibration / trading eligibility: not verified / disabled / disabled",
+          ])
+          Path("tu-indicator-replay-summary.md").write_text("\n".join(lines) + "\n")
+          Path(__import__("os").environ["GITHUB_STEP_SUMMARY"]).write_text("\n".join(lines) + "\n")
+          PY
+      - name: Upload replay report
+        uses: actions/upload-artifact@v4
+        with:
+          name: tu-indicator-replay-${{ github.run_id }}
+          path: |
+            data/bingx_usdm/tu_indicator_replay.json
+            data/bingx_usdm/derived_timeframes_manifest.json
+            data/bingx_usdm/indicator_history_manifest.json
+            data/bingx_usdm/indicator_history/*.csv.gz
+            data/bingx_usdm/*_30m.csv
+            data/bingx_usdm/*_4h.csv
+            data/bingx_usdm/*_1d.csv
+            tu-indicator-replay-summary.md
+          retention-days: 90

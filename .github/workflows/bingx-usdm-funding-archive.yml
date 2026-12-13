@@ -1,0 +1,121 @@
+name: BingX USDT-M funding archive
+
+on:
+  # The first push of this patch to the research branch starts the initial
+  # download. Subsequent pushes append only the recent overlap + new events.
+  push:
+    branches:
+      - research/tu-indicator-reconstruction
+      - research/tu-reconstruction-clean-master-20261209
+    paths:
+      - '.github/workflows/bingx-usdm-funding-archive.yml'
+      - 'astra_bot/adapters/bingx/client.py'
+      - 'scripts/archive_bingx_usdm_funding.py'
+      - 'tests/test_bingx_usdm_funding_archive.py'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'initial = rebuild/extend from start date; daily = append recent funding'
+        type: choice
+        options:
+          - initial
+          - daily
+        default: daily
+        required: true
+      start_date:
+        description: 'UTC start date for initial mode (YYYY-MM-DD)'
+        type: string
+        default: '2025-11-20'
+        required: false
+  schedule:
+    # Scheduled workflows run from the default branch after this workflow is merged there.
+    - cron: '47 2 * * *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bingx-usdm-funding-archive-v2-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 1
+      - uses: actions/setup-python@0b93645e9fea7318ecaed2b359559ac225c90a2b
+        with:
+          python-version: '3.11'
+      - name: Select archive mode
+        id: mode
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_MODE: ${{ inputs.mode || '' }}
+          INPUT_START_DATE: ${{ inputs.start_date || '2025-11-20' }}
+          ACTOR: ${{ github.actor }}
+          REPOSITORY_OWNER: ${{ github.repository_owner }}
+        run: |
+          set -euo pipefail
+          mode="$INPUT_MODE"
+          start_date="$INPUT_START_DATE"
+          if [[ "$EVENT_NAME" == "push" ]]; then
+            if [[ -f data/bingx_usdm/funding/manifest.json ]]; then
+              mode=daily
+            else
+              mode=initial
+            fi
+          elif [[ "$EVENT_NAME" == "schedule" ]]; then
+            if [[ -f data/bingx_usdm/funding/manifest.json ]]; then
+              mode=daily
+            else
+              echo '::notice::Funding archive is not initialized; run initial mode once as repository owner.'
+              mode=skip
+            fi
+          fi
+          if [[ "$mode" == "initial" && "$ACTOR" != "$REPOSITORY_OWNER" ]]; then
+            echo "::error::initial mode is restricted to the repository owner ($REPOSITORY_OWNER)"
+            exit 1
+          fi
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          echo "start_date=$start_date" >> "$GITHUB_OUTPUT"
+          echo "Selected mode=$mode start_date=$start_date"
+      - name: Run funding archive loader
+        if: steps.mode.outputs.mode != 'skip'
+        env:
+          MODE: ${{ steps.mode.outputs.mode }}
+          START_DATE: ${{ steps.mode.outputs.start_date }}
+        run: |
+          set -euo pipefail
+          mkdir -p data/bingx_usdm/funding
+          if [[ "$MODE" == "initial" ]]; then
+            python scripts/archive_bingx_usdm_funding.py --mode initial --start-date "$START_DATE"
+          else
+            python scripts/archive_bingx_usdm_funding.py --mode daily
+          fi
+      - name: Commit archive data
+        if: steps.mode.outputs.mode != 'skip'
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/bingx_usdm/funding
+          if git diff --cached --quiet; then
+            echo "No funding archive changes to commit"
+          else
+            git commit -m "data: update BingX USDT-M funding archive"
+            git push
+          fi
+      - name: Upload funding archive artifact
+        if: always() && steps.mode.outputs.mode != 'skip'
+        uses: actions/upload-artifact@v4
+        with:
+          name: bingx-usdm-funding-archive
+          path: |
+            data/bingx_usdm/funding/
+            FUNDING_ARCHIVE_INSTALL.md
+          if-no-files-found: warn
+          retention-days: 90

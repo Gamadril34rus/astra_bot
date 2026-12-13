@@ -51,9 +51,20 @@ def _iso_timestamp(value: Any) -> float | None:
         return None
     try:
         parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        # A naive timestamp would be interpreted in the runner's local timezone,
+        # making freshness depend on the machine rather than the source.
+        if parsed.tzinfo is None or parsed.utcoffset() is None:
+            return None
         return parsed.timestamp()
     except (TypeError, ValueError, OverflowError):
         return None
+
+
+def _snapshot_capture_time(snapshot: dict[str, Any]) -> float | None:
+    """Read the timestamp schema written by the TU poller, with legacy fallback."""
+    return _iso_timestamp(snapshot.get("capture_time_utc")) or _iso_timestamp(
+        snapshot.get("fetched_at")
+    )
 
 
 def _load_latest(path: Path = LATEST_PATH) -> dict[str, Any]:
@@ -91,8 +102,15 @@ def build_tu_candidate(
 ) -> dict[str, Any] | None:
     """Pure candidate builder; returns None whenever source/market data is unsafe."""
     now = time.time() if now is None else float(now)
-    fetched_at = _iso_timestamp(snapshot.get("fetched_at"))
+    fetched_at = _snapshot_capture_time(snapshot)
     if fetched_at is None or fetched_at > now + 5 or now - fetched_at > MAX_SNAPSHOT_AGE_SEC:
+        return None
+    provider_bar_close = _iso_timestamp(snapshot.get("provider_bar_close_time_utc"))
+    if (
+        snapshot.get("alignment_verified") is not True
+        or provider_bar_close is None
+        or provider_bar_close > fetched_at + 5
+    ):
         return None
     if len(candles) < 2:
         return None
@@ -143,6 +161,15 @@ def build_tu_candidate(
     open_time = closed_open_ms / 1000.0
     close_time = open_time + 15 * 60
     if close_time > now + 5 or now - close_time >= MAX_CANDLE_AGE_SEC:
+        return None
+
+    # The 30m and 1h TU votes can share one provider close only on an hourly
+    # boundary. Require that timestamp to match the confirmed BingX 15m close;
+    # a caller-provided alignment flag alone is not sufficient evidence.
+    if (
+        int(provider_bar_close * 1000) != int(close_time * 1000)
+        or int(close_time) % 3600 != 0
+    ):
         return None
 
     # Use the forming bar's latest close as the entry reference when present;
@@ -213,7 +240,7 @@ def build_tu_candidate(
         "prior_r": round(net_reward / net_risk, 4),
         "source": "traders_union",
         "source_fingerprint": fingerprint,
-        "source_fetched_at": snapshot.get("fetched_at"),
+        "source_fetched_at": snapshot.get("capture_time_utc") or snapshot.get("fetched_at"),
         "source_timeframes": decision.timeframe_metrics,
         "execution_timeframe": "15m",
         "atr_15m": atr,

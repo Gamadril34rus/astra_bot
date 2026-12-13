@@ -4,7 +4,6 @@ from datetime import datetime, timedelta, timezone
 
 import pandas as pd
 import pytest
-
 from astra_bot.research.tu_indicator_history import (
     calculate_indicator_history,
     history_metadata,
@@ -58,6 +57,34 @@ def test_last_history_row_matches_snapshot_calculation_for_all_raw_indicators() 
         assert history[f"status__{name}"].iloc[-1] == result.status, name
 
 
+
+def test_every_history_row_matches_its_closed_prefix_snapshot() -> None:
+    candles = make_candles(90)
+    history = calculate_indicator_history(candles)
+
+    for index, candle in enumerate(candles):
+        snapshot = calculate_indicators(
+            candles[: index + 1],
+            decision_time=candle["close_time"],
+        )
+        panel = build_tu_panel(snapshot)
+        for result in snapshot:
+            historical_value = history[f"value__{result.name}"].iloc[index]
+            if result.value is None:
+                assert pd.isna(historical_value), (index, result.name)
+            else:
+                assert historical_value == pytest.approx(
+                    result.value, rel=1e-10, abs=1e-10
+                ), (index, result.name)
+            assert history[f"status__{result.name}"].iloc[index] == result.status, (
+                index, result.name
+            )
+
+        for row in panel["technical_indicators"]:
+            assert history[f"tu_status__{row['name']}"].iloc[index] == row["status"], (
+                index, row["name"]
+            )
+
 def test_history_excludes_unclosed_candles_at_decision_time() -> None:
     candles = make_candles()
     decision = candles[-2]["close_time"]
@@ -104,6 +131,20 @@ def test_tu_panel_projection_matches_existing_snapshot_for_last_bar() -> None:
     assert history["entry_eligible"].eq(False).all()
 
 
-def test_history_has_thirteen_tu_status_series() -> None:
+def test_history_has_twenty_five_tu_status_series() -> None:
     history = calculate_indicator_history(make_candles(120))
-    assert sum(column.startswith("tu_status__") for column in history.columns) == 13
+    tu_status_columns = [
+        column for column in history.columns if column.startswith("tu_status__")
+    ]
+    assert len(tu_status_columns) == 25
+    assert sum(column.startswith(("tu_status__SMA", "tu_status__EMA")) for column in tu_status_columns) == 12
+    expected_technical = {
+        "RSI", "PPO", "StochRSI", "MACD", "CCI", "Ichimoku", "HMA",
+        "Williams%R", "ADX", "AwesomeOscillator", "Momentum", "BullBearPower",
+        "UltimateOscillator",
+    }
+    assert {column.removeprefix("tu_status__") for column in tu_status_columns
+            if not column.startswith(("tu_status__SMA", "tu_status__EMA"))} == expected_technical
+    assert history[tu_status_columns].notna().all().all()
+    assert history["tu_status_calibrated"].eq(False).all()
+    assert history["entry_eligible"].eq(False).all()

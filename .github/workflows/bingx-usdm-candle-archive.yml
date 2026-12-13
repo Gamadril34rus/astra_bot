@@ -1,6 +1,13 @@
 name: BingX USDT-M candle archive
 
 on:
+  push:
+    branches:
+      - research/tu-indicator-reconstruction
+      - research/tu-reconstruction-clean-master-20261209
+    paths:
+      - ".github/workflows/bingx-usdm-candle-archive.yml"
+      - "scripts/archive_bingx_usdm_candles.py"
   workflow_dispatch:
     inputs:
       mode:
@@ -12,7 +19,7 @@ on:
         default: daily
         required: true
       timeframes:
-        description: "Optional comma-separated BingX intervals; blank uses the existing manifest or active Zeus defaults"
+        description: "Optional comma-separated BingX intervals; blank uses the existing manifest or research defaults"
         type: string
         default: ""
         required: false
@@ -20,6 +27,7 @@ on:
     - cron: "17 2 * * *"
 
 permissions:
+  actions: read
   contents: write
 
 concurrency:
@@ -33,7 +41,7 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: master
+          ref: ${{ github.ref }}
       - uses: actions/setup-python@0b93645e9fea7318ecaed2b359559ac225c90a2b
         with:
           python-version: "3.11"
@@ -47,16 +55,44 @@ jobs:
           ARCHIVE_TIMEFRAMES: ${{ inputs.timeframes || '' }}
           INITIATOR: ${{ github.actor }}
           REPOSITORY_OWNER: ${{ github.repository_owner }}
+          TARGET_BRANCH: ${{ github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
+          BINGX_ARCHIVE_QPS: "0.6"
         run: |
           set -euo pipefail
           if [[ -z "$ARCHIVE_MODE" ]]; then
             if [[ -f data/bingx_usdm/manifest.json ]]; then
+              ARCHIVE_MODE=daily
+            elif [[ "$TARGET_BRANCH" == "research/tu-indicator-reconstruction" ]]; then
+              echo "Bootstrapping research branch from verified BingX archive artifact 13881448651"
+              archive_zip="$RUNNER_TEMP/bingx-candles-seed.zip"
+              curl --fail --location --retry 3 \
+                -H "Authorization: Bearer $GH_TOKEN" \
+                -H "Accept: application/vnd.github+json" \
+                "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/13881448651/zip" \
+                --output "$archive_zip"
+              mkdir -p "$RUNNER_TEMP/bingx-candles-seed"
+              unzip -q "$archive_zip" -d "$RUNNER_TEMP/bingx-candles-seed"
+              seed_dir="$RUNNER_TEMP/bingx-candles-seed/data/bingx_usdm"
+              test -f "$seed_dir/manifest.json"
+              mkdir -p data/bingx_usdm
+              cp "$seed_dir/manifest.json" data/bingx_usdm/manifest.json
+              for symbol in BTCUSDT ETHUSDT SOLUSDT HYPEUSDT INJUSDT; do
+                for timeframe in 15m 1h; do
+                  source_file="$seed_dir/${symbol}_${timeframe}.csv"
+                  test -f "$source_file"
+                  cp "$source_file" data/bingx_usdm/
+                done
+              done
               ARCHIVE_MODE=daily
             else
               echo "::warning::No candle manifest exists; scheduled run is safely skipped before archive initialization or any BingX request."
               exit 0
             fi
           fi
+          # The pinned 2026-11-11 artifact contains obsolete root-level funding files.
+          # The maintained funding archive lives under data/bingx_usdm/funding/ and is untouched.
+          rm -f data/bingx_usdm/funding_*USDT.csv data/bingx_usdm/funding_manifest.json
           if [[ "$ARCHIVE_MODE" == "daily" && ! -f data/bingx_usdm/manifest.json ]]; then
             echo "::error::Daily mode requires an existing manifest; run mode=initial as the repository owner first."
             exit 1
@@ -73,10 +109,16 @@ jobs:
           fi
           python scripts/archive_bingx_usdm_candles.py "${args[@]}"
       - name: Commit append-only archive
+        env:
+          TARGET_BRANCH: ${{ github.ref_name }}
         run: |
           set -euo pipefail
           git config user.name "astra-bot"
           git config user.email "bot@users.noreply.github.com"
+          if [[ -z "$TARGET_BRANCH" ]]; then
+            echo "::error::Could not determine target branch"
+            exit 1
+          fi
           git add data/bingx_usdm/
           if git diff --cached --quiet; then
             echo "No candle archive changes"
@@ -84,9 +126,9 @@ jobs:
           fi
           git commit -m "data: update BingX USDT-M candle archive"
           for attempt in 1 2 3; do
-            git fetch origin master
-            git rebase --autostash origin/master
-            if git push origin HEAD:master; then
+            git fetch origin "refs/heads/${TARGET_BRANCH}:refs/remotes/origin/${TARGET_BRANCH}"
+            git rebase --autostash "refs/remotes/origin/${TARGET_BRANCH}"
+            if git push origin "HEAD:refs/heads/${TARGET_BRANCH}"; then
               exit 0
             fi
             sleep 5
@@ -99,3 +141,14 @@ jobs:
           name: bingx-usdm-candle-coverage
           path: data/bingx_usdm/manifest.json
           retention-days: 90
+
+  tu_replay:
+    name: TU indicator archive replay
+    needs: archive
+    uses: ./.github/workflows/tu-indicator-replay.yml
+    with:
+      timeframes: ""
+      archive_artifact_id: "13881448651"
+    permissions:
+      actions: read
+      contents: read

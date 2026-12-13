@@ -24,7 +24,17 @@ LOGGER = logging.getLogger("bingx_candle_archive")
 ARCHIVE_DIR = Path("data/bingx_usdm")
 MANIFEST_PATH = ARCHIVE_DIR / "manifest.json"
 SYMBOLS = ("BTC-USDT", "ETH-USDT", "SOL-USDT", "HYPE-USDT", "INJ-USDT")
-DEFAULT_TIMEFRAMES = ("5m", "15m", "1h", "4h", "1d")
+# Contract launch timestamps (UTC ms) carried by the verified BingX seed manifest.
+# Empty pages are skippable only strictly before these timestamps; API retention
+# limits after launch must fail closed instead of being mislabeled as pre-listing.
+CONTRACT_LAUNCH_TIME_MS = {
+    "BTC-USDT": 1_586_275_200_000,
+    "ETH-USDT": 1_586_275_200_000,
+    "SOL-USDT": 1_635_955_200_000,
+    "HYPE-USDT": 1_734_607_800_000,
+    "INJ-USDT": 1_664_208_000_000,
+}
+DEFAULT_TIMEFRAMES = ("5m", "15m", "30m", "1h", "4h", "1d", "1w")
 TIMEFRAME_MS = {
     "1m": 60_000,
     "5m": 5 * 60_000,
@@ -33,9 +43,13 @@ TIMEFRAME_MS = {
     "1h": 60 * 60_000,
     "4h": 4 * 60 * 60_000,
     "1d": 24 * 60 * 60_000,
+    "1w": 7 * 24 * 60 * 60_000,
 }
-PAGE_SIZE = 500
+PAGE_SIZE = 1000  # BingX production responses were capped at 1000 rows for 1440-row requests.
 COOLDOWN_DELAYS = (300.0, 300.0, 300.0)
+# 5m must be fetched natively from BingX for the 1h-structure/5m-entry
+# research variant; it cannot be reconstructed from 15m candles.
+DAILY_REQUIRED_TIMEFRAMES = ("5m",)
 CSV_FIELDS = (
     "open_time",
     "open_time_utc",
@@ -259,6 +273,94 @@ def _archive_path(symbol: str, timeframe: str) -> Path:
     return ARCHIVE_DIR / f"{symbol.replace('-', '')}_{timeframe}.csv"
 
 
+def _requires_strict_5m_rebuild(
+    timeframe: str,
+    archive_exists: bool,
+    previous_coverage: dict[str, Any] | None,
+) -> bool:
+    """Rebuild legacy native 5m files that predate verified listing metadata."""
+    if timeframe != "5m" or not archive_exists:
+        return False
+    coverage = previous_coverage or {}
+    return not (
+        coverage.get("contract_launch_time_ms")
+        and coverage.get("first_listed_open_time_ms")
+    )
+
+
+async def _find_first_available_candle_open_time(
+    client: BingXClient,
+    *,
+    symbol: str,
+    timeframe: str,
+    lower_bound_ms: int,
+    upper_bound_ms: int,
+) -> tuple[int, int]:
+    """Discover the earliest contiguous provider candle using exact-time probes.
+
+    BingX may retain less history for a native interval than the contract age.
+    Probe exact candle timestamps with limit=1, binary-search the first available
+    timestamp, and verify its immediate predecessor is unavailable. The regular
+    downloader then validates every candle from that boundary forward.
+    """
+    interval_ms = TIMEFRAME_MS[timeframe]
+    first_index = (lower_bound_ms + interval_ms - 1) // interval_ms
+    last_index = upper_bound_ms // interval_ms
+    if first_index > last_index:
+        raise RuntimeError(
+            f"no closed {timeframe} candle range for {symbol}: "
+            f"lower_bound_ms={lower_bound_ms} upper_bound_ms={upper_bound_ms}"
+        )
+
+    probes = 0
+
+    async def has_exact_candle(index: int) -> bool:
+        nonlocal probes
+        opened = index * interval_ms
+        page = await _call_with_cooldown(
+            lambda: client.fetch_kline_page(
+                symbol,
+                timeframe,
+                start_time_ms=opened,
+                end_time_ms=opened + interval_ms - 1,
+                limit=1,
+            ),
+            label=f"BingX {symbol} {timeframe} history probe {opened}",
+        )
+        probes += 1
+        return any(int(candle.open_time) == opened for candle in page)
+
+    # The upper endpoint must be available; otherwise this is not evidence of
+    # a historical-retention boundary but a current provider/data failure.
+    if not await has_exact_candle(last_index):
+        raise RuntimeError(
+            f"no recent accessible BingX {timeframe} candle for {symbol}; "
+            f"first_listed_open_ms={lower_bound_ms} "
+            f"last_probe_open_ms={last_index * interval_ms}"
+        )
+
+    low, high = first_index, last_index
+    while low < high:
+        middle = (low + high) // 2
+        if await has_exact_candle(middle):
+            high = middle
+        else:
+            low = middle + 1
+
+    first_available_ms = low * interval_ms
+    if not await has_exact_candle(low):
+        raise RuntimeError(
+            f"BingX {timeframe} history boundary probe was unstable for {symbol}: "
+            f"first_candidate_open_ms={first_available_ms}"
+        )
+    if low > first_index and await has_exact_candle(low - 1):
+        raise RuntimeError(
+            f"BingX {timeframe} history boundary is not monotonic for {symbol}: "
+            f"candidate_open_ms={first_available_ms}"
+        )
+    return first_available_ms, probes
+
+
 async def _download_pair(
     client: BingXClient,
     *,
@@ -268,18 +370,18 @@ async def _download_pair(
     start_ms: int,
     now_ms: int,
     refresh_optional_fields: bool = False,
+    force_rebuild: bool = False,
 ) -> tuple[dict[str, Any], int]:
     """Fetch deterministic forward pages and preserve/enrich immutable candle rows."""
     interval_ms = TIMEFRAME_MS[timeframe]
     path = _archive_path(symbol, timeframe)
     existing = _read_rows(path)
-    if mode == "daily" and not existing:
-        raise RuntimeError(
-            f"missing initial archive for {symbol} {timeframe}; "
-            "run workflow_dispatch with mode=initial first"
-        )
+    new_archive = not existing or force_rebuild
 
-    if mode == "initial":
+    # A timeframe added to an existing daily archive has no prior CSV yet.
+    # Seed only that new symbol/timeframe from the configured start date while
+    # preserving strict incremental checks for every already archived series.
+    if mode == "initial" or new_archive:
         floor_ms = start_ms
     elif refresh_optional_fields and existing:
         # Re-fetch the full archived window to backfill newly supported fields.
@@ -290,10 +392,59 @@ async def _download_pair(
     else:
         floor_ms = start_ms
 
-    cursor_start = ((floor_ms + interval_ms - 1) // interval_ms) * interval_ms
-    last_closed_open = (now_ms // interval_ms) * interval_ms - interval_ms
+    alignment_offset = 4 * 24 * 60 * 60 * 1000 if timeframe == "1w" else 0
+    contract_launch_ms = CONTRACT_LAUNCH_TIME_MS[symbol]
+    first_listed_open_ms = (
+        (
+            (contract_launch_ms - alignment_offset + interval_ms - 1)
+            // interval_ms
+        )
+        * interval_ms
+        + alignment_offset
+    )
+    cursor_start = (
+        ((floor_ms - alignment_offset + interval_ms - 1) // interval_ms)
+        * interval_ms
+        + alignment_offset
+    )
+    prelisting_bars_skipped = 0
+    allow_prelisting_pages = mode == "initial" or new_archive
+    if allow_prelisting_pages and cursor_start < first_listed_open_ms:
+        # Contract listing metadata is authoritative; do not spend hundreds of
+        # empty API calls walking through years in which the contract did not exist.
+        prelisting_bars_skipped = (
+            first_listed_open_ms - cursor_start
+        ) // interval_ms
+        cursor_start = first_listed_open_ms
+    last_closed_open = (
+        ((now_ms - alignment_offset) // interval_ms) * interval_ms
+        + alignment_offset
+        - interval_ms
+    )
+    provider_history_start_ms = None
+    provider_history_bars_skipped = 0
+    provider_history_discovery_probes = 0
+    if timeframe == "5m" and new_archive and cursor_start <= last_closed_open:
+        # Contract listing age is not the same as API retention. Discover the
+        # native 5m history boundary instead of treating old empty pages as gaps
+        # or silently fabricating/synthesizing candles.
+        (
+            provider_history_start_ms,
+            provider_history_discovery_probes,
+        ) = await _find_first_available_candle_open_time(
+            client,
+            symbol=symbol,
+            timeframe=timeframe,
+            lower_bound_ms=cursor_start,
+            upper_bound_ms=last_closed_open,
+        )
+        provider_history_bars_skipped = (
+            provider_history_start_ms - cursor_start
+        ) // interval_ms
+        cursor_start = provider_history_start_ms
     incoming: dict[int, dict[str, str]] = {}
     pages = 0
+    prelisting_empty_pages = 0
 
     while cursor_start <= last_closed_open:
         page_last_open = min(
@@ -321,14 +472,42 @@ async def _download_pair(
             and int(candle.open_time) + interval_ms <= now_ms
         )
         if actual_times != expected_times:
-            missing = sorted(set(expected_times) - set(actual_times))
-            duplicates = len(actual_times) != len(set(actual_times))
-            raise RuntimeError(
-                f"incomplete BingX candle range for {symbol} {timeframe}: "
-                f"start={cursor_start} end={page_last_open} "
-                f"expected={len(expected_times)} actual={len(actual_times)} "
-                f"missing_sample={missing[:5]} duplicates={duplicates}"
-            )
+            # Only timestamps before the verified contract launch may be
+            # classified as pre-listing. Empty pages after launch indicate
+            # unavailable/incomplete provider history and must fail closed.
+            prelisting_prefix = [
+                opened for opened in expected_times if opened < first_listed_open_ms
+            ]
+            expected_listed = [
+                opened for opened in expected_times if opened >= first_listed_open_ms
+            ]
+            if (
+                allow_prelisting_pages
+                and not incoming
+                and not actual_times
+                and not expected_listed
+            ):
+                prelisting_empty_pages += 1
+                prelisting_bars_skipped += len(prelisting_prefix)
+                cursor_start = page_last_open + interval_ms
+                continue
+            if (
+                allow_prelisting_pages
+                and not incoming
+                and actual_times == expected_listed
+                and prelisting_prefix
+            ):
+                prelisting_bars_skipped += len(prelisting_prefix)
+            else:
+                missing = sorted(set(expected_times) - set(actual_times))
+                duplicates = len(actual_times) != len(set(actual_times))
+                raise RuntimeError(
+                    f"incomplete BingX candle range for {symbol} {timeframe}: "
+                    f"start={cursor_start} end={page_last_open} "
+                    f"expected={len(expected_times)} actual={len(actual_times)} "
+                    f"missing_sample={missing[:5]} duplicates={duplicates} "
+                    f"first_listed_open_ms={first_listed_open_ms}"
+                )
 
         for candle in page:
             open_time = int(candle.open_time)
@@ -345,8 +524,10 @@ async def _download_pair(
 
         cursor_start = page_last_open + interval_ms
 
-    if not existing and not incoming:
-        raise RuntimeError(f"BingX returned no closed candles for {symbol} {timeframe}")
+    if not incoming:
+        raise RuntimeError(
+            f"BingX returned no closed candles for {symbol} {timeframe} mode={mode}"
+        )
 
     conflicts: list[dict[str, Any]] = []
     merged = _merge_rows(existing, incoming, conflicts=conflicts)
@@ -366,7 +547,20 @@ async def _download_pair(
             "immutable_conflicts_detected": len(conflicts),
             "immutable_conflicts_newly_recorded": conflicts_recorded,
             "pages_requested": pages,
+            "contract_launch_time_ms": contract_launch_ms,
+            "first_listed_open_time_ms": first_listed_open_ms,
+            "prelisting_empty_pages": prelisting_empty_pages,
+            "prelisting_bars_skipped": prelisting_bars_skipped,
+            "provider_history_start_time_ms": provider_history_start_ms,
+            "provider_history_start_time_utc": (
+                _iso_ms(provider_history_start_ms)
+                if provider_history_start_ms is not None else None
+            ),
+            "provider_history_bars_skipped": provider_history_bars_skipped,
+            "provider_history_discovery_probes": provider_history_discovery_probes,
             "optional_fields_refresh": refresh_optional_fields,
+            "forced_full_rebuild": force_rebuild,
+            "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
         }
     )
     return coverage, len(incoming)
@@ -391,10 +585,29 @@ async def run(args: argparse.Namespace) -> dict[str, Any]:
     )
     await client.initialize()
     results: dict[str, Any] = {}
+    previous_manifest = (
+        json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+        if MANIFEST_PATH.is_file()
+        else {}
+    )
+    previous_archives = previous_manifest.get("archives", {})
     try:
         for symbol in args.symbols:
             for timeframe in args.timeframes:
-                LOGGER.info("archive %s %s mode=%s", symbol, timeframe, args.mode)
+                archive_path = _archive_path(symbol, timeframe)
+                previous_coverage = previous_archives.get(f"{symbol}:{timeframe}", {})
+                force_rebuild = args.mode == "daily" and _requires_strict_5m_rebuild(
+                    timeframe,
+                    archive_path.is_file(),
+                    previous_coverage,
+                )
+                LOGGER.info(
+                    "archive %s %s mode=%s force_rebuild=%s",
+                    symbol,
+                    timeframe,
+                    args.mode,
+                    force_rebuild,
+                )
                 report, _ = await _download_pair(
                     client,
                     symbol=symbol,
@@ -403,6 +616,7 @@ async def run(args: argparse.Namespace) -> dict[str, Any]:
                     start_ms=start_ms,
                     now_ms=now_ms,
                     refresh_optional_fields=args.refresh_optional_fields,
+                    force_rebuild=force_rebuild,
                 )
                 results[f"{symbol}:{timeframe}"] = report
     finally:
@@ -441,7 +655,11 @@ def _resolve_timeframes(
         return tuple(item.strip() for item in requested.split(",") if item.strip())
     if mode == "daily" and manifest_path.exists():
         previous = json.loads(manifest_path.read_text(encoding="utf-8"))
-        return tuple(previous.get("timeframes") or DEFAULT_TIMEFRAMES)
+        configured = tuple(previous.get("timeframes") or DEFAULT_TIMEFRAMES)
+        # Keep the existing archive coverage and add required native research
+        # intervals introduced after the initial backfill. Preserve order and
+        # avoid duplicate API requests.
+        return tuple(dict.fromkeys((*configured, *DAILY_REQUIRED_TIMEFRAMES)))
     return DEFAULT_TIMEFRAMES
 
 

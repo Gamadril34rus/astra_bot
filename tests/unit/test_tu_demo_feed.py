@@ -38,6 +38,9 @@ def _snapshot(now: float, *, side: str = "long"):
         hourly = _votes(2, 1, 7)
     return {
         "fetched_at": stamp,
+        "capture_time_utc": stamp,
+        "provider_bar_close_time_utc": stamp,
+        "alignment_verified": True,
         "fingerprint": "a" * 64,
         "timeframes": {"30m": thirty, "1h": hourly},
     }
@@ -107,3 +110,38 @@ def test_fingerprint_makes_signal_id_idempotent_for_same_vote_snapshot():
     second = build_tu_candidate("BTC-USDT", _snapshot(now), _candles(now), now=now)
     assert first is not None and second is not None
     assert first["signal_id"] == second["signal_id"]
+
+
+
+def test_rejects_provider_bar_close_after_capture_time():
+    now = 1_800_000_000.0
+    snapshot = _snapshot(now)
+    snapshot["provider_bar_close_time_utc"] = datetime.fromtimestamp(
+        now + 10, UTC
+    ).isoformat()
+    assert build_tu_candidate("BTC-USDT", snapshot, _candles(now), now=now) is None
+
+
+def test_rejects_provider_close_not_matching_bingx_closed_candle():
+    now = 1_800_000_000.0
+    snapshot = _snapshot(now)
+    snapshot["provider_bar_close_time_utc"] = datetime.fromtimestamp(
+        now - 900, UTC
+    ).isoformat()
+    assert build_tu_candidate("BTC-USDT", snapshot, _candles(now), now=now) is None
+
+
+def test_rejects_non_hourly_close_for_combined_30m_and_1h_votes():
+    now = 1_800_000_900.0  # 30m/15m boundary, but not a 1h boundary.
+    snapshot = _snapshot(now)
+    assert build_tu_candidate("BTC-USDT", snapshot, _candles(now), now=now) is None
+
+
+
+def test_rejects_capture_timestamp_without_provider_bar_close():
+    now = 1_800_000_000.0
+    snapshot = _snapshot(now)
+    snapshot.pop("provider_bar_close_time_utc")
+
+    # A recent page-fetch timestamp is not evidence of the provider candle close.
+    assert build_tu_candidate("BTC-USDT", snapshot, _candles(now), now=now) is None

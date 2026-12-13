@@ -79,6 +79,9 @@ async def poll_once(symbols: tuple[str, ...]) -> dict[str, Any]:
                     "symbol": symbol,
                     "source_url": page_url(symbol),
                     "fetched_at": fetched_at,
+                    "capture_time_utc": fetched_at,
+                    "provider_bar_close_time_utc": None,
+                    "alignment_verified": False,
                     "fingerprint": fingerprint,
                     "timeframes": {
                         tf: votes.to_dict() for tf, votes in timeframes.items()
@@ -130,6 +133,9 @@ async def poll_once(symbols: tuple[str, ...]) -> dict[str, Any]:
         "snapshots": {
             symbol: {
                 "source_url": page_url(symbol),
+                "capture_time_utc": fetched_at,
+                "provider_bar_close_time_utc": None,
+                "alignment_verified": False,
                 "fingerprint": snapshot_fingerprint(symbol, timeframes),
                 "timeframes": {
                     tf: votes.to_dict() for tf, votes in timeframes.items()
