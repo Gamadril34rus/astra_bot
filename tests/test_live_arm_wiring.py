@@ -6,6 +6,7 @@ import time
 from decimal import Decimal
 from types import SimpleNamespace
 
+from astra_bot.decision.live_arm import SignalCandidate, plan_from_candidate
 from astra_bot.decision.live_arm_wiring import (
     candidate_from_signal_dict,
     is_fresh,
@@ -216,5 +217,95 @@ def test_decimal_stop_distance_and_skip_counter(tmp_path, monkeypatch):
         assert entered == []
         assert skipped["stop_too_tight"] == 1
         assert skipped_client.placed == []
+
+    asyncio.run(_())
+
+
+def test_tu_plan_preserves_strategy_target_without_changing_channel_tp(tmp_path, monkeypatch):
+    async def _():
+        monkeypatch.chdir(tmp_path)
+        monkeypatch.setenv("ZEUS_TP1_RR", "0.6")
+        monkeypatch.delenv("ZEUS_LIVE_FORCE_LEVERAGE", raising=False)
+        from astra_bot.decision.live_arm import _COOLDOWN
+
+        _COOLDOWN.clear()
+        broker = LiveBroker(MockClient())
+        common = {
+            "symbol": "BTC-USDT",
+            "side": "long",
+            "entry": Decimal("100"),
+            "stop": Decimal("98"),
+            "take_profit": Decimal("104"),
+            "confidence": 0.80,
+            "step_size": Decimal("0.001"),
+        }
+        tu = SignalCandidate(**common, strategy="tu_technical_consensus")
+        channel = SignalCandidate(**common, strategy="zeus_channel_boundary")
+
+        tu_plan = await plan_from_candidate(
+            broker, tu, exchange_symbols=set(), exchange_open_count=0
+        )
+        channel_plan = await plan_from_candidate(
+            broker, channel, exchange_symbols=set(), exchange_open_count=0
+        )
+
+        assert tu_plan is not None
+        assert tu_plan.take_profit_price == Decimal("104")
+        assert channel_plan is not None
+        assert channel_plan.take_profit_price == Decimal("101.2")
+
+    asyncio.run(_())
+
+
+def test_tu_plan_rejects_target_on_wrong_side(tmp_path, monkeypatch):
+    async def _():
+        monkeypatch.chdir(tmp_path)
+        from astra_bot.decision.live_arm import _COOLDOWN
+
+        _COOLDOWN.clear()
+        candidate = SignalCandidate(
+            symbol="BTC-USDT",
+            side="long",
+            entry=Decimal("100"),
+            stop=Decimal("98"),
+            take_profit=Decimal("99"),
+            confidence=0.80,
+            strategy="tu_technical_consensus",
+            step_size=Decimal("0.001"),
+        )
+        plan = await plan_from_candidate(
+            LiveBroker(MockClient()),
+            candidate,
+            exchange_symbols=set(),
+            exchange_open_count=0,
+        )
+        assert plan is None
+
+    asyncio.run(_())
+
+
+def test_tu_plan_rejects_missing_target(tmp_path, monkeypatch):
+    async def _():
+        monkeypatch.chdir(tmp_path)
+        from astra_bot.decision.live_arm import _COOLDOWN
+
+        _COOLDOWN.clear()
+        candidate = SignalCandidate(
+            symbol="BTC-USDT",
+            side="long",
+            entry=Decimal("100"),
+            stop=Decimal("98"),
+            take_profit=None,
+            confidence=0.80,
+            strategy="tu_technical_consensus",
+            step_size=Decimal("0.001"),
+        )
+        plan = await plan_from_candidate(
+            LiveBroker(MockClient()),
+            candidate,
+            exchange_symbols=set(),
+            exchange_open_count=0,
+        )
+        assert plan is None
 
     asyncio.run(_())
