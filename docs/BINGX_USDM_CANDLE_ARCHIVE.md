@@ -24,6 +24,15 @@ BingXClient. It is perpetual-futures OHLCV, not Binance spot candles.
   is a hard error, not a silent overwrite.
 - The manifest records actual coverage, last closed bar, gaps, and API page counts.
 
+## Optional fields and missingness
+
+The documented BingX v3 kline payload contains OHLCV and candle time, but does not
+provide quote-asset volume or trade count. The archive keeps compatibility columns
+for these fields and writes them as blank when the client model only has its zero
+defaults. Blank means unknown, not zero activity. Existing historical rows are
+not rewritten; legacy zero-filled values remain unchanged under the immutable-bar
+rule. Taker-buy fields are also blank unless the source actually supplies them.
+
 ## Operation
 
 Workflow: .github/workflows/bingx-usdm-candle-archive.yml

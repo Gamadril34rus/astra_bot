@@ -81,6 +81,53 @@ def test_csv_roundtrip(tmp_path: Path) -> None:
     _write_rows(path, rows)
     assert _read_rows(path) == rows
 
+
+
+def test_row_from_candle_keeps_missing_optional_fields_unknown() -> None:
+    from decimal import Decimal
+    from types import SimpleNamespace
+
+    from scripts.archive_bingx_usdm_candles import _row_from_candle
+
+    candle = SimpleNamespace(
+        open_time=1_800_000,
+        open=Decimal("100"),
+        high=Decimal("102"),
+        low=Decimal("99"),
+        close=Decimal("101"),
+        volume=Decimal("10"),
+        quote_volume=Decimal("0"),
+        trades_count=0,
+        taker_buy_volume=None,
+        taker_buy_quote_volume=None,
+    )
+    row = _row_from_candle(candle)
+
+    assert row["quote_volume"] == ""
+    assert row["trades_count"] == ""
+    assert row["taker_buy_volume"] == ""
+    assert row["taker_buy_quote_volume"] == ""
+
+
+def test_merge_preserves_legacy_zero_quote_volume_when_refetch_is_unknown() -> None:
+    existing = _row(60_000)
+    existing["quote_volume"] = "0"
+    incoming = _row(60_000)
+    incoming["quote_volume"] = ""
+
+    merged = _merge_rows({60_000: existing}, {60_000: incoming})
+
+    assert merged[60_000]["quote_volume"] == "0"
+
+
+def test_merge_rejects_conflicting_known_quote_volume() -> None:
+    existing = _row(60_000)
+    incoming = _row(60_000)
+    incoming["quote_volume"] = "1001"
+
+    with pytest.raises(ValueError, match="immutable candle conflict"):
+        _merge_rows({60_000: existing}, {60_000: incoming})
+
 def test_coverage_counts_missing_intervals() -> None:
     rows = {0: _row(0), 15 * 60_000: _row(15 * 60_000), 45 * 60_000: _row(45 * 60_000)}
     coverage = _coverage(rows, TIMEFRAME_MS["15m"])
