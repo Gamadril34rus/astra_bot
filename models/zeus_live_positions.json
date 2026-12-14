@@ -4,7 +4,7 @@
       "symbol": "BTC-USDT",
       "side": "short",
       "qty": "0.35244085",
-      "stop": "47931.0",
+      "stop": "47865.399999999994",
       "tp": "45482.6988355357318",
       "entry": "46792.2",
       "leverage": 6,
@@ -21,7 +21,7 @@
       "initial_stop_v1": true,
       "tp_parity_v1": true,
       "early_tp1": true,
-      "peak_low": "46572.3",
+      "peak_low": "46506.7",
       "current_regime": "RANGE",
       "be_earned": true,
       "peak_high": "47250.0"
@@ -50,7 +50,45 @@
       "peak_high": "62.907",
       "be_earned": true,
       "current_regime": "RANGE"
+    },
+    "SOL-USDT|short": {
+      "symbol": "SOL-USDT",
+      "side": "short",
+      "qty": "363.19577293",
+      "stop": "58.394556",
+      "tp": "55.63004420",
+      "entry": "56.612",
+      "leverage": 6,
+      "pending_verify": false,
+      "signal_id": "zeus_multi_top_breakdown|SOL-USDT|short|1797267600000",
+      "ts": 1797271383.6211152,
+      "be_moved": false,
+      "initial_stop": "58.394556",
+      "tp_frac": "0.3",
+      "opened_at_ms": 1797271383621,
+      "plan_qty": "363.19577293",
+      "qty_ratio": 1.0,
+      "tp1": "55.63004420"
+    },
+    "INJ-USDT|short": {
+      "symbol": "INJ-USDT",
+      "side": "short",
+      "qty": "3161.29158245",
+      "stop": "4.9268339999999995",
+      "tp": "4.609341300000000275",
+      "entry": "4.718",
+      "leverage": 6,
+      "pending_verify": false,
+      "signal_id": "zeus_multi_top_breakdown|INJ-USDT|short|1797267600000",
+      "ts": 1797271389.7457316,
+      "be_moved": false,
+      "initial_stop": "4.9268339999999995",
+      "tp_frac": "0.3",
+      "opened_at_ms": 1797271389745,
+      "plan_qty": "3161.29158245",
+      "qty_ratio": 1.0,
+      "tp1": "4.609341300000000275"
     }
   },
-  "ts": 1797270758.1766703
+  "ts": 1797271389.7457478
 }
