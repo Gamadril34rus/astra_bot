@@ -57,7 +57,7 @@
       "stop": "47590.1",
       "tp": "48303.2090000000060",
       "entry": "47590.1",
-      "leverage": 5,
+      "leverage": 6,
       "pending_verify": false,
       "signal_id": "zeus_channel_boundary|BTC-USDT|long|1797192000000",
       "ts": 1797207741.9581842,
@@ -71,8 +71,11 @@
       "current_regime": "RANGE",
       "plan_qty": "1.05062764",
       "qty_ratio": 0.48999281991096294,
-      "tp1": "47852.34830000000220"
+      "tp1": "47852.34830000000220",
+      "initial_stop_v1": true,
+      "early_tp1": true,
+      "early_tp_repair_v1": true
     }
   },
-  "ts": 1797207748.9969413
+  "ts": 1797208371.7261703
 }
