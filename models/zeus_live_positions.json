@@ -99,7 +99,26 @@
       "peak_low": "46671.2",
       "be_earned": true,
       "current_regime": "RANGE"
+    },
+    "ETH-USDT|long": {
+      "symbol": "ETH-USDT",
+      "side": "long",
+      "qty": "34.55592184",
+      "stop": "1432.4607",
+      "tp": "1453.441185",
+      "entry": "1448.44",
+      "leverage": 6,
+      "pending_verify": false,
+      "signal_id": "zeus_channel_boundary|ETH-USDT|long|1797264000000",
+      "ts": 1797278600.455196,
+      "be_moved": false,
+      "initial_stop": "1432.4607",
+      "tp_frac": "0.3",
+      "opened_at_ms": 1797278600455,
+      "plan_qty": "34.55592184",
+      "qty_ratio": 1.0,
+      "tp1": "1453.441185"
     }
   },
-  "ts": 1797277959.5735526
+  "ts": 1797278600.4552128
 }
