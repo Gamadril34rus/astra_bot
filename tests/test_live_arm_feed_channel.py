@@ -9,6 +9,7 @@ from astra_bot.core.models import TradeDirection
 from astra_bot.decision.live_arm_feed import (
     FEED_SYMBOLS,
     STRATEGY_NAME,
+    _allow_multi_top_1h_fallback,
     make_signal_id,
     paper_channel_config,
     produce_pending,
@@ -36,6 +37,17 @@ def _sig(symbol="BTC-USDT", side="long", entry=100, stop=95, tp=110, conf=0.7):
         market_regime="UNKNOWN",
         features={},
     )
+
+
+def test_multi_top_1h_fallback_is_opt_in(monkeypatch):
+    monkeypatch.delenv("ZEUS_MULTI_TOP_1H_FALLBACK", raising=False)
+    assert _allow_multi_top_1h_fallback() is False
+    for value in ("1", "true", "yes", "on"):
+        monkeypatch.setenv("ZEUS_MULTI_TOP_1H_FALLBACK", value)
+        assert _allow_multi_top_1h_fallback() is True
+    for value in ("0", "false", "no", "off"):
+        monkeypatch.setenv("ZEUS_MULTI_TOP_1H_FALLBACK", value)
+        assert _allow_multi_top_1h_fallback() is False
 
 
 def test_feed_symbols_match_paper_clock():
