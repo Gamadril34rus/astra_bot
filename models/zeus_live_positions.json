@@ -21,7 +21,7 @@
       "initial_stop_v1": true,
       "tp_parity_v1": true,
       "early_tp1": true,
-      "peak_high": "61.944",
+      "peak_high": "62.285",
       "be_earned": true,
       "current_regime": "RANGE"
     },
@@ -49,7 +49,26 @@
       "peak_low": "46777.3",
       "current_regime": "RANGE",
       "be_earned": true
+    },
+    "ETH-USDT|long": {
+      "symbol": "ETH-USDT",
+      "side": "long",
+      "qty": "19.98333598813914449903814343",
+      "stop": "1434.7674",
+      "tp": "1457.230930",
+      "entry": "1451.09",
+      "leverage": 6,
+      "pending_verify": false,
+      "signal_id": "zeus_channel_boundary|ETH-USDT|long|1797235200000",
+      "ts": 1797250957.7669115,
+      "be_moved": false,
+      "initial_stop": "1434.7674",
+      "tp_frac": "0.3",
+      "opened_at_ms": 1797250957766,
+      "plan_qty": "22.50665857",
+      "qty_ratio": 1.0,
+      "tp1": "1457.230930"
     }
   },
-  "ts": 1797250396.4936743
+  "ts": 1797250957.7669277
 }
