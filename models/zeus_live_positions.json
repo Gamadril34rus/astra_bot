@@ -25,30 +25,6 @@
       "be_earned": true,
       "current_regime": "RANGE"
     },
-    "SOL-USDT|short": {
-      "symbol": "SOL-USDT",
-      "side": "short",
-      "qty": "363.19",
-      "stop": "56.5553880",
-      "tp": "55.63004420",
-      "entry": "56.612",
-      "leverage": 6,
-      "pending_verify": false,
-      "signal_id": "zeus_multi_top_breakdown|SOL-USDT|short|1797267600000",
-      "ts": 1797282163.7612638,
-      "be_moved": true,
-      "initial_stop": "58.394556",
-      "opened_at_ms": 1797271383621,
-      "tp_parity_v1": true,
-      "be_earned": true,
-      "tp_frac": "0.3",
-      "peak_low": "56.013",
-      "current_regime": "RANGE",
-      "tp1": "55.63004420",
-      "initial_stop_v1": true,
-      "early_tp1": true,
-      "early_tp_repair_v1": true
-    },
     "INJ-USDT|short": {
       "symbol": "INJ-USDT",
       "side": "short",
@@ -96,7 +72,26 @@
       "initial_stop_v1": true,
       "early_tp1": true,
       "early_tp_repair_v1": true
+    },
+    "SOL-USDT|short": {
+      "symbol": "SOL-USDT",
+      "side": "short",
+      "qty": "314.70948316",
+      "stop": "58.394556",
+      "tp": "55.42414980",
+      "entry": "56.283",
+      "leverage": 6,
+      "pending_verify": false,
+      "signal_id": "zeus_multi_top_breakdown|SOL-USDT|short|1797278400000",
+      "ts": 1797284582.9922454,
+      "be_moved": false,
+      "initial_stop": "58.394556",
+      "tp_frac": "0.3",
+      "opened_at_ms": 1797284582992,
+      "plan_qty": "314.70948316",
+      "qty_ratio": 1.0,
+      "tp1": "55.42414980"
     }
   },
-  "ts": 1797283982.8729837
+  "ts": 1797284582.9922688
 }
