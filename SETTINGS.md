@@ -37,6 +37,7 @@
 | ZEUS_PF_SKIP_SCRATCHED | `live_risk.py` | 1 (игнорировать scratched exits) | 1 |
 | PF accounting | `live_risk.py` | Один финальный exit на trade_id; partial_fill отдельно не учитывается | Один финальный exit на trade_id; повторные exit обновляются последней записью |
 | ZEUS_STOP_PULL_PCT | `live_exit_engine.py` | 0 (выключен) | 0 |
+| ZEUS_MULTI_TOP_1H_FALLBACK | `live_arm_feed.py` | `0` (1h multi-top fallback off by default) | `1` enables the legacy 1h fallback; keep off until independent OOS validation |
 | ZEUS_RETEST_V1 | `zeus-live-clock.yml` | Shadow-режим задаётся кодовым/runner default | `shadow` |
 | ZEUS_MIN_STOP_PCT | `live_arm_wiring.py` | 0.01 | 0.01 |
 | ZEUS_DEAD_FLAT_EXIT | `zeus_live_clock.py` | 1 (включён); age=12h, MFE=0.15R | 1; age=12h, MFE=0.15R |
