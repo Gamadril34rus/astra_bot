@@ -136,3 +136,119 @@ def test_multi_bottom_breakout_long():
     assert sig is not None
     assert sig.side == "long"
     assert sig.entry > sig.stop
+
+
+
+def _hourly_bars(start_ts: int, count: int = 32, *, trend: str = "down"):
+    bars = []
+    for i in range(count):
+        progress = i / max(count - 1, 1)
+        close = 101.5 - 1.9 * progress if trend == "down" else 98.5 + 1.9 * progress
+        bars.append({
+            "open_time": start_ts + i * 3_600_000,
+            "high": close + 0.5,
+            "low": close - 0.5,
+            "close": close,
+        })
+    return bars
+
+
+def test_short_breakout_requires_closed_hourly_retest():
+    from astra_bot.strategies.zeus_multi_top_breakdown import confirm_breakout_retest
+
+    start = 1_700_000_000_000
+    bars = _hourly_bars(start, trend="down")
+    bars[-1].update(high=100.1, low=98.9, close=99.6)
+    confirmed = confirm_breakout_retest(
+        bars,
+        side="short",
+        neckline=100.0,
+        breakout_close_time_ms=start + 31 * 3_600_000,
+        entry_price=99.6,
+    )
+    assert confirmed is not None
+    assert confirmed["bar_ts"] == start + 31 * 3_600_000
+
+
+def test_long_breakout_requires_closed_hourly_retest():
+    from astra_bot.strategies.zeus_multi_top_breakdown import confirm_breakout_retest
+
+    start = 1_700_000_000_000
+    bars = _hourly_bars(start, trend="up")
+    bars[-1].update(high=101.1, low=99.9, close=100.4)
+    confirmed = confirm_breakout_retest(
+        bars,
+        side="long",
+        neckline=100.0,
+        breakout_close_time_ms=start + 31 * 3_600_000,
+        entry_price=100.4,
+    )
+    assert confirmed is not None
+
+
+def test_retest_rejects_chase_or_pre_breakout_candle():
+    from astra_bot.strategies.zeus_multi_top_breakdown import confirm_breakout_retest
+
+    start = 1_700_000_000_000
+    bars = _hourly_bars(start, trend="down")
+    bars[-1].update(high=100.1, low=98.9, close=99.6)
+    too_early = confirm_breakout_retest(
+        bars, side="short", neckline=100.0,
+        breakout_close_time_ms=start + 32 * 3_600_000,
+        entry_price=99.6,
+    )
+    too_far = confirm_breakout_retest(
+        bars, side="short", neckline=100.0,
+        breakout_close_time_ms=start + 31 * 3_600_000,
+        entry_price=98.5,
+    )
+    no_touch = _hourly_bars(start, trend="down")
+    no_touch[-1].update(high=99.5, low=98.9, close=99.2)
+    missed = confirm_breakout_retest(
+        no_touch, side="short", neckline=100.0,
+        breakout_close_time_ms=start + 31 * 3_600_000,
+        entry_price=99.2,
+    )
+    assert too_early is None
+    assert too_far is None
+    assert missed is None
+
+
+
+def test_retest_gate_rejects_second_retest():
+    from astra_bot.strategies.zeus_multi_top_breakdown import confirm_breakout_retest
+
+    start = 1_700_000_000_000
+    bars = _hourly_bars(start, count=33, trend="down")
+    bars[-2].update(high=100.1, low=98.9, close=99.6)
+    bars[-1].update(high=100.1, low=98.9, close=99.6)
+    result = confirm_breakout_retest(
+        bars,
+        side="short",
+        neckline=100.0,
+        breakout_close_time_ms=start + 31 * 3_600_000,
+        entry_price=99.6,
+    )
+    assert result is None
+
+
+
+def test_retest_gate_requires_1h_ema_alignment():
+    from astra_bot.strategies.zeus_multi_top_breakdown import confirm_breakout_retest
+
+    start = 1_700_000_000_000
+    short_against_trend = _hourly_bars(start, trend="up")
+    short_against_trend[-1].update(high=100.1, low=98.9, close=99.6)
+    blocked_short = confirm_breakout_retest(
+        short_against_trend, side="short", neckline=100.0,
+        breakout_close_time_ms=start + 31 * 3_600_000, entry_price=99.6,
+    )
+
+    long_against_trend = _hourly_bars(start, trend="down")
+    long_against_trend[-1].update(high=101.1, low=99.9, close=100.4)
+    blocked_long = confirm_breakout_retest(
+        long_against_trend, side="long", neckline=100.0,
+        breakout_close_time_ms=start + 31 * 3_600_000, entry_price=100.4,
+    )
+    assert blocked_short is None
+    assert blocked_long is None

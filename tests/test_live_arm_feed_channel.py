@@ -9,6 +9,7 @@ from astra_bot.core.models import TradeDirection
 from astra_bot.decision.live_arm_feed import (
     FEED_SYMBOLS,
     STRATEGY_NAME,
+    _allow_multi_top_1h_fallback,
     make_signal_id,
     paper_channel_config,
     produce_pending,
@@ -400,3 +401,13 @@ def test_zone_scan_failure_invalidates_previous_cache(monkeypatch):
     assert symbol not in feed._ZONE_CACHE
     assert symbol not in feed._ZONE_SHADOW_CACHE
     assert symbol not in feed._ZONE_PROFILE_META
+
+
+
+def test_multi_top_1h_fallback_is_opt_in(monkeypatch):
+    monkeypatch.delenv("ZEUS_MULTI_TOP_1H_FALLBACK", raising=False)
+    assert _allow_multi_top_1h_fallback() is False
+    monkeypatch.setenv("ZEUS_MULTI_TOP_1H_FALLBACK", "1")
+    assert _allow_multi_top_1h_fallback() is True
+    monkeypatch.setenv("ZEUS_MULTI_TOP_1H_FALLBACK", "off")
+    assert _allow_multi_top_1h_fallback() is False
