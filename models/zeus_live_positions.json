@@ -4,7 +4,7 @@
       "symbol": "BTC-USDT",
       "side": "short",
       "qty": "0.35244085",
-      "stop": "47865.399999999994",
+      "stop": "47857.0",
       "tp": "45482.6988355357318",
       "entry": "46792.2",
       "leverage": 6,
@@ -21,7 +21,7 @@
       "initial_stop_v1": true,
       "tp_parity_v1": true,
       "early_tp1": true,
-      "peak_low": "46506.7",
+      "peak_low": "46498.3",
       "current_regime": "RANGE",
       "be_earned": true,
       "peak_high": "47250.0"
@@ -68,7 +68,12 @@
       "opened_at_ms": 1797271383621,
       "plan_qty": "363.19577293",
       "qty_ratio": 1.0,
-      "tp1": "55.63004420"
+      "tp1": "55.63004420",
+      "initial_stop_v1": true,
+      "tp_parity_v1": true,
+      "early_tp1": true,
+      "peak_low": "56.716",
+      "current_regime": "RANGE"
     },
     "INJ-USDT|short": {
       "symbol": "INJ-USDT",
@@ -87,8 +92,14 @@
       "opened_at_ms": 1797271389745,
       "plan_qty": "3161.29158245",
       "qty_ratio": 1.0,
-      "tp1": "4.609341300000000275"
+      "tp1": "4.609341300000000275",
+      "initial_stop_v1": true,
+      "tp_parity_v1": true,
+      "early_tp1": true,
+      "peak_low": "4.731",
+      "be_earned": true,
+      "current_regime": "WEAK_BEAR_TREND"
     }
   },
-  "ts": 1797271389.7457478
+  "ts": 1797271971.53276
 }
