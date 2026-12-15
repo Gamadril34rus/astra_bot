@@ -1,13 +1,11 @@
 """Proxy v1 channel: lookback 48, width near, clone, retest shadow."""
 from __future__ import annotations
 
-import os
+from astra_bot.decision.live_arm_feed import paper_channel_config
 from astra_bot.strategies.zeus_channel_boundary import (
     ZeusChannelBoundaryConfig,
-    ZeusChannelBoundaryStrategy,
     _retest_mode,
 )
-from astra_bot.decision.live_arm_feed import paper_channel_config
 
 
 def test_paper_config_proxy_v1():
