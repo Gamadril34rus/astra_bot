@@ -11,6 +11,7 @@ import logging
 import os
 import tempfile
 from collections.abc import Awaitable, Callable
+from dataclasses import dataclass
 from datetime import UTC, date, datetime, time
 from decimal import Decimal, InvalidOperation
 from itertools import pairwise
@@ -18,6 +19,11 @@ from pathlib import Path
 from typing import Any
 
 from astra_bot.adapters.bingx.client import BINGX_API_BASE, BingXClient
+
+try:  # aiohttp нужен только для --klines-api v2
+    import aiohttp
+except ImportError:  # pragma: no cover
+    aiohttp = None
 from astra_bot.utils.retry import is_exchange_endpoint_cooldown_error
 
 LOGGER = logging.getLogger("bingx_candle_archive")
@@ -51,6 +57,78 @@ CSV_FIELDS = (
 )
 PRICE_FIELDS = ("open", "high", "low", "close", "volume", "quote_volume")
 OPTIONAL_VOLUME_FIELDS = ("taker_buy_volume", "taker_buy_quote_volume")
+
+#: Публичный v2 klines-эндпоинт: те же данные, что v3, но заметно мягче
+#: лимиты (проверено серией 500-барных страниц без 100410).
+V2_KLINES_URL = "https://open-api.bingx.com/openApi/swap/v2/quote/klines"
+
+
+@dataclass
+class _ShimCandle:
+    """Минимальный объект с полями, которые читает _row_from_candle."""
+
+    open_time: int
+    open: Decimal
+    high: Decimal
+    low: Decimal
+    close: Decimal
+    volume: Decimal
+    quote_volume: Decimal
+    trades_count: int = 0
+    taker_buy_volume: Decimal | None = None
+    taker_buy_quote_volume: Decimal | None = None
+
+
+class V2KlinesClient:
+    """Drop-in страница-фечер v2 для archive-скрипта (interface as BingXClient)."""
+
+    def __init__(self) -> None:
+        if aiohttp is None:
+            raise RuntimeError("aiohttp is required for --klines-api v2")
+        self._session: aiohttp.ClientSession | None = None
+
+    async def initialize(self) -> None:
+        if self._session is None or self._session.closed:
+            self._session = aiohttp.ClientSession()
+
+    async def close(self) -> None:
+        if self._session is not None and not self._session.closed:
+            await self._session.close()
+
+    async def fetch_kline_page(self, symbol, timeframe, *, start_time_ms=None,
+                               end_time_ms=None, limit=500):
+        assert self._session is not None
+        params = {
+            "symbol": symbol,
+            "interval": timeframe,
+            "limit": min(int(limit), 1000),
+        }
+        if start_time_ms is not None:
+            params["startTime"] = int(start_time_ms)
+        if end_time_ms is not None:
+            params["endTime"] = int(end_time_ms)
+        async with self._session.get(V2_KLINES_URL, params=params,
+                                     timeout=aiohttp.ClientTimeout(total=25)) as resp:
+            if resp.status != 200:
+                raise RuntimeError(f"bingx_v2_http_{resp.status}")
+            payload = await resp.json()
+        if payload.get("code") != 0:
+            raise RuntimeError(f"bingx_v2_code_{payload.get('code')}:{payload.get('msg')}")
+        candles = [
+            _ShimCandle(
+                open_time=int(item["time"]),
+                open=Decimal(str(item["open"])),
+                high=Decimal(str(item["high"])),
+                low=Decimal(str(item["low"])),
+                close=Decimal(str(item["close"])),
+                volume=Decimal(str(item.get("volume") or 0)),
+                quote_volume=Decimal(0),
+                trades_count=int(item.get("tradesCount") or 0),
+            )
+            for item in (payload.get("data") or [])
+        ]
+        candles.sort(key=lambda candle: candle.open_time)
+        return candles
 
 
 async def _call_with_cooldown(
@@ -265,6 +343,7 @@ async def _download_pair(
     symbol: str,
     timeframe: str,
     mode: str,
+    page_delay_ms: int = 0,
     start_ms: int,
     now_ms: int,
     refresh_optional_fields: bool = False,
@@ -313,6 +392,8 @@ async def _download_pair(
             label=f"BingX {symbol} {timeframe} {cursor_start}",
         )
         pages += 1
+        if page_delay_ms > 0:
+            await asyncio.sleep(page_delay_ms / 1000.0)
         expected_times = list(range(cursor_start, page_last_open + 1, interval_ms))
         actual_times = sorted(
             int(candle.open_time)
@@ -372,7 +453,7 @@ async def _download_pair(
     return coverage, len(incoming)
 
 
-async def run(args: argparse.Namespace) -> dict[str, Any]:
+async def run(args: argparse.Namespace) -> dict[str, Any]:  # noqa: C901
     if args.mode == "daily" and not MANIFEST_PATH.is_file():
         raise RuntimeError(
             "missing initial archive manifest; "
@@ -382,13 +463,16 @@ async def run(args: argparse.Namespace) -> dict[str, Any]:
     start_date = date.fromisoformat(args.start_date)
     start_ms = int(datetime.combine(start_date, time.min, tzinfo=UTC).timestamp() * 1000)
     now_ms = int(datetime.now(tz=UTC).timestamp() * 1000)
-    client = BingXClient(
-        {
-            "base_url": BINGX_API_BASE,
-            "rate_limit_qps": float(os.environ.get("BINGX_ARCHIVE_QPS", "0.2")),
-            "contract_type": "linear",
-        }
-    )
+    if getattr(args, "klines_api", "v3") == "v2":
+        client: Any = V2KlinesClient()
+    else:
+        client = BingXClient(
+            {
+                "base_url": BINGX_API_BASE,
+                "rate_limit_qps": float(os.environ.get("BINGX_ARCHIVE_QPS", "0.2")),
+                "contract_type": "linear",
+            }
+        )
     await client.initialize()
     results: dict[str, Any] = {}
     try:
@@ -403,6 +487,7 @@ async def run(args: argparse.Namespace) -> dict[str, Any]:
                     start_ms=start_ms,
                     now_ms=now_ms,
                     refresh_optional_fields=args.refresh_optional_fields,
+                    page_delay_ms=args.page_delay_ms,
                 )
                 results[f"{symbol}:{timeframe}"] = report
     finally:
@@ -451,6 +536,18 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--start-date", default="2021-01-01")
     parser.add_argument("--symbols", default=",".join(SYMBOLS))
     parser.add_argument("--timeframes")
+    parser.add_argument(
+        "--klines-api",
+        choices=("v3", "v2"),
+        default="v3",
+        help="klines endpoint: v3 (client default) or v2 (softer rate limits)",
+    )
+    parser.add_argument(
+        "--page-delay-ms",
+        type=int,
+        default=0,
+        help="throttle between kline pages (ms); 0 keeps the CI behaviour",
+    )
     parser.add_argument(
         "--refresh-optional-fields",
         action="store_true",

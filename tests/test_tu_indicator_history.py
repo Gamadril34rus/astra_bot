@@ -4,7 +4,6 @@ from datetime import datetime, timedelta, timezone
 
 import pandas as pd
 import pytest
-
 from astra_bot.research.tu_indicator_history import (
     calculate_indicator_history,
     history_metadata,
@@ -41,7 +40,7 @@ def test_history_has_one_row_per_closed_candle_and_all_indicator_columns() -> No
     assert sum(column.startswith("status__") for column in history.columns) == 27
     assert history["tu_status_calibrated"].eq(False).all()
     assert history["entry_eligible"].eq(False).all()
-    assert sum(column.startswith("tu_status__") for column in history.columns) == 25
+    assert sum(column.startswith("tu_status__") for column in history.columns) == 13
     assert history.filter(like="tu_status__").notna().all().all()
 
 

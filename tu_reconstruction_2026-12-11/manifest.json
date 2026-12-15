@@ -1,0 +1,342 @@
+{
+  "archive": "tu_reconstruction_archive_2026-12-11",
+  "created": "2026-12-11",
+  "repository": "Gamadril34rus/astra_bot",
+  "branch": "research/tu-control-verification-20261211",
+  "commit": "d7df83758d864aaaf181890bc6810f454200589c",
+  "commit_base_research": "aa01dbf3b4a881a5f0c49d41b494049964f26746",
+  "commit_base_fix_pr476": "fix/tu-public-api-vst-20261211",
+  "test_results": "101 passed, 0 failed — полный TU-набор на d7df837 (83 прежних + 10 контрольных + 8 по вариантам формул); контрольный runner scripts/tu_calibration_control.py — 9/9 сценариев PASS; ruff (E/F/W/I/B/UP/SIM/PIE/RUF, line-length 100) — без замечаний",
+  "sections": {
+    "reports": "отчёты и артефакты раундов 1 (aa01dbf) и 2 (d7df837)",
+    "code": "TU-подмножество исходников коммита d7df837 (без models/*.jsonl)"
+  },
+  "file_count": 65,
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 3747,
+      "sha256": "f805e7e35b87a0ab8e6fdbd8f9163576b710a4468c0a693f29cb5a29913b12cb"
+    },
+    {
+      "path": "code/.github/workflows/zeus-live-clock.yml",
+      "bytes": 9404,
+      "sha256": "9b6928cef9815936b12140a2fa761c30a446291f439c627eb53f56e2b35f7364"
+    },
+    {
+      "path": "code/astra_bot/decision/tu_demo_feed.py",
+      "bytes": 8837,
+      "sha256": "ec9b50df95fec8d566bd8ec5890da1f20bce8e99fc2aaf6e39d49ae4be214be5"
+    },
+    {
+      "path": "code/astra_bot/decision/tu_public_api.py",
+      "bytes": 6215,
+      "sha256": "05abf00f44fd6e007fde05b5b147754f08dbecf71236f36276e635ac5ad561d3"
+    },
+    {
+      "path": "code/astra_bot/decision/tu_signal_consensus.py",
+      "bytes": 7079,
+      "sha256": "3c1720e4169c920762031586be8c7313ab6ccd747d16866a3cc89b2f5275586b"
+    },
+    {
+      "path": "code/astra_bot/decision/tu_signal_source.py",
+      "bytes": 8473,
+      "sha256": "62204e2a6549493e50f9a86bdbb73717c57011ae48fe8c4df9bf4447148680b4"
+    },
+    {
+      "path": "code/astra_bot/research/__init__.py",
+      "bytes": 86,
+      "sha256": "a9328a3778fe22be4538dcd5dff277e1073e687af9a63ef55de3d3e66e0911b4"
+    },
+    {
+      "path": "code/astra_bot/research/bsr/__init__.py",
+      "bytes": 343,
+      "sha256": "55b49008888993949c94815b1a037ac2e2da865cee7c6fcd7b65a865e3d5c6a3"
+    },
+    {
+      "path": "code/astra_bot/research/bsr/basis.py",
+      "bytes": 3171,
+      "sha256": "9b774bd992d6139390ca43f96a91edd955a21436ec3c511bce19e178ace108cd"
+    },
+    {
+      "path": "code/astra_bot/research/bsr/binance_spot_recorder.py",
+      "bytes": 3667,
+      "sha256": "6c182ffcd77f42519beccc38460d4212076810a65fc56d9fd9c99b3f30431d54"
+    },
+    {
+      "path": "code/astra_bot/research/bsr/bingx_public.py",
+      "bytes": 4724,
+      "sha256": "fa2407d878952a056da400708be7f7082f58753967ce22ac00db72cc261c9433"
+    },
+    {
+      "path": "code/astra_bot/research/bsr/capture_audit.py",
+      "bytes": 13164,
+      "sha256": "d220313be5b3384987d718212f6be839d527021c4e7b727c1091a812a875ff6d"
+    },
+    {
+      "path": "code/astra_bot/research/bsr/clock_sync.py",
+      "bytes": 7269,
+      "sha256": "36d2d26e6b602a0516370185c97126fbc1915487e86baa72d05aaec07b184759"
+    },
+    {
+      "path": "code/astra_bot/research/bsr/economics.py",
+      "bytes": 5549,
+      "sha256": "1123d08090d649a08034e8d7b4cfd2be39a7491f62cbbe4e71639c50e7cb55c4"
+    },
+    {
+      "path": "code/astra_bot/research/bsr/features.py",
+      "bytes": 5384,
+      "sha256": "03555579487ece3013613e91444bb5052cc0163d81af6645deeb4034d773dc9f"
+    },
+    {
+      "path": "code/astra_bot/research/bsr/models.py",
+      "bytes": 2732,
+      "sha256": "36763fbc7d5b1bf68a45bf5bcfff240ebf8659d85bf46bc5da05d1aa526afbb6"
+    },
+    {
+      "path": "code/astra_bot/research/bsr/websocket_recorder.py",
+      "bytes": 8922,
+      "sha256": "2ca440a738a04c868f295280697f3aea639249e7ec8eb50806425254bad1305c"
+    },
+    {
+      "path": "code/astra_bot/research/isolated_shadow.py",
+      "bytes": 65851,
+      "sha256": "39df533d06798044554b3add32d468721c380fae8e53fd16f23e73422de7a7f1"
+    },
+    {
+      "path": "code/astra_bot/research/tu_calibration_stand.py",
+      "bytes": 11523,
+      "sha256": "b8dc79fe957cc1b81047cb57dde55cab57a602406961b182c15063a422f9502a"
+    },
+    {
+      "path": "code/astra_bot/research/tu_formula_variants.py",
+      "bytes": 7054,
+      "sha256": "3cc8e53addc89560893f8e69dc0c48a6de9d4fa53d2d6d0d92cc0a4d8d727b04"
+    },
+    {
+      "path": "code/astra_bot/research/tu_indicator_history.py",
+      "bytes": 10287,
+      "sha256": "3c7aaabdc3f801c12e8daa170de45ad228915ae6fa55e7132d1dca5cd391a70e"
+    },
+    {
+      "path": "code/astra_bot/research/tu_indicator_reconstruction.py",
+      "bytes": 48153,
+      "sha256": "ace7d62ce25825f638cc648e7383e7fdc8ed1f87671add20342086b8191bbcd6"
+    },
+    {
+      "path": "code/astra_bot/research/tu_replay.py",
+      "bytes": 5836,
+      "sha256": "aeab0b4c28b0d6ac63a1fcffdfb3a29358510997511b1b3d6d09cb382dac9066"
+    },
+    {
+      "path": "code/docs/TU_CALIBRATION_STAND.md",
+      "bytes": 3062,
+      "sha256": "3e44dff4907cbcd29ae7912fac28c3c1caef5bc6afc213482b3727afa98ba190"
+    },
+    {
+      "path": "code/docs/TU_MANUAL_CAPTURE_PROTOCOL.md",
+      "bytes": 8300,
+      "sha256": "0eab4a3d464c442fdc032b3168a77413beb44fc72025517b0c694cbc59555c5b"
+    },
+    {
+      "path": "code/docs/TU_RECONSTRUCTION_REPORT.md",
+      "bytes": 24146,
+      "sha256": "459b11427827c9a53be5dfc2aed15e192d231e58af84e4a59b781c2b119947ca"
+    },
+    {
+      "path": "code/docs/TU_SIGNAL_INTEGRATION.md",
+      "bytes": 4202,
+      "sha256": "9effbba586c636d4ed9fa52829e773a06dbac4d04f29fdedefbf465b0de6684a"
+    },
+    {
+      "path": "code/docs/examples/generate_trade_cards.py",
+      "bytes": 1641,
+      "sha256": "9e90688fc76a70d8b14a536c5675e971c87fa3443aebf097a1bbe85ce4d3cd39"
+    },
+    {
+      "path": "code/docs/examples/trade_card_minus.png",
+      "bytes": 2949620,
+      "sha256": "1ddd7caac7c6d252d07b2c326f0af88725806f889d7326b6293f6b0a72dbcef9"
+    },
+    {
+      "path": "code/docs/examples/trade_card_plus.png",
+      "bytes": 2054346,
+      "sha256": "a64076cb3cb2b87d0f067c7878d79a418a407dff30e152cb085ec542696fa432"
+    },
+    {
+      "path": "code/docs/examples/trade_chart_sample.png",
+      "bytes": 4264,
+      "sha256": "4883a7773b306e76a52fe0801a2e31937e5a7ae5accaa3dba2363116dcca4b60"
+    },
+    {
+      "path": "code/docs/examples/tu_manual_snapshot_template.csv",
+      "bytes": 2584,
+      "sha256": "6dc5c0b452533fdc1d5953d2e18f5f4ffa28ae84481796b5f3632ccd38b4c080"
+    },
+    {
+      "path": "code/docs/examples/tu_manual_snapshot_template.json",
+      "bytes": 1734,
+      "sha256": "99802d00db237ebc79727465dbe3d70677875d4ba64c9994f05999154f707e52"
+    },
+    {
+      "path": "code/pyproject.toml",
+      "bytes": 2782,
+      "sha256": "13783937b0e759f79a9f4d69d257008144361c6f953f2bec562820ff16b12f1f"
+    },
+    {
+      "path": "code/requirements.txt",
+      "bytes": 921,
+      "sha256": "b3676ff0195d7196f08e28ee580948b5ac4aa3d76dc26b055499dc274d70915f"
+    },
+    {
+      "path": "code/scripts/poll_tu_signals.py",
+      "bytes": 6843,
+      "sha256": "50a721e1adf5237f0d66e4a0bb5525fcca3e30937e6fbae70ea20edaf10a6045"
+    },
+    {
+      "path": "code/scripts/tu_calibration_control.py",
+      "bytes": 17248,
+      "sha256": "72d9edd02c07a04c33ae05d6d97fe18b41812218c3026c1c77bf3ed408d04b5e"
+    },
+    {
+      "path": "code/scripts/tu_calibration_stand.py",
+      "bytes": 4709,
+      "sha256": "b9289b377940b357a6c73067b0ce3bfa4e5b77d1577a525ad75455b5b42a3ad5"
+    },
+    {
+      "path": "code/scripts/tu_replay_history.py",
+      "bytes": 5022,
+      "sha256": "ce612c3cee5b45186cec53f6e95fef7136f825150824b30d4a9663fc18b9c8ee"
+    },
+    {
+      "path": "code/scripts/zeus_live_clock.py",
+      "bytes": 126347,
+      "sha256": "cff01cab34f9fcc634a4b0b004f3334046f125ff3ceab5bb229219af5b248e43"
+    },
+    {
+      "path": "code/tests/research/test_tu_calibration_control.py",
+      "bytes": 16543,
+      "sha256": "f3303c40f4feac441899867abb63c4b807229d5aaf6f6772a98b741378f5c878"
+    },
+    {
+      "path": "code/tests/research/test_tu_calibration_stand.py",
+      "bytes": 9653,
+      "sha256": "83cc6431239f7e992bf9bd69b4a8336f7a8df00231e059b2e98cc3ba8864bc70"
+    },
+    {
+      "path": "code/tests/research/test_tu_formula_variants.py",
+      "bytes": 7237,
+      "sha256": "17544ae3fb149664343f44eda47e4132a1cc0fb8885b37aea5034f7ba7dcc44a"
+    },
+    {
+      "path": "code/tests/research/test_tu_replay.py",
+      "bytes": 6300,
+      "sha256": "ef766e4d25d965372e60a38ff07b99e7fe68ced65f0e282b6f3a23f17adaa628"
+    },
+    {
+      "path": "code/tests/test_live_clock_structure.py",
+      "bytes": 5547,
+      "sha256": "c65583da3c506ca07c56138a45e0c1cc0fb3c428e917205cb62d893e59bf40b1"
+    },
+    {
+      "path": "code/tests/test_live_clock_workflow_resilience.py",
+      "bytes": 1298,
+      "sha256": "f4377e6bd465eae0bee54719a636aa60eb6b915602357c659662ca3148434d71"
+    },
+    {
+      "path": "code/tests/test_tu_indicator_history.py",
+      "bytes": 4531,
+      "sha256": "a4aed53fcb8579670b42ed489862a8ecb7eef7804db9bd53a53a768e8a3dcec1"
+    },
+    {
+      "path": "code/tests/test_tu_signal_consensus.py",
+      "bytes": 2532,
+      "sha256": "419cca699cd95b5f96463ee69b5bdea89e28dbc46ca2d930009b354f887ecade"
+    },
+    {
+      "path": "code/tests/test_tu_signal_source.py",
+      "bytes": 5307,
+      "sha256": "7b838bb663d3dcca040901ed27ad15fbeb7590b309222b69619e82e4bcdbaf63"
+    },
+    {
+      "path": "code/tests/unit/test_poll_tu_signals_api.py",
+      "bytes": 2888,
+      "sha256": "4e67d7bbadaec6c4c75ee56486b0230031fc8921e9f5fa302c337a9597912a1b"
+    },
+    {
+      "path": "code/tests/unit/test_tu_demo_feed.py",
+      "bytes": 6321,
+      "sha256": "b00b2b2875f7581206f03c0033606d0a3c20803b7bfca7a0e30c0f383427f7f1"
+    },
+    {
+      "path": "code/tests/unit/test_tu_public_api.py",
+      "bytes": 2212,
+      "sha256": "3ec59fe4d52e37179c8d64e49c3ac67f4fdc76adb57ab28998241b70c73aa7f1"
+    },
+    {
+      "path": "reports/tu_control/TU_MANUAL_CAPTURE_PROTOCOL.md",
+      "bytes": 8300,
+      "sha256": "0eab4a3d464c442fdc032b3168a77413beb44fc72025517b0c694cbc59555c5b"
+    },
+    {
+      "path": "reports/tu_control/control_report.json",
+      "bytes": 6304,
+      "sha256": "12080e09dff53a96225878ad0dc7c9f9f6f916234f1d1141f3b26da9b29840f5"
+    },
+    {
+      "path": "reports/tu_control/formula_variants_report.json",
+      "bytes": 1577,
+      "sha256": "2757b46110c39d6c446718bc77c2c559c796f618d54c4fed9b838e76cca631ed"
+    },
+    {
+      "path": "reports/tu_control_verification_report.docx",
+      "bytes": 25391,
+      "sha256": "27fb46a9c6ace6e89f3646269c0875b78cee0622b73af9024708150273718644"
+    },
+    {
+      "path": "reports/tu_control_verification_report.pdf",
+      "bytes": 292730,
+      "sha256": "8b94b0053a0d6e0b5694e1888f3d55c0f15e031d02abddbc08dd21b55c3ccb2c"
+    },
+    {
+      "path": "reports/tu_indicator_status_matrix.xlsx",
+      "bytes": 19354,
+      "sha256": "5d5a86dba1f53d3630d47ba1fcf149acf11eb61bce7754af027049a458a6c759"
+    },
+    {
+      "path": "reports/tu_manual_comparison/astra_current_panel_BTC-USDT_30m.json",
+      "bytes": 8783,
+      "sha256": "47f1bd37cf3fc54f6d1d51027928cf680046c218f06f0590ad5b41953975bef6"
+    },
+    {
+      "path": "reports/tu_manual_comparison/calibration_demo_report_BTC-USDT_30m.json",
+      "bytes": 11512,
+      "sha256": "98c7e8a8de8a4bbfc1b31a61f1b02a4ed8615f59d28e2f1c8a678ede07f56a5d"
+    },
+    {
+      "path": "reports/tu_manual_comparison/tu_manual_snapshot_template.csv",
+      "bytes": 2584,
+      "sha256": "6dc5c0b452533fdc1d5953d2e18f5f4ffa28ae84481796b5f3632ccd38b4c080"
+    },
+    {
+      "path": "reports/tu_manual_comparison/tu_manual_snapshot_template.json",
+      "bytes": 1734,
+      "sha256": "99802d00db237ebc79727465dbe3d70677875d4ba64c9994f05999154f707e52"
+    },
+    {
+      "path": "reports/tu_reconstruction_report.docx",
+      "bytes": 30983,
+      "sha256": "277cd1612c1979a42aa63c41c54bfac10f3dc691e4d2c15df0f53cf332c5a18e"
+    },
+    {
+      "path": "reports/tu_reconstruction_report.pdf",
+      "bytes": 345845,
+      "sha256": "4617177ef3b36c4e09893f5d03e8968a82515b7a249ba8418e9f6a28ba31c33d"
+    },
+    {
+      "path": "reports/tu_replay_summary.json",
+      "bytes": 25197,
+      "sha256": "f86e1d2e2cc13efa5ceb24da919c9910f45433f47e3b7ff57599c56f380613ad"
+    }
+  ]
+}

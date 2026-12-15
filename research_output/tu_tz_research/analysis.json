@@ -1,0 +1,367 @@
+{
+  "alignment_groups": {
+    "groups": 272,
+    "anchor": 160,
+    "prev": 112
+  },
+  "value_stats": {
+    "ADX": {
+      "n": 278,
+      "median_pct_err": 2.9337,
+      "median_abs_err": 0.5984,
+      "mean_abs_err": 1.4576,
+      "sign_agreement": 1.0
+    },
+    "AwesomeOscillator": {
+      "n": 277,
+      "median_pct_err": 3.493,
+      "median_abs_err": 0.0986,
+      "mean_abs_err": 161.2001,
+      "sign_agreement": 0.9711
+    },
+    "CCI": {
+      "n": 278,
+      "median_pct_err": 13.5231,
+      "median_abs_err": 12.061,
+      "mean_abs_err": 17.019,
+      "sign_agreement": 0.9532
+    },
+    "EMA10": {
+      "n": 278,
+      "median_pct_err": 0.0832,
+      "median_abs_err": 0.1425,
+      "mean_abs_err": 105.9574,
+      "sign_agreement": 1.0
+    },
+    "EMA100": {
+      "n": 270,
+      "median_pct_err": 0.0551,
+      "median_abs_err": 0.0641,
+      "mean_abs_err": 16.7165,
+      "sign_agreement": 1.0
+    },
+    "EMA20": {
+      "n": 278,
+      "median_pct_err": 0.0682,
+      "median_abs_err": 0.1077,
+      "mean_abs_err": 67.2883,
+      "sign_agreement": 1.0
+    },
+    "EMA200": {
+      "n": 262,
+      "median_pct_err": 0.9246,
+      "median_abs_err": 1.1867,
+      "mean_abs_err": 136.3321,
+      "sign_agreement": 1.0
+    },
+    "EMA5": {
+      "n": 278,
+      "median_pct_err": 0.1144,
+      "median_abs_err": 0.1765,
+      "mean_abs_err": 128.9506,
+      "sign_agreement": 1.0
+    },
+    "EMA50": {
+      "n": 278,
+      "median_pct_err": 0.0549,
+      "median_abs_err": 0.053,
+      "mean_abs_err": 35.1029,
+      "sign_agreement": 1.0
+    },
+    "Ichimoku": {
+      "n": 278,
+      "median_pct_err": 0.0692,
+      "median_abs_err": 0.0983,
+      "mean_abs_err": 13.0334,
+      "sign_agreement": 1.0
+    },
+    "MACD": {
+      "n": 274,
+      "median_pct_err": 24.3289,
+      "median_abs_err": 0.2509,
+      "mean_abs_err": 165.0898,
+      "sign_agreement": 0.9562
+    },
+    "Momentum": {
+      "n": 278,
+      "median_pct_err": 0.4455,
+      "median_abs_err": 0.4417,
+      "mean_abs_err": 0.7406,
+      "sign_agreement": 1.0
+    },
+    "PPO": {
+      "n": 276,
+      "median_pct_err": 6.0777,
+      "median_abs_err": 0.0243,
+      "mean_abs_err": 0.2672,
+      "sign_agreement": 0.9928
+    },
+    "RSI": {
+      "n": 278,
+      "median_pct_err": 3.4791,
+      "median_abs_err": 1.4713,
+      "mean_abs_err": 1.8019,
+      "sign_agreement": 1.0
+    },
+    "SMA10": {
+      "n": 278,
+      "median_pct_err": 0.0683,
+      "median_abs_err": 0.237,
+      "mean_abs_err": 117.6289,
+      "sign_agreement": 1.0
+    },
+    "SMA100": {
+      "n": 270,
+      "median_pct_err": 0.0522,
+      "median_abs_err": 0.0517,
+      "mean_abs_err": 17.8086,
+      "sign_agreement": 1.0
+    },
+    "SMA20": {
+      "n": 278,
+      "median_pct_err": 0.0608,
+      "median_abs_err": 0.0592,
+      "mean_abs_err": 30.0558,
+      "sign_agreement": 1.0
+    },
+    "SMA200": {
+      "n": 262,
+      "median_pct_err": 0.0517,
+      "median_abs_err": 0.0418,
+      "mean_abs_err": 10.0208,
+      "sign_agreement": 1.0
+    },
+    "SMA5": {
+      "n": 278,
+      "median_pct_err": 0.0978,
+      "median_abs_err": 0.1812,
+      "mean_abs_err": 165.7822,
+      "sign_agreement": 1.0
+    },
+    "SMA50": {
+      "n": 278,
+      "median_pct_err": 0.0566,
+      "median_abs_err": 0.0444,
+      "mean_abs_err": 27.5609,
+      "sign_agreement": 1.0
+    },
+    "StochRSI": {
+      "n": 238,
+      "median_pct_err": 17.3461,
+      "median_abs_err": 7.5083,
+      "mean_abs_err": 12.2452,
+      "sign_agreement": 1.0
+    },
+    "UltimateOscillator": {
+      "n": 278,
+      "median_pct_err": 3.2979,
+      "median_abs_err": 1.4465,
+      "mean_abs_err": 2.2855,
+      "sign_agreement": 1.0
+    },
+    "Williams%R": {
+      "n": 276,
+      "median_pct_err": 6.9237,
+      "median_abs_err": 4.6852,
+      "mean_abs_err": 6.7309,
+      "sign_agreement": 1.0
+    }
+  },
+  "variant_stats": {
+    "BBP:(high+low)/2-EMA13": {
+      "n": 123,
+      "median_abs_err": 0.1935
+    },
+    "BBP:high-EMA13": {
+      "n": 123,
+      "median_abs_err": 0.2024
+    },
+    "BBP:high-low": {
+      "n": 123,
+      "median_abs_err": 1.333
+    },
+    "BBP:low-EMA13": {
+      "n": 123,
+      "median_abs_err": 0.4912
+    },
+    "CCI:coef0.015": {
+      "n": 120,
+      "median_abs_err": 17.0662
+    },
+    "CCI:coef0.02": {
+      "n": 120,
+      "median_abs_err": 24.9476
+    },
+    "MACD:hist": {
+      "n": 278,
+      "median_abs_err": 0.6105
+    },
+    "MACD:line(12,26)": {
+      "n": 278,
+      "median_abs_err": 0.2504
+    },
+    "MACD:signal9": {
+      "n": 278,
+      "median_abs_err": 0.465
+    },
+    "Momentum:ratio100": {
+      "n": 278,
+      "median_abs_err": 0.4417
+    },
+    "PPO:ppo_hist": {
+      "n": 278,
+      "median_abs_err": 0.529
+    },
+    "PPO:ppo_line": {
+      "n": 278,
+      "median_abs_err": 0.0243
+    },
+    "StochRSI:D_sma3_3": {
+      "n": 278,
+      "median_abs_err": 14.2386
+    },
+    "StochRSI:K_raw": {
+      "n": 278,
+      "median_abs_err": 5.5517
+    },
+    "StochRSI:K_raw_cutlerRSI": {
+      "n": 278,
+      "median_abs_err": 16.5273
+    },
+    "StochRSI:K_sma3": {
+      "n": 278,
+      "median_abs_err": 6.39
+    }
+  },
+  "status_stats": {
+    "MA_price_vs_average": {
+      "n": 3336,
+      "agreement": 0.9457,
+      "mismatches": 181,
+      "tu_distribution": {
+        "Sell": 2676,
+        "Buy": 628,
+        "Neutral": 32
+      }
+    },
+    "RSI": {
+      "n": 278,
+      "tu_distribution": {
+        "Sell": 232,
+        "Buy": 46
+      },
+      "midline50": 0.946,
+      "30/70+midline": 0.8885,
+      "30/70+neutral": 0.0,
+      "70/30ext+midline": 0.8885,
+      "recon_panel_agreement": 0.8957,
+      "recon_panel_n": 278
+    },
+    "UltimateOscillator": {
+      "n": 278,
+      "tu_distribution": {
+        "Neutral": 232,
+        "Oversold": 18,
+        "Buy": 14,
+        "Sell": 14
+      },
+      "30/70+neutral": 0.8741,
+      "30/70+midline": 0.1115,
+      "midline50": 0.0468,
+      "recon_panel_agreement": 0.8561,
+      "recon_panel_n": 278
+    },
+    "StochRSI": {
+      "n": 278,
+      "tu_distribution": {
+        "Oversold": 85,
+        "Neutral": 82,
+        "Overbought": 70,
+        "Buy": 35,
+        "Sell": 6
+      },
+      "20/80+neutral": 0.6547,
+      "20/80+midline": 0.4209,
+      "midline50": 0.0396
+    },
+    "Williams%R": {
+      "n": 278,
+      "tu_distribution": {
+        "Oversold": 115,
+        "Neutral": 110,
+        "Buy": 35,
+        "Overbought": 12,
+        "Sell": 6
+      },
+      "-80/-20+midline": 0.4173,
+      "-80/-20+neutral": 0.7734,
+      "midline-50": 0.0647
+    },
+    "CCI": {
+      "n": 278,
+      "tu_distribution": {
+        "Sell": 94,
+        "Oversold": 82,
+        "Neutral": 63,
+        "Buy": 25,
+        "Overbought": 14
+      },
+      "±100+midline": 0.6763,
+      "±150+midline": 0.536,
+      "±200+midline": 0.464,
+      "±150+neutral": 0.3489,
+      "midline0": 0.4245
+    },
+    "MACD": {
+      "n": 278,
+      "tu_distribution": {
+        "Sell": 204,
+        "Buy": 37,
+        "Neutral": 37
+      },
+      "sign0": 0.8669
+    },
+    "PPO": {
+      "n": 278,
+      "tu_distribution": {
+        "Sell": 210,
+        "Neutral": 34,
+        "Buy": 34
+      },
+      "sign0": 0.8705
+    },
+    "AwesomeOscillator": {
+      "n": 278,
+      "tu_distribution": {
+        "Neutral": 177,
+        "Sell": 87,
+        "Buy": 14
+      },
+      "sign0": 0.3345
+    },
+    "Momentum": {
+      "n": 278,
+      "tu_distribution": {
+        "Neutral": 194,
+        "Sell": 42,
+        "Buy": 42
+      },
+      "ratio100": 0.1295,
+      "sign0": 0.1511
+    },
+    "ADX": {
+      "n": 278,
+      "tu_distribution": {
+        "Sell": 138,
+        "Neutral": 113,
+        "Buy": 27
+      },
+      "always_neutral": 0.4065
+    },
+    "HMA": {
+      "n": 278,
+      "price>HMA9": 0.5863,
+      "price>HMA5": 0.518
+    }
+  }
+}

@@ -1,0 +1,248 @@
+{
+  "astra_side": {
+    "candles_sha256": "4ff1e9003c248ff7f55c0d9072863ef48eab0e460759377c88a62c40236a73dc",
+    "closed_candle_count": 1099,
+    "decision_time_utc": "2026-12-11T14:38:17.448839+00:00",
+    "ema200_full_warmup_complete": true,
+    "exchange": "BingX",
+    "last_closed_candle_time_utc": "2026-12-11T14:30:00+00:00",
+    "market": "USDT-M Perpetual",
+    "moving_averages": [
+      {
+        "components": {},
+        "entry_eligible": false,
+        "name": "SMA5",
+        "status": "Sell",
+        "status_provenance": "ma_price_vs_average_direction_spotchecked_36_of_36_5m_not_fully_calibrated",
+        "value": 46663.0
+      },
+      {
+        "components": {},
+        "entry_eligible": false,
+        "name": "EMA5",
+        "status": "Sell",
+        "status_provenance": "ma_price_vs_average_direction_spotchecked_36_of_36_5m_not_fully_calibrated",
+        "value": 46635.808729999204
+      },
+      {
+        "components": {},
+        "entry_eligible": false,
+        "name": "SMA10",
+        "status": "Sell",
+        "status_provenance": "ma_price_vs_average_direction_spotchecked_36_of_36_5m_not_fully_calibrated",
+        "value": 46756.34
+      },
+      {
+        "components": {},
+        "entry_eligible": false,
+        "name": "EMA10",
+        "status": "Sell",
+        "status_provenance": "ma_price_vs_average_direction_spotchecked_36_of_36_5m_not_fully_calibrated",
+        "value": 46685.74158239465
+      },
+      {
+        "components": {},
+        "entry_eligible": false,
+        "name": "SMA20",
+        "status": "Sell",
+        "status_provenance": "ma_price_vs_average_direction_spotchecked_36_of_36_5m_not_fully_calibrated",
+        "value": 46679.705
+      },
+      {
+        "components": {},
+        "entry_eligible": false,
+        "name": "EMA20",
+        "status": "Sell",
+        "status_provenance": "ma_price_vs_average_direction_spotchecked_36_of_36_5m_not_fully_calibrated",
+        "value": 46752.559178558055
+      },
+      {
+        "components": {},
+        "entry_eligible": false,
+        "name": "SMA50",
+        "status": "Sell",
+        "status_provenance": "ma_price_vs_average_direction_spotchecked_36_of_36_5m_not_fully_calibrated",
+        "value": 47070.547999999995
+      },
+      {
+        "components": {},
+        "entry_eligible": false,
+        "name": "EMA50",
+        "status": "Sell",
+        "status_provenance": "ma_price_vs_average_direction_spotchecked_36_of_36_5m_not_fully_calibrated",
+        "value": 47128.600686367165
+      },
+      {
+        "components": {},
+        "entry_eligible": false,
+        "name": "SMA100",
+        "status": "Sell",
+        "status_provenance": "ma_price_vs_average_direction_spotchecked_36_of_36_5m_not_fully_calibrated",
+        "value": 48202.05
+      },
+      {
+        "components": {},
+        "entry_eligible": false,
+        "name": "EMA100",
+        "status": "Sell",
+        "status_provenance": "ma_price_vs_average_direction_spotchecked_36_of_36_5m_not_fully_calibrated",
+        "value": 47528.424495301435
+      },
+      {
+        "components": {},
+        "entry_eligible": false,
+        "name": "SMA200",
+        "status": "Sell",
+        "status_provenance": "ma_price_vs_average_direction_spotchecked_36_of_36_5m_not_fully_calibrated",
+        "value": 47832.111000000004
+      },
+      {
+        "components": {},
+        "entry_eligible": false,
+        "name": "EMA200",
+        "status": "Sell",
+        "status_provenance": "ma_price_vs_average_direction_spotchecked_36_of_36_5m_not_fully_calibrated",
+        "value": 47852.612676921126
+      }
+    ],
+    "symbol": "BTC-USDT",
+    "technical_indicators": [
+      {
+        "components": {
+          "histogram": 0.03893688876317092,
+          "ppo": -0.252099157254444,
+          "signal": -0.2910360460176149
+        },
+        "entry_eligible": false,
+        "name": "PPO",
+        "status": "Unverified",
+        "status_provenance": "ppo_status_not_calibrated_against_provider",
+        "value": -0.252099157254444
+      },
+      {
+        "components": {},
+        "entry_eligible": false,
+        "name": "UltimateOscillator",
+        "status": "Neutral",
+        "status_provenance": "public_panel_consistent_extreme_only_30_70_not_fully_calibrated",
+        "value": 43.513176354453925
+      },
+      {
+        "components": {
+          "d": 63.089457315448556,
+          "k": 52.24542077591203,
+          "raw_k": 40.674032503343675
+        },
+        "entry_eligible": false,
+        "name": "StochRSI",
+        "status": "Unverified",
+        "status_provenance": "public_panel_examples_conflict_on_middle_band_status;provider_thresholds_and_formula_not_calibrated",
+        "value": 52.24542077591203
+      },
+      {
+        "components": {
+          "histogram": 18.476889094235418,
+          "macd": -118.01932127126202,
+          "signal": -136.49621036549743
+        },
+        "entry_eligible": false,
+        "name": "MACD",
+        "status": "Unverified",
+        "status_provenance": "public_examples_match_macd_zero_line_direction;near_zero_neutral_rule_and_formula_not_calibrated",
+        "value": -118.01932127126202
+      },
+      {
+        "components": {},
+        "entry_eligible": false,
+        "name": "CCI",
+        "status": "Unverified",
+        "status_provenance": "cci_status_mapping_not_resolved",
+        "value": -101.89763379231684
+      },
+      {
+        "components": {
+          "cloud_bottom": 47413.024999999994,
+          "cloud_top": 48636.95,
+          "kijun": 46731.45,
+          "senkou_a_visible": 47413.024999999994,
+          "senkou_b_visible": 48636.95,
+          "tenkan": 46713.9
+        },
+        "entry_eligible": false,
+        "name": "Ichimoku",
+        "status": "Unverified",
+        "status_provenance": "ichimoku_status_not_calibrated_against_provider",
+        "value": 46731.45
+      },
+      {
+        "components": {
+          "hma5": 46474.73333333333,
+          "hma9": 46552.89629629629
+        },
+        "entry_eligible": false,
+        "name": "HMA",
+        "status": "Unverified",
+        "status_provenance": "hma_composite_status_not_resolved_from_public_panel",
+        "value": null
+      },
+      {
+        "components": {},
+        "entry_eligible": false,
+        "name": "RSI",
+        "status": "Sell",
+        "status_provenance": "public_panel_consistent_50_midline_not_fully_calibrated",
+        "value": 40.74156377604341
+      },
+      {
+        "components": {},
+        "entry_eligible": false,
+        "name": "Williams%R",
+        "status": "Unverified",
+        "status_provenance": "near_threshold_public_snapshot_conflicts_with_simple_extreme_bucket",
+        "value": -63.55261731873834
+      },
+      {
+        "components": {
+          "minus_di": 25.132145735252198,
+          "plus_di": 15.574949489028475
+        },
+        "entry_eligible": false,
+        "name": "ADX",
+        "status": "Unverified",
+        "status_provenance": "public_adx_values_and_labels_do_not_expose_di_components;direction_rule_not_calibrated_against_provider",
+        "value": 22.514721079244595
+      },
+      {
+        "components": {},
+        "entry_eligible": false,
+        "name": "AwesomeOscillator",
+        "status": "Unverified",
+        "status_provenance": "ao_status_mapping_not_resolved",
+        "value": -137.19882352941204
+      },
+      {
+        "components": {},
+        "entry_eligible": false,
+        "name": "Momentum",
+        "status": "Unverified",
+        "status_provenance": "momentum_status_mapping_not_resolved",
+        "value": 99.05948702002637
+      },
+      {
+        "components": {
+          "bear_power": -372.23420754377,
+          "bull_power": -18.93420754377439
+        },
+        "entry_eligible": false,
+        "name": "BullBearPower",
+        "status": "Unverified",
+        "status_provenance": "composite_formula_and_status_not_verified",
+        "value": null
+      }
+    ],
+    "timeframe": "30m"
+  },
+  "generated_utc": "2026-12-11T14:38:17.529916+00:00",
+  "how_to_compare": "Откройте страницу TU Technical Analysis для BTC/USD (или BTC-USDT) на интервале 30m, перепишите 12 строк Moving Averages и 13 строк индикаторов (значение и статус) в docs/examples/tu_manual_snapshot_template.json, затем запустите PYTHONPATH=. python scripts/tu_calibration_stand.py --snapshot <файл>. Если на странице TU указано время закрытия свечи — внесите его в last_closed_candle_time_utc (с таймзоной), иначе оставьте null: синхронизация останется честно неподтверждённой.",
+  "purpose": "manual_tu_comparison_fill_the_paired_template"
+}

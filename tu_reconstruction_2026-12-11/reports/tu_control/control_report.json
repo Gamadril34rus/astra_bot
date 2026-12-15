@@ -1,0 +1,219 @@
+{
+  "all_passed": true,
+  "findings": [
+    "C-1: TU-проекция Ultimate Oscillator в экстремумах даёт статусы Oversold/Overbought, которых нет в словаре ручного снимка (Buy/Sell/Neutral); такие строки приходится помечать Unverified — решение за владельцем.",
+    "C-2: агрегатор не дедуплицирует идентичные повторы снимка — повторная отправка одного и того же файла завышает счётчик образцов; протокол должен отправлять каждый снимок один раз."
+  ],
+  "label": "tu_calibration_stand_synthetic_control",
+  "network_access": false,
+  "passed_count": 9,
+  "research_only": true,
+  "results": [
+    {
+      "checks": [
+        {
+          "check": "rows_25_of_25",
+          "matched_rows": 25,
+          "passed": true
+        },
+        {
+          "check": "status_match_rate_1.0",
+          "passed": true,
+          "status_comparable": 14
+        },
+        {
+          "check": "mean_absolute_error_zero",
+          "numeric_comparable": 23,
+          "passed": true
+        },
+        {
+          "anchor_mode": "tu_close_time_anchored",
+          "check": "anchored_alignment_verified",
+          "passed": true
+        },
+        {
+          "check": "no_calibration_state_change",
+          "passed": true
+        }
+      ],
+      "passed": true,
+      "scenario": "exact_match"
+    },
+    {
+      "checks": [
+        {
+          "check": "statuses_unaffected",
+          "passed": true,
+          "status_match_rate": 1.0
+        },
+        {
+          "check": "error_measured",
+          "mean_absolute_error": 1.0474536760834336,
+          "passed": true
+        },
+        {
+          "check": "percent_error_matches_2pct_vs_observed",
+          "expected": 1.9607843137254901,
+          "mean_absolute_percent_error": 1.9607843137254914,
+          "passed": true
+        }
+      ],
+      "passed": true,
+      "scenario": "numeric_drift"
+    },
+    {
+      "checks": [
+        {
+          "check": "mismatches_counted",
+          "passed": true,
+          "status_comparable": 14,
+          "status_matches": 10
+        },
+        {
+          "check": "match_rate_reduced",
+          "passed": true,
+          "status_match_rate": 0.7142857142857143
+        }
+      ],
+      "passed": true,
+      "scenario": "opposite_status"
+    },
+    {
+      "checks": [
+        {
+          "check": "neutral_counts_as_mismatch",
+          "passed": true,
+          "status_comparable": 14,
+          "status_matches": 11
+        },
+        {
+          "check": "match_rate_reduced",
+          "passed": true,
+          "status_match_rate": 0.7857142857142857
+        }
+      ],
+      "passed": true,
+      "scenario": "neutral_status"
+    },
+    {
+      "checks": [
+        {
+          "check": "rows_still_matched",
+          "matched_rows": 25,
+          "passed": true
+        },
+        {
+          "check": "numeric_comparable_dropped",
+          "numeric_comparable": 17,
+          "passed": true
+        },
+        {
+          "check": "remaining_numbers_exact",
+          "mean_absolute_error": 0.0,
+          "passed": true
+        }
+      ],
+      "passed": true,
+      "scenario": "missing_value"
+    },
+    {
+      "checks": [
+        {
+          "analysis_timeframe": "30m",
+          "check": "mismatch_flagged",
+          "observed_timeframe": "15m",
+          "passed": true
+        },
+        {
+          "aggregator_error": "alignment_metadata_mismatch:0:timeframe",
+          "check": "aggregator_refuses",
+          "passed": true
+        }
+      ],
+      "passed": true,
+      "scenario": "timeframe_mismatch"
+    },
+    {
+      "checks": [
+        {
+          "aggregator_error": "alignment_metadata_missing:0:last_closed_candle_time_utc",
+          "alignment_verified": false,
+          "anchor_mode": "observed_time_anchor_synchronization_unconfirmed",
+          "status_match_rate": 1.0,
+          "variant": "absent"
+        },
+        {
+          "aggregator_error": "alignment_metadata_missing:0:last_closed_candle_time_utc",
+          "alignment_verified": false,
+          "anchor_mode": "observed_time_anchor_synchronization_unconfirmed",
+          "status_match_rate": 1.0,
+          "variant": "naive_no_timezone"
+        }
+      ],
+      "passed": true,
+      "scenario": "unconfirmed_close_time"
+    },
+    {
+      "checks": [
+        {
+          "check": "single_submission_baseline",
+          "included_pair_count": 1,
+          "passed": true
+        },
+        {
+          "SMA5_samples": 2,
+          "check": "no_dedupe_counted_twice",
+          "included_pair_count": 2,
+          "passed": true
+        },
+        {
+          "check": "nothing_granted",
+          "passed": true,
+          "warning": "only_explicitly_alignment_verified_pairs_are_aggregated;batch_comparison_is_evidence_only_not_provider_calibration"
+        }
+      ],
+      "note": "Идентичные повторы не дедуплицируются: протокол съёмки не должен повторно отправлять один и тот же файл снимка.",
+      "passed": true,
+      "scenario": "repeated_snapshot"
+    },
+    {
+      "checks": [
+        {
+          "check": "no_VERIFIED_string_in_aggregate",
+          "passed": true
+        },
+        {
+          "check": "calibration_unchanged",
+          "included_pair_count": 1,
+          "passed": true
+        },
+        {
+          "blocking_reason": "provider_panel_not_calibrated",
+          "check": "gate_refuses_uncalibrated_panel",
+          "passed": true
+        },
+        {
+          "check": "fresh_panel_still_unverified",
+          "passed": true,
+          "unverified_rows": [
+            "PPO",
+            "StochRSI",
+            "MACD",
+            "CCI",
+            "Ichimoku",
+            "HMA",
+            "Williams%R",
+            "ADX",
+            "AwesomeOscillator",
+            "Momentum",
+            "BullBearPower"
+          ]
+        }
+      ],
+      "passed": true,
+      "scenario": "no_verified_without_sufficient_comparisons"
+    }
+  ],
+  "scenario_count": 9,
+  "trading_state_changed": false
+}

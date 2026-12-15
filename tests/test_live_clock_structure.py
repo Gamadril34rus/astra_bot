@@ -137,3 +137,12 @@ def test_tu_feed_symbols_are_passed_as_keyword_argument():
         for keyword in call.keywords
     ), "FEED_SYMBOLS must be passed through the keyword-only symbols parameter"
 
+
+
+def test_tu_candidates_are_not_wrapped_in_astra_zone_filter():
+    src = CLOCK.read_text(encoding="utf-8")
+    start = src.index("from astra_bot.decision.tu_demo_feed import produce_tu_pending")
+    end = src.index('logger.info("TU DEMO candidates=', start)
+    tu_block = src[start:end]
+    assert "produce_tu_pending" in tu_block
+    assert "apply_zone_trade_filter" not in tu_block
