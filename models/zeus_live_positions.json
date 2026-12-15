@@ -54,28 +54,24 @@
     "HYPE-USDT|long": {
       "symbol": "HYPE-USDT",
       "side": "long",
-      "qty": "833.12505207",
-      "stop": "59.41485",
+      "qty": "833.1250",
+      "stop": "60.0429830",
       "tp": "60.435105",
       "entry": "59.983",
-      "leverage": 6,
+      "leverage": 5,
       "pending_verify": false,
       "signal_id": "zeus_channel_boundary|HYPE-USDT|long|1797307200000",
-      "ts": 1797324774.6402102,
-      "be_moved": false,
+      "ts": 1797325948.3966992,
+      "be_moved": true,
       "initial_stop": "59.41485",
-      "tp_frac": "0.3",
       "opened_at_ms": 1797324774640,
-      "plan_qty": "833.12505207",
-      "qty_ratio": 1.0,
-      "tp1": "60.435105",
-      "initial_stop_v1": true,
       "tp_parity_v1": true,
-      "early_tp1": true,
-      "peak_high": "60.036",
       "be_earned": true,
-      "current_regime": "RANGE"
+      "tp_frac": "0.3",
+      "peak_high": "60.370",
+      "current_regime": "RANGE",
+      "tp1": "60.435105"
     }
   },
-  "ts": 1797325379.9787235
+  "ts": 1797325951.0128808
 }
