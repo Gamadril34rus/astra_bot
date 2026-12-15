@@ -34,7 +34,7 @@
       "stop": "60.202",
       "tp": "61.165915",
       "entry": "60.202",
-      "leverage": 5,
+      "leverage": 6,
       "pending_verify": false,
       "signal_id": "zeus_channel_boundary|HYPE-USDT|long|1797278400000",
       "ts": 1797298360.2896051,
@@ -44,12 +44,15 @@
       "tp_parity_v1": true,
       "be_earned": true,
       "tp_frac": "0.3",
-      "peak_high": "60.556",
+      "peak_high": "60.557",
       "current_regime": "RANGE",
       "plan_qty": "831.10320639",
       "qty_ratio": 0.49000003473563786,
-      "tp1": "60.4918855"
+      "tp1": "60.4918855",
+      "initial_stop_v1": true,
+      "early_tp1": true,
+      "early_tp_repair_v1": true
     }
   },
-  "ts": 1797298384.1626356
+  "ts": 1797298953.438545
 }
