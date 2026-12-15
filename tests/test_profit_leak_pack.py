@@ -3,15 +3,15 @@ from __future__ import annotations
 
 from decimal import Decimal
 
-from astra_bot.decision.live_exit_engine import ratchet_e_stop_candidate
 from astra_bot.decision.live_arm_feed import FEED_SYMBOLS
+from astra_bot.decision.live_exit_engine import ratchet_e_stop_candidate
 
 
 def test_feed_includes_owner_expand():
-    """Canon AUDIT 798/800/801 — narrow universe, not expand-11."""
-    for s in ("BTC-USDT", "ETH-USDT", "SOL-USDT", "HYPE-USDT", "INJ-USDT"):
+    """astra_flow v2 (owner 15.12) — universe v4: eight most-liquid majors."""
+    for s in ("BTC-USDT", "ETH-USDT", "SOL-USDT", "BNB-USDT", "XRP-USDT", "DOGE-USDT", "LINK-USDT", "AVAX-USDT"):
         assert s in FEED_SYMBOLS
-    for s in ("AVAX-USDT", "ZEC-USDT", "TOTAL-USDT", "NEAR-USDT", "BNB-USDT", "LTC-USDT"):
+    for s in ("HYPE-USDT", "INJ-USDT", "ZEC-USDT", "TOTAL-USDT", "NEAR-USDT", "LTC-USDT"):
         assert s not in FEED_SYMBOLS
 
 

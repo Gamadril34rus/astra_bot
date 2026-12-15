@@ -1,7 +1,10 @@
-"""Arm feed: paper-parity channel detector -> models/zeus_arm_pending.jsonl.
+"""Arm feed: ASTRA-Pulse detector -> models/zeus_arm_pending.jsonl.
 
-Strategy = ZeusChannelBoundary with channel_capital_config() fields from
-scripts/zeus_research_wrap.py (active paper runner). No new thresholds.
+Strategy = momentum_pulse (MTF momentum breakout, astra_flow v2 2026-12):
+4h EMA21/55+ADX regime gate + 1h 12-bar breakout with RSI/volume confirm.
+Retired from the live order path: zeus_channel_boundary + zeus_multi_top_breakdown
+(their strategy modules stay in the repo for research/paper parity).
+
 No orders - write pending only. ≤1 candidate per symbol per tick.
 """
 from __future__ import annotations
@@ -13,13 +16,10 @@ from pathlib import Path
 from typing import Any
 
 from astra_bot.decision.live_arm_wiring import PENDING_PATH
-from astra_bot.strategies.zeus_channel_boundary import (
-    ZeusChannelBoundaryConfig,
-    ZeusChannelBoundaryStrategy,
-)
-from astra_bot.strategies.zeus_multi_top_breakdown import (
-    detect_breakdown_from_ohlc,
-    series_from_candles,
+from astra_bot.strategies.momentum_pulse import (
+    detect_pulse,
+    pulse_signal_to_row,
+    regime_4h,
 )
 
 logger = logging.getLogger(__name__)
@@ -29,53 +29,28 @@ _ZONE_SHADOW_CACHE: dict[str, tuple[int, list[dict[str, float]]]] = {}
 _ZONE_PROFILE_META: dict[str, dict[str, Any]] = {}
 
 TIMEFRAME = "4h"
+SIGNAL_TIMEFRAME = "1h"
 CANDLE_LIMIT = 120
-STRATEGY_NAME = "zeus_channel_boundary"
+STRATEGY_NAME = "momentum_pulse"
 
-# Universe v3 (owner 31.10 shadow): majors only until alts prove net+.
-# Evidence: shadow 7d channel core +33%, alts drag; replay 48; hours thin/alts toxic.
-# HYPE+INJ per owner AUDIT 800; INJ only when open_n <= MAX_OPEN-2.
+# Universe v4 (owner 15.12 full rework): eight most-liquid BingX USDT-M
+# perpetuals. Trend-following needs deep liquidity and tight spreads;
+# exotic/alts stay out of the live feed until they prove net+ in shadow.
 FEED_SYMBOLS = (
     "BTC-USDT",
     "ETH-USDT",
     "SOL-USDT",
-    "HYPE-USDT",  # owner AUDIT 800
-    "INJ-USDT",  # owner AUDIT 800 + slot reserve (MAX_OPEN-2)
+    "BNB-USDT",
+    "XRP-USDT",
+    "DOGE-USDT",
+    "LINK-USDT",
+    "AVAX-USDT",
 )
 
-# asdict-diff vs ZeusChannelBoundaryConfig defaults (paper channel_capital_config):
-#   enabled: False -> True
-#   lookback: 30 -> 48 (proxy v1)
-#   min_width_pct: 0.012 -> 0.01
-#   min_rr: 1.5 -> 2.0
-#   max_hold_bars: 8 -> 5
-#   tp2_rr: 3.0 -> 2.0
-# (min_stop_pct 0.008, require_htf_bias True, tp1_rr 1.5, fractions 0.4/0.6 - same)
-
-
-def paper_channel_config() -> ZeusChannelBoundaryConfig:
-    """Live/paper channel: Proxy v1 (owner 01.11) — numbers are bot assumptions."""
-    return ZeusChannelBoundaryConfig(
-        enabled=True,
-        lookback=48,
-        min_width_pct=0.01,
-        max_width_pct=0.12,
-        near_boundary_width_frac=0.20,
-        use_parallel_clone=True,
-        parallel_tol=0.25,
-        min_rr=2.0,
-        enable_breakout_hold=True,  # naked hold remains (risky variant)
-        enable_breakout_retest=True,
-        retest_atr_mult=0.15,
-        min_hold_bars=2,
-        max_hold_bars=5,
-        min_stop_pct=0.01,
-        require_htf_bias=True,
-        tp1_rr=1.5,
-        tp2_rr=2.0,
-        tp1_fraction=0.4,
-        tp2_fraction=0.6,
-    )
+# Retired channel config (paper_channel_config) now lives only in the
+# zeus_channel_boundary module defaults + research history. The live feed
+# no longer carries a channel strategy object; PULSE_* envs tune
+# momentum_pulse thresholds (see astra_bot/strategies/momentum_pulse.py).
 
 
 def make_signal_id(symbol: str, side: str, bar_ts: int, strategy: str = STRATEGY_NAME) -> str:
@@ -97,31 +72,6 @@ def _direction_str(sig: Any) -> str:
     return s
 
 
-def signal_to_row(sig: Any, *, bar_ts: int, now: float | None = None) -> dict[str, Any]:
-    now = now if now is not None else time.time()
-    side = _direction_str(sig)
-    if side not in ("long", "short"):
-        raise ValueError(f"bad side {side!r}")
-    entry = float(sig.entry_price)
-    stop = float(sig.stop_loss)
-    tp_raw = getattr(sig, "take_profit", None)
-    tp = float(tp_raw) if tp_raw is not None else None
-    conf = float(getattr(sig, "confidence", 0) or 0)
-    symbol = str(sig.symbol)
-    return {
-        "signal_id": make_signal_id(symbol, side, bar_ts),
-        "symbol": symbol,
-        "side": side,
-        "entry": entry,
-        "stop": stop,
-        "tp": tp,
-        "retest_ts": int(bar_ts),
-        "ts": now,
-        "strategy": STRATEGY_NAME,
-        "confidence": conf,
-    }
-
-
 def write_pending(rows: list[dict[str, Any]], path: Path = PENDING_PATH) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8") as f:
@@ -137,10 +87,6 @@ async def fetch_candles(
     limit: int = CANDLE_LIMIT,
 ) -> list:
     return await client.get_candles(symbol, timeframe, limit=limit)
-
-
-def _channel_strategy() -> ZeusChannelBoundaryStrategy:
-    return ZeusChannelBoundaryStrategy(paper_channel_config())
 
 
 def _candle_value(row: Any, key: str) -> float:
@@ -446,7 +392,7 @@ def _zone_trade_filter_decision(
 def apply_zone_trade_filter(
     row: dict[str, Any], *, symbol: str, price: float,
 ) -> dict[str, Any] | None:
-    """Apply the same current 4h zone profile to any entry source (channel or TU)."""
+    """Apply the same current 4h zone profile to any entry source (pulse or TU)."""
     cached = _ZONE_CACHE.get(symbol)
     expected_bar_ts = int(cached[0]) if cached is not None else 0
     return _apply_zone_trade_filter(
@@ -543,170 +489,71 @@ def _apply_zone_trade_filter(
 async def scan_symbol(
     client: Any,
     symbol: str,
-    strategy: ZeusChannelBoundaryStrategy | None = None,
+    strategy: Any | None = None,  # kept for call-compat; pulse detector is module-level
 ) -> dict[str, Any] | None:
-    strat = strategy or _channel_strategy()
+    """ASTRA-Pulse scan: 4h regime gate + 1h breakout on CLOSED candles."""
+    # 4h regime series (forming bar stripped below).
     try:
-        candles = await fetch_candles(client, symbol)
+        candles_4h = await fetch_candles(client, symbol, timeframe="4h", limit=CANDLE_LIMIT)
     except Exception as exc:
-        logger.warning("arm feed: %s candles failed: %s", symbol, type(exc).__name__)
+        logger.warning("arm feed: %s 4h candles failed: %s", symbol, type(exc).__name__)
         return None
-    if not candles or len(candles) < 30:
+    if not candles_4h or len(candles_4h) < 60:
         return None
+    try:
+        candles_1h = await fetch_candles(client, symbol, timeframe=SIGNAL_TIMEFRAME, limit=CANDLE_LIMIT)
+    except Exception as exc:
+        logger.warning("arm feed: %s 1h candles failed: %s", symbol, type(exc).__name__)
+        return None
+    if not candles_1h or len(candles_1h) < 30:
+        return None
+
     zone_ctx = None
     try:
         from astra_bot.decision.zone_shadow import is_enabled, zone_context
         cached = _ZONE_CACHE.get(symbol)
-        price_now = _candle_value(candles[-1], "close")
+        price_now = _candle_value(candles_1h[-1], "close")
         if is_enabled() and cached is not None and price_now > 0:
             zone_ctx = zone_context(price_now, cached[1])
             zone_ctx["profile_source"] = _ZONE_PROFILE_META.get(symbol, {}).get("source")
             zone_ctx["profile_lookback_bars"] = _ZONE_PROFILE_META.get(symbol, {}).get("lookback_bars")
     except Exception as exc:
         logger.warning("zone shadow context failed %s: %s", symbol, type(exc).__name__)
-    # Entry decisions use confirmed candles only. The forming candle is
-    # retained solely as the current execution-price reference.
-    series = list(candles)
-    live_price = _candle_value(series[-1], "close")
-    closed_series = series[:-1] if len(series) > 1 else series
-    if len(closed_series) < 30 or live_price <= 0:
+
+    # Entry decisions use confirmed candles only. Forming candles (4h and 1h)
+    # are retained solely as the current execution-price reference.
+    live_price = _candle_value(candles_1h[-1], "close")
+    closed_4h = list(candles_4h[:-1]) if len(candles_4h) > 1 else list(candles_4h)
+    closed_1h = list(candles_1h[:-1]) if len(candles_1h) > 1 else list(candles_1h)
+    if len(closed_4h) < 60 or len(closed_1h) < 30 or live_price <= 0:
         return None
-    bar_ts = int(getattr(closed_series[-1], "open_time", 0) or 0)
+    bar_ts = int(getattr(closed_1h[-1], "open_time", 0) or 0)
     if bar_ts <= 0:
-        logger.warning("arm feed: %s closed bar/live price missing - skip", symbol)
+        logger.warning("arm feed: %s closed 1h bar/live price missing - skip", symbol)
         return None
+
     try:
-        sig = await strat.evaluate(symbol, closed_series, current_price=live_price)
+        sig = detect_pulse(symbol, closed_4h, closed_1h, live_price=live_price)
     except Exception as exc:
-        logger.warning("arm feed: %s evaluate failed: %s", symbol, type(exc).__name__)
+        logger.warning("arm feed: %s detect_pulse failed: %s", symbol, type(exc).__name__)
         sig = None
-    if sig is not None:
-        try:
-            row = signal_to_row(sig, bar_ts=bar_ts)
-            if zone_ctx is not None:
-                row["zone_shadow"] = zone_ctx
-            cached_zone = _ZONE_CACHE.get(symbol)
-            expected_zone_bar = int(cached_zone[0]) if cached_zone is not None else 0
-            return _apply_zone_trade_filter(
-                row, symbol=symbol, price=_candle_value(candles[-1], "close"),
-                expected_bar_ts=expected_zone_bar,
-            )
-        except Exception as exc:
-            logger.warning("arm feed: %s row map failed: %s", symbol, type(exc).__name__)
-            return None
-    # Proxy v1: ZEUS_RETEST_V1=shadow → journal only (no pending row / no live entry).
-    channel_diag: dict[str, Any] = {}
-    try:
-        diag = strat.diagnose(closed_series, current_price=live_price)
-        channel_diag = diag if isinstance(diag, dict) else {}
+    if sig is None:
         logger.info(
-            "arm feed channel diagnostic: symbol=%s stage=%s reject=%s "
-            "has_channel=%s pattern=%s direction=%s htf_bias=%s "
-            "width_pct=%s parallel_score=%s touch_hi=%s touch_lo=%s "
-            "near_hi=%s near_lo=%s bars_outside=%s retest_mode=%s "
-            "would_signal=%s",
-            symbol,
-            channel_diag.get("stage"),
-            channel_diag.get("reject_reason"),
-            channel_diag.get("has_channel"),
-            channel_diag.get("pattern"),
-            channel_diag.get("direction"),
-            channel_diag.get("htf_bias"),
-            channel_diag.get("width_pct"),
-            channel_diag.get("parallel_score"),
-            channel_diag.get("touch_hi"),
-            channel_diag.get("touch_lo"),
-            channel_diag.get("near_hi"),
-            channel_diag.get("near_lo"),
-            channel_diag.get("bars_outside"),
-            channel_diag.get("retest_mode"),
-            channel_diag.get("would_signal"),
-        )
-        shadow = (diag or {}).get("shadow_retest")
-        if shadow:
-            logger.info(
-                "arm feed: %s shadow_retest %s mode=%s",
-                symbol,
-                (diag or {}).get("pattern_retest"),
-                (diag or {}).get("retest_mode"),
-            )
-            try:
-                from astra_bot.decision.live_arm_wiring import append_journal
-                append_journal(
-                    {
-                        "event": "channel_retest_shadow",
-                        "symbol": symbol,
-                        "pattern": (diag or {}).get("pattern_retest"),
-                        "retest_mode": (diag or {}).get("retest_mode"),
-                        "side": shadow.get("side"),
-                        "entry": shadow.get("entry"),
-                        "stop": shadow.get("stop"),
-                        "target": shadow.get("target"),
-                        "bar_ts": bar_ts,
-                    }
-                )
-            except Exception:
-                pass
-    except Exception as exc:
-        logger.warning("arm feed: %s diagnose shadow failed: %s", symbol, type(exc).__name__)
-    # Owner 30.10: multi-top/bottom breakdown (missed BTC dump after 2-3 tops).
-    # Prefer 4h structure; if silent, 1h fallback catches intra-4h continuations.
-    br = None
-    src_tf = "4h"
-    try:
-        if len(closed_series) >= 30:
-            highs, lows, closes = series_from_candles(closed_series)
-            br = detect_breakdown_from_ohlc(
-                highs, lows, closes, entry_price=live_price,
-            )
-    except Exception as exc:
-        logger.warning("arm feed: %s breakdown 4h failed: %s", symbol, type(exc).__name__)
-    if br is None:
-        try:
-            c1h = await fetch_candles(client, symbol, timeframe="1h", limit=120)
-            if c1h and len(c1h) >= 30:
-                closed_1h = list(c1h[:-1]) if len(c1h) > 1 else list(c1h)
-                if len(closed_1h) >= 30:
-                    h1, l1, cl1 = series_from_candles(closed_1h)
-                    br = detect_breakdown_from_ohlc(
-                        h1, l1, cl1,
-                        entry_price=_candle_value(c1h[-1], "close"),
-                    )
-                    if br is not None:
-                        src_tf = "1h"
-                        bar_ts = int(getattr(closed_1h[-1], "open_time", 0) or bar_ts)
-        except Exception as exc:
-            logger.warning("arm feed: %s breakdown 1h failed: %s", symbol, type(exc).__name__)
-    if br is None:
-        logger.info(
-            "arm feed fallback diagnostic: symbol=%s channel_reject=%s "
-            "multi_top_4h=none multi_top_1h=none",
-            symbol,
-            channel_diag.get("reject_reason") or "no_channel_signal",
+            "arm feed pulse diagnostic: symbol=%s regime=%s no_signal",
+            symbol, regime_4h(closed_4h),
         )
         return None
-    now = time.time()
-    row = {
-        "signal_id": make_signal_id(symbol, br.side, bar_ts, strategy="zeus_multi_top_breakdown"),
-        "symbol": symbol,
-        "side": br.side,
-        "entry": br.entry,
-        "stop": br.stop,
-        "tp": br.take_profit,
-        "retest_ts": int(bar_ts),
-        "ts": now,
-        "strategy": "zeus_multi_top_breakdown",
-        "confidence": br.confidence,
-        "pattern": (br.meta or {}).get("pattern"),
-        "neckline": br.neckline,
-        "n_tops": br.n_tops,
-        "tf": src_tf,
-        "zone_shadow": zone_ctx,
-    }
+    try:
+        row = pulse_signal_to_row(sig, symbol, bar_ts=bar_ts)
+    except Exception as exc:
+        logger.warning("arm feed: %s row map failed: %s", symbol, type(exc).__name__)
+        return None
+    if zone_ctx is not None:
+        row["zone_shadow"] = zone_ctx
     cached_zone = _ZONE_CACHE.get(symbol)
     expected_zone_bar = int(cached_zone[0]) if cached_zone is not None else 0
     return _apply_zone_trade_filter(
-        row, symbol=symbol, price=_candle_value(candles[-1], "close"),
+        row, symbol=symbol, price=live_price,
         expected_bar_ts=expected_zone_bar,
     )
 
@@ -718,7 +565,6 @@ async def produce_pending(
     path: Path = PENDING_PATH,
     seen_ids: set[str] | None = None,
 ) -> list[dict[str, Any]]:
-    strat = _channel_strategy()
     seen = set(seen_ids or ())
     out: list[dict[str, Any]] = []
     open_syms: set[str] = set()
@@ -735,7 +581,7 @@ async def produce_pending(
             logger.info("arm feed: skip %s - local plan awaits exit reconciliation", sym)
             scan_outcomes[sym] = "plan_unreconciled"
             continue
-        row = await scan_symbol(client, sym, strategy=strat)
+        row = await scan_symbol(client, sym)
         if row is None:
             scan_outcomes[sym] = "no_candidate_or_zone_veto"
             continue
@@ -787,5 +633,5 @@ async def produce_pending(
         })
     except Exception as exc:
         logger.warning("arm scan summary journal failed: %s", type(exc).__name__)
-    logger.info("arm feed: wrote %d channel candidate(s) -> %s", len(out), path)
+    logger.info("arm feed: wrote %d pulse candidate(s) -> %s", len(out), path)
     return out

@@ -1,6 +1,6 @@
 # SETTINGS — канон live/paper Zeus
 
-Дата среза: **05.11.2026**. Этот файл описывает именно Zeus. Не использовать его как замену общему конфигу проекта и наоборот. См. [карту конфигурации](docs/CONFIGURATION_MAP.md).
+Дата среза: **15.12.2026 (astra_flow v2)**. Этот файл описывает именно Zeus. Не использовать его как замену общему конфигу проекта и наоборот. См. [карту конфигурации](docs/CONFIGURATION_MAP.md).
 
 **Не менять риск, плечо, exit-engine, флаги окружения и стоп-краны без прямого слова владельца.** Источник чисел — отмеченный код или workflow. Столбец «Live workflow» показывает значение в `.github/workflows/zeus-live-clock.yml`, а не обещает, что секреты владельца имеют определённые значения.
 
@@ -8,10 +8,11 @@
 
 | Параметр | Источник | Default в коде | Фактически в live workflow |
 |---|---|---:|---:|
-| Confidence risk ladder | `live_arm.py`, `conf_risk_ladder.py` | confidence ≥0.88 → 3%; ≥0.80 → 2%; ≥0.70 → 1.5%; ниже — fallback 1% | Та же лестница; применяется только при разрешённом arm-входе |
+| Live-стратегия | `live_arm_feed.py` → `momentum_pulse.detect_pulse` | ASTRA-Pulse: 4h EMA21/55+ADX режим, 1h пробой 12 баров + RSI + объём | Единственный источник live-входов; channel/multi-top и TU-кандидаты ушли из order path |
+| Универсум | `live_arm_feed.py FEED_SYMBOLS` | v4: BTC, ETH, SOL, BNB, XRP, DOGE, LINK, AVAX (USDT-M) | v4 (8 пар) |
+| Confidence risk ladder | `live_arm.py`, `conf_risk_ladder.py` | confidence ≥0.88 → 2.2%; ≥0.80 → 1.7%; ≥0.70 → 1.3%; ниже — fallback 1% | Та же лестница; применяется только при разрешённом arm-входе |
 | MAX_OPEN | `live_arm.py` | 5 | 5 (кодовое ограничение) |
 | SAME_SIDE_SOFT_CAP | `live_arm.py` | 3; дополнительный hard cluster cap = 4 | 3 / 4 |
-| INJ_SLOT_RESERVE | `live_arm.py` | 2 свободных слота для major | 2 |
 | Cooldown входа | `live_arm.py` | 20 минут на strategy / symbol / side | 20 минут |
 | FRESH_MAX_SEC | `live_arm_wiring.py` | 2700 секунд (45 минут) | 2700 секунд |
 | Дневной / недельный убыток | `live_risk.py` | 4% / 6% от equity | VST experiment: автоматический day/week HALT отключён; ручная блокировка и защита позиций остаются |
@@ -31,19 +32,21 @@
 | VOL_EXPANSION | `exit_plan.py` / exit manager | ratio 2.0 | 2.0 |
 | D1 structural tighten | `exit_plan.py` | buffer_pct 0.003; только подтягивание | 0.003; только подтягивание |
 | Zone shadow | `zone_shadow.py` | `ZONE_SHADOW=0` (выключен) | `ZONE_SHADOW=1` |
-| Zone entry veto | `live_arm_feed.py` | `ZONE_TRADE_FILTER=0` (выключен) | VST-only эксперимент: `1`; требует совпадения закрытой 4h anchor-свечи; блокирует сигнал только если ближайшая зона по направлению сделки лежит между плановым entry и TP; граница зоны должна быть пройдена до достижения цели; пустой/непригодный профиль или сбой любого из журналов блокирует вход; компактный поток решений сохраняется в `models/zone_trade_filter.jsonl` |
-| Session profile | `live_session.py` | `ZEUS_SESSION_PROFILE=0` (выключен) | `ZEUS_SESSION_PROFILE=1` |
-| Session BE / TP1 (static) | `live_session.py` | BE 0.5R / TP1 0.6R, если профиль выключен | В workflow заданы 0.5 / 0.6, но при профиле = 1 профиль сессии их переопределяет |
+| Zone entry veto | `live_arm_feed.py` | `ZONE_TRADE_FILTER=0` (выключен) | VST-only эксперимент: `1`; тот же fail-closed гейт для pulse-кандидатов; блокирует сигнал только если ближайшая зона по направлению сделки лежит между плановым entry и TP; пустой/непригодный профиль или сбой любого из журналов блокирует вход; компактный поток решений сохраняется в `models/zone_trade_filter.jsonl` |
+| Session profile | `live_session.py` | `ZEUS_SESSION_PROFILE=0` (выключен) | `0` (astra_flow v2: пресеты настроены на ушедшую channel-стратегию; BE/TP1 управляются статикой) |
+| Session BE / TP1 (static) | `live_session.py` | BE 0.9R / TP1 1.2R при выключенном профиле (astra_flow v2) | `ZEUS_BE_TRIGGER_R=0.9`, `ZEUS_TP1_RR=1.2` — действующие значения |
 | ZEUS_PF_SKIP_SCRATCHED | `live_risk.py` | 1 (игнорировать scratched exits) | 1 |
 | PF accounting | `live_risk.py` | Один финальный exit на trade_id; partial_fill отдельно не учитывается | Один финальный exit на trade_id; повторные exit обновляются последней записью |
 | ZEUS_STOP_PULL_PCT | `live_exit_engine.py` | 0 (выключен) | 0 |
 | ZEUS_RETEST_V1 | `zeus-live-clock.yml` | Shadow-режим задаётся кодовым/runner default | `shadow` |
 | ZEUS_MIN_STOP_PCT | `live_arm_wiring.py` | 0.01 | 0.01 |
 | ZEUS_DEAD_FLAT_EXIT | `zeus_live_clock.py` | 1 (включён); age=12h, MFE=0.15R | 1; age=12h, MFE=0.15R |
+| TU DEMO-кандидаты | `tu_demo_feed.py` | `TU_DEMO_ENABLED=0` | `0` (astra_flow v2: TU-опрос удалён из live-tick; momentum_pulse — единственный источник входов) |
+| PULSE-параметры стратегии | `momentum_pulse.py` | ADX_MIN 18 / ADX_STRONG 25; BREAKOUT_BARS 12; VOL_MULT 1.3 (boost ≥1.6); RSI 55/45; ATR_MULT 2.0; MIN_STOP_PCT 0.01; TP_RR 2.5; BASE_CONF 0.90 (+0.05 +0.05, кэп 0.97) | Кодовые default (PULSE_* env переопределяют точечно для research) |
 
 ### Как читать сессионные значения
 
-В live workflow включено `ZEUS_SESSION_PROFILE=1`. Поэтому BE/TP1 выбираются по часу МСК и дню недели. Значения `ZEUS_BE_TRIGGER_R=0.5` и `ZEUS_TP1_RR=0.6` из workflow используются как static значения при выключенном профиле; при включённом профиле они **не являются override**, если `ZEUS_SESSION_LOCK_ENV=1` не задан.
+С **astra_flow v2 (15.12)** в live workflow установлено `ZEUS_SESSION_PROFILE=0`: сессионные пресеты были настроены на ушедшую channel-стратегию и выключены. Действующие значения BE/TP1 — статические `ZEUS_BE_TRIGGER_R=0.9` и `ZEUS_TP1_RR=1.2` (шире первая цель и позже безубыток: momentum-пробоям нужен простор для отката). Профиль сессии можно вернуть отдельным словом владельца; тогда его пресеты снова начнут переопределять статику (кроме случая `ZEUS_SESSION_LOCK_ENV=1`).
 
 | Профиль | Будни, МСК | Выходные, МСК | BE trigger | TP1 RR | Новые входы |
 |---|---|---|---:|---:|---|
@@ -52,7 +55,7 @@
 | thin | 00–02, 23 | 10–12, 15, 20–21 | 0.30R | 0.45 | да |
 | off | 07–09 | остальные часы | 0.30R | 0.45 | нет; открытые позиции сопровождаются |
 
-Источники: `astra_bot/decision/live_session.py`, `ZEUS_SESSION_PROFILE=1` в live workflow.
+Источники: `astra_bot/decision/live_session.py`, `ZEUS_SESSION_PROFILE=0` в live workflow (astra_flow v2).
 
 ## Live workflow и secrets
 
@@ -71,7 +74,7 @@
 | `ZEUS_LIVE_FORCE_LEVERAGE`, `ZEUS_LIVE_MAX_LEVERAGE` | YAML | `6`, `10` |
 | `ZEUS_KILL_PF_WINDOW` | YAML | `20` |
 | `ZEUS_LIVE_EXIT_ENGINE`, `ZEUS_LIVE_TRAIL_POLICY` | YAML | `on`, `atr` |
-| `ZEUS_BE_TRIGGER_R`, `ZEUS_SESSION_PROFILE`, `ZEUS_TP1_RR` | YAML | `0.5`, `1`, `0.6` (BE/TP1 подчиняются профилю сессии, см. выше) |
+| `ZEUS_BE_TRIGGER_R`, `ZEUS_SESSION_PROFILE`, `ZEUS_TP1_RR` | YAML | `0.9`, `0`, `1.2` (astra_flow v2: профиль выключен, статика действует) |
 | `ZEUS_VST_DISABLE_PERFORMANCE_HALT` | YAML | `1` (только при подтверждённом VST endpoint) |
 | `ZEUS_STOP_PULL_PCT` | YAML | `0` |
 | `ZEUS_PF_SKIP_SCRATCHED` | YAML | `1` |

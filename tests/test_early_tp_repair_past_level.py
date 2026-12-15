@@ -13,6 +13,11 @@ from scripts.zeus_live_clock import repair_early_tp_after_parity
 def test_repair_past_level_short_markets_and_flags(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     (tmp_path / "models").mkdir()
+    # isolate from other suites: tests/test_live_session.py leaks
+    # ZEUS_TP1_RR/ZEUS_BE_TRIGGER_R into the process env (apply_session_to_environ
+    # writes os.environ directly); repair reads ZEUS_TP1_RR at call time.
+    monkeypatch.setenv("ZEUS_TP1_RR", "0.6")
+    monkeypatch.delenv("ZEUS_SESSION_PROFILE", raising=False)
     # entry 100, initial_stop 110, risk 10 → early 0.6R = 94
     # mark 93 already through → short TP must be < mark, 94 invalid
     save_positions(
@@ -69,6 +74,9 @@ def test_repair_past_level_short_markets_and_flags(tmp_path, monkeypatch):
 def test_repair_valid_level_places_tp(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     (tmp_path / "models").mkdir()
+    # env isolation — see note in test_repair_past_level_short_markets_and_flags
+    monkeypatch.setenv("ZEUS_TP1_RR", "0.6")
+    monkeypatch.delenv("ZEUS_SESSION_PROFILE", raising=False)
     # short early 94, mark 96 → TP still valid
     save_positions(
         {

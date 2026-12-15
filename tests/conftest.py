@@ -12,6 +12,11 @@ from pathlib import Path
 
 import pytest
 
+# Retired test archive (2026-12, deploy 3/4): asserts against code that left
+# the live path (channel proxy, TU browser). CI runs `pytest tests` with no
+# ignore flags, so retired files must be skipped at collection time.
+collect_ignore_glob = ["retired_*/*"]
+
 
 @pytest.fixture(autouse=True)
 def _isolate_state(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):

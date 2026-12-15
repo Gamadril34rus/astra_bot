@@ -29,23 +29,9 @@ jobs:
       - name: Install deps
         run: |
           pip install -q -r requirements.txt
-      - name: Cache Playwright browser
-        uses: actions/cache@1bd1e32a3bdc45362d1e726936510720a7c30a57  # v4.2.0
-        with:
-          path: ~/.cache/ms-playwright
-          key: ${{ runner.os }}-ubuntu-24.04-playwright-1.56.0
-        continue-on-error: true
-      - name: Install TU browser (best effort, bounded)
-        run: |
-          timeout 120s bash -euo pipefail -c '
-            pip install -q -r requirements-tu.txt
-            python -m playwright install chromium --only-shell
-          ' || echo "::warning::TU browser setup timed out or failed; live position management continues"
-        continue-on-error: true
-      - name: Poll TU technical votes (read-only, best effort)
-        run: |
-          PYTHONPATH="${GITHUB_WORKSPACE}" timeout 90s python scripts/poll_tu_signals.py || echo "::warning::TU poll timed out or failed; live position management continues"
-        continue-on-error: true
+      # astra_flow v2 (owner 15.12): TU browser + TU vote poll disabled on the
+      # live tick. TU candidates stay off the VST arm path (TU_DEMO_ENABLED=0
+      # below); momentum_pulse is the single live entry source now.
       - name: Guard flags
         env:
           ZEUS_LIVE: ${{ secrets.ZEUS_LIVE }}
@@ -78,7 +64,9 @@ jobs:
           ZEUS_LIVE: ${{ secrets.ZEUS_LIVE }}
           ZEUS_VST: "1"
           ZEUS_MAINNET: "0"
-          TU_DEMO_ENABLED: "1"
+          # astra_flow v2: TU demo candidates OFF — momentum_pulse is the only
+          # live entry source; TU research continues on its own workflows.
+          TU_DEMO_ENABLED: "0"
           ZEUS_VST_DISABLE_PERFORMANCE_HALT: "1"
           ZEUS_ARM: ${{ secrets.ZEUS_ARM }}
           ZEUS_RETEST_V1: "shadow"
@@ -89,9 +77,14 @@ jobs:
           ZEUS_LIVE_MAX_LEVERAGE: "10"
           ZEUS_LIVE_EXIT_ENGINE: "on"
           ZEUS_LIVE_TRAIL_POLICY: "atr"
-          ZEUS_BE_TRIGGER_R: "0.5"
-          ZEUS_SESSION_PROFILE: "1"
-          ZEUS_TP1_RR: "0.6"
+          # astra_flow v2 exit geometry (owner 15.12): wider first target and
+          # later BE — breakout trades need room to breathe through pullbacks.
+          # Session presets (fat/normal/thin) disabled: they override env
+          # BE/TP1 and gate night entries — tuned for the retired channel
+          # strategy, not for momentum breakouts.
+          ZEUS_SESSION_PROFILE: "0"
+          ZEUS_BE_TRIGGER_R: "0.9"
+          ZEUS_TP1_RR: "1.2"
           ZEUS_STOP_PULL_PCT: "0"
           ZEUS_PF_SKIP_SCRATCHED: "1"
           ZEUS_MIN_STOP_PCT: "0.01"

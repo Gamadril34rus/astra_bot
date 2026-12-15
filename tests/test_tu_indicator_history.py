@@ -4,7 +4,6 @@ from datetime import datetime, timedelta, timezone
 
 import pandas as pd
 import pytest
-
 from astra_bot.research.tu_indicator_history import (
     calculate_indicator_history,
     history_metadata,
@@ -41,7 +40,8 @@ def test_history_has_one_row_per_closed_candle_and_all_indicator_columns() -> No
     assert sum(column.startswith("status__") for column in history.columns) == 27
     assert history["tu_status_calibrated"].eq(False).all()
     assert history["entry_eligible"].eq(False).all()
-    assert sum(column.startswith("tu_status__") for column in history.columns) == 25
+    assert not bool(history["ema200_full_warmup_complete"].iloc[998])
+    assert bool(history["ema200_full_warmup_complete"].iloc[999])
     assert history.filter(like="tu_status__").notna().all().all()
 
 
@@ -89,6 +89,10 @@ def test_history_metadata_never_claims_tu_calibration() -> None:
     assert metadata["bar_count"] == 1_100
     assert metadata["indicator_value_columns"] == 27
     assert metadata["indicator_status_columns"] == 27
+    assert metadata["tu_status_columns"] == 25
+    assert metadata["ema200_available_bars"] == 901
+    assert metadata["ema200_full_warmup_complete"] is True
+    assert metadata["ema200_recommended_warmup_bars"] == 1_000
     assert metadata["status_calibrated"] is False
     assert metadata["entry_eligible"] is False
 
@@ -98,12 +102,14 @@ def test_tu_panel_projection_matches_existing_snapshot_for_last_bar() -> None:
     history = calculate_indicator_history(candles)
     snapshot = calculate_indicators(candles)
     panel = build_tu_panel(snapshot)
+    for row in panel["moving_averages"]:
+        assert history[f"tu_status__{row['name']}"].iloc[-1] == row["status"], row["name"]
     for row in panel["technical_indicators"]:
         assert history[f"tu_status__{row['name']}"].iloc[-1] == row["status"], row["name"]
     assert history["tu_status_calibrated"].eq(False).all()
     assert history["entry_eligible"].eq(False).all()
 
 
-def test_history_has_thirteen_tu_status_series() -> None:
+def test_history_has_all_twenty_five_tu_panel_status_series() -> None:
     history = calculate_indicator_history(make_candles(120))
-    assert sum(column.startswith("tu_status__") for column in history.columns) == 13
+    assert sum(column.startswith("tu_status__") for column in history.columns) == 25

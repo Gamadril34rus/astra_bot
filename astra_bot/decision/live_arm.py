@@ -22,7 +22,11 @@ from astra_bot.decision.live_positions import (
 
 logger = logging.getLogger(__name__)
 
-CONF_RISK_LADDER = ((0.88, 3.0), (0.80, 2.0), (0.70, 1.5))
+# astra_flow v2 (owner 15.12): cap the top tier at 2.2% — momentum breakouts
+# already carry ADX/volume confirmation, so the 3% tier was outsized risk.
+# Sizing stays margin-proportional to the FULL wallet (risk_budget uses the
+# uncapped balance); M2/M3/M4 margin gates in live_margin_budget still bind.
+CONF_RISK_LADDER = ((0.88, 2.2), (0.80, 1.7), (0.70, 1.3))
 
 # A7 leverage ladder — byte-for-byte from trading_engine (do not "improve")
 LEVERAGE_LADDER: tuple[tuple[float, float, int], ...] = (
