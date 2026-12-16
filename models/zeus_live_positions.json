@@ -21,7 +21,7 @@
       "initial_stop_v1": true,
       "tp_parity_v1": true,
       "early_tp1": true,
-      "peak_low": "53.312",
+      "peak_low": "53.068",
       "be_earned": true,
       "current_regime": "WEAK_BEAR_TREND"
     },
@@ -73,7 +73,26 @@
       "early_tp1": true,
       "peak_low": "6.794",
       "current_regime": "WEAK_BEAR_TREND"
+    },
+    "XRP-USDT|short": {
+      "symbol": "XRP-USDT",
+      "side": "short",
+      "qty": "69793.41150195",
+      "stop": "0.7311693676133896",
+      "tp": "0.69867675886393248",
+      "entry": "0.7162",
+      "leverage": 6,
+      "pending_verify": false,
+      "signal_id": "momentum_pulse|XRP-USDT|short|1797440400000",
+      "ts": 1797444150.7861264,
+      "be_moved": false,
+      "initial_stop": "0.7311693676133896",
+      "tp_frac": "0.3",
+      "opened_at_ms": 1797444150786,
+      "plan_qty": "69793.41150195",
+      "qty_ratio": 1.0,
+      "tp1": "0.69867675886393248"
     }
   },
-  "ts": 1797443548.8104308
+  "ts": 1797444150.7861407
 }
