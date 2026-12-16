@@ -1,4 +1,24 @@
 {
-  "positions": {},
-  "ts": 1797374538.630084
+  "positions": {
+    "ETH-USDT|short": {
+      "symbol": "ETH-USDT",
+      "side": "short",
+      "qty": "36.54757031",
+      "stop": "1404.916230105152",
+      "tp": "1323.8765238738176",
+      "entry": "1365.57",
+      "leverage": 6,
+      "pending_verify": false,
+      "signal_id": "momentum_pulse|ETH-USDT|short|1797411600000",
+      "ts": 1797415347.5703874,
+      "be_moved": false,
+      "initial_stop": "1404.916230105152",
+      "tp_frac": "0.3",
+      "opened_at_ms": 1797415347570,
+      "plan_qty": "36.54757031",
+      "qty_ratio": 1.0,
+      "tp1": "1323.8765238738176"
+    }
+  },
+  "ts": 1797415347.570402
 }
