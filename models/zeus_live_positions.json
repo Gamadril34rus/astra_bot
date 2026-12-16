@@ -1,33 +1,5 @@
 {
   "positions": {
-    "ETH-USDT|short": {
-      "symbol": "ETH-USDT",
-      "side": "short",
-      "qty": 25.583,
-      "stop": "1345.8968849474240",
-      "tp": "1306.5506548422720",
-      "entry": "1365.57",
-      "leverage": 6,
-      "pending_verify": false,
-      "signal_id": "momentum_pulse|ETH-USDT|short|1797411600000",
-      "ts": 1797434521.408127,
-      "be_moved": true,
-      "initial_stop": "1404.916230105152",
-      "opened_at_ms": 1797415347570,
-      "tp_parity_v1": true,
-      "be_earned": true,
-      "tp_frac": "0.3",
-      "peak_low": "1311.0",
-      "current_regime": "WEAK_BEAR_TREND",
-      "tp1": "1323.8765238738176",
-      "migrate_stop_v1": true,
-      "initial_stop_v1": true,
-      "early_tp1": true,
-      "early_tp_repair_v1": true,
-      "runner_tp_rr": 1.5,
-      "runner_tp_healed_v1": true,
-      "peak_high": "1381.13"
-    },
     "SOL-USDT|short": {
       "symbol": "SOL-USDT",
       "side": "short",
@@ -103,5 +75,5 @@
       "current_regime": "WEAK_BEAR_TREND"
     }
   },
-  "ts": 1797437520.6773534
+  "ts": 1797438156.4247098
 }
