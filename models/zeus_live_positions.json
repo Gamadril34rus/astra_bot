@@ -45,7 +45,13 @@
       "opened_at_ms": 1797436984197,
       "plan_qty": "933.06212327",
       "qty_ratio": 1.0,
-      "tp1": "52.0457223407716288"
+      "tp1": "52.0457223407716288",
+      "initial_stop_v1": true,
+      "tp_parity_v1": true,
+      "early_tp1": true,
+      "peak_low": "53.632",
+      "be_earned": true,
+      "current_regime": "WEAK_BEAR_TREND"
     },
     "BNB-USDT|short": {
       "symbol": "BNB-USDT",
@@ -64,7 +70,13 @@
       "opened_at_ms": 1797436987786,
       "plan_qty": "119.62294846",
       "qty_ratio": 1.0,
-      "tp1": "407.64776850086288"
+      "tp1": "407.64776850086288",
+      "initial_stop_v1": true,
+      "tp_parity_v1": true,
+      "early_tp1": true,
+      "peak_low": "418.15",
+      "be_earned": true,
+      "current_regime": "WEAK_BEAR_TREND"
     },
     "LINK-USDT|short": {
       "symbol": "LINK-USDT",
@@ -83,8 +95,13 @@
       "opened_at_ms": 1797436991284,
       "plan_qty": "7352.94117647",
       "qty_ratio": 1.0,
-      "tp1": "6.6095856817029176"
+      "tp1": "6.6095856817029176",
+      "initial_stop_v1": true,
+      "tp_parity_v1": true,
+      "early_tp1": true,
+      "peak_low": "6.800",
+      "current_regime": "WEAK_BEAR_TREND"
     }
   },
-  "ts": 1797436991.2843213
+  "ts": 1797437520.6773534
 }
