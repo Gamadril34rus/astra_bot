@@ -3154,8 +3154,14 @@ async def _one_tick_with_client(client, *, dry: bool = False) -> int:
             logger.exception("TU DEMO feed failed closed: %s: %s", type(tu_exc).__name__, tu_exc)
 
         try:
+            # Hotfix 17.12: cluster of 3 correlated shorts in one tick (16.12)
+            # cost -4.5R combined. Backtest ran per-symbol and never modeled
+            # portfolio clusters; limit to 1 entry per tick so extra candidates
+            # wait in pending and re-validate on the next tick instead of
+            # entering as one correlated pack. Env-override for the owner.
+            max_entries = max(1, int(os.environ.get("ZEUS_MAX_ENTRIES_PER_TICK") or "1"))
             entered, skipped = await run_arm_entries(
-                broker, rows, max_entries=3, send_tg=_send_live_tg
+                broker, rows, max_entries=max_entries, send_tg=_send_live_tg
             )
             logger.info("arm tick entries=%d skipped=%s", len(entered), skipped)
         except Exception as arm_exc:

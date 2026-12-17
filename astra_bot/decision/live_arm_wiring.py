@@ -492,6 +492,12 @@ async def run_arm_entries(
     leftover = [r for r in row_list if id(r) not in ranked_ids]
     row_list = ranked_rows + leftover
 
+    # Hotfix 17.12: max 1 entry per market side per tick (anti-cluster).
+    # 16.12 one tick entered SOL+BNB+LINK shorts as one correlated pack
+    # (-4.5R combined); per-tick spread lets later candidates re-validate
+    # stops/budget on the next tick instead of stacking the same bet.
+    side_entered: set[str] = set()
+
     for row in row_list:
         if len(results) >= max_entries:
             break
@@ -499,6 +505,14 @@ async def run_arm_entries(
         if sid and sid in seen:
             logger.info("arm: skip signal_id=%s — already in entries journal", sid)
             _skip("filters")
+            continue
+        row_side_l = str(row.get("side") or "").lower()
+        if row_side_l in ("long", "short") and row_side_l in side_entered:
+            logger.info(
+                "arm: skip %s — one entry per side per tick (anti-cluster)",
+                row.get("symbol"),
+            )
+            _skip("entries_per_tick_limit")
             continue
         if not is_fresh(row, max_sec=fresh_max_sec):
             logger.info(
@@ -1183,6 +1197,8 @@ async def run_arm_entries(
         open_syms.add(cand.symbol)
         open_n += 1
         side_l = str(cand.side or "").lower()
+        if side_l in ("long", "short"):
+            side_entered.add(side_l)
         if side_l in side_stats:
             side_stats[side_l]["count"] = int(side_stats[side_l]["count"]) + 1
         if sid:
