@@ -1,6 +1,6 @@
 # SETTINGS — канон live/paper Zeus
 
-Дата среза: **18.12.2026 (astra_flow v3)**. Этот файл описывает именно Zeus. Не использовать его как замену общему конфигу проекта и наоборот. См. [карту конфигурации](docs/CONFIGURATION_MAP.md).
+Дата среза: **18.12.2026 (astra_flow v4)**. Этот файл описывает именно Zeus. Не использовать его как замену общему конфигу проекта и наоборот. См. [карту конфигурации](docs/CONFIGURATION_MAP.md).
 
 **Не менять риск, плечо, exit-engine, флаги окружения и стоп-краны без прямого слова владельца.** Источник чисел — отмеченный код или workflow. Столбец «Live workflow» показывает значение в `.github/workflows/zeus-live-clock.yml`, а не обещает, что секреты владельца имеют определённые значения.
 
@@ -8,8 +8,8 @@
 
 | Параметр | Источник | Default в коде | Фактически в live workflow |
 |---|---|---:|---:|
-| Live-стратегия | `live_arm_feed.py` → `momentum_pulse.detect_pulse` | ASTRA-Pulse: 4h EMA21/55+ADX режим, 1h пробой 12 баров + RSI + объём | Единственный источник live-входов; channel/multi-top и TU-кандидаты ушли из order path |
-| Универсум | `live_arm_feed.py FEED_SYMBOLS` | v4: BTC, ETH, SOL, BNB, XRP, DOGE, LINK, AVAX (USDT-M) | v4 (8 пар) |
+| Live-стратегия | `live_arm_feed.py` → `momentum_pulse.detect_pulse` | ASTRA-Pulse: 4h EMA21/55+ADX режим, 1h пробой 12 баров + RSI (объёмный гейт снят в v3.1: PULSE_VOL_MULT=0) | Единственный источник live-входов; channel/multi-top и TU-кандидаты ушли из order path |
+| Универсум | `live_arm_feed.py FEED_SYMBOLS` | v5 (astra_flow v4, 18.12): BTC, ETH, SOL, BNB, XRP, DOGE, LINK, AVAX, ZEC, HYPE, 1000PEPE, LTC, ENA, WLD, NEAR, TAO, AAVE, STRK, SUI, ADA — топ-20 по 24h quote-объёму (USDT-M) | v5 (20 пар; диагноз засухи 17–18.12: 8 мажоров дали 0 сигналов за 36h, валидные сетапы были только вне фида; 45d контроль: 20 пар ≈6.3 входа/день PF 1.34 против ≈3.9/день PF 1.21 на 8 парах) |
 | Confidence risk ladder | `live_arm.py`, `conf_risk_ladder.py` | confidence ≥0.88 → 2.2%; ≥0.80 → 1.7%; ≥0.70 → 1.3%; ниже — fallback 1% | Та же лестница; применяется только при разрешённом arm-входе |
 | MAX_OPEN | `live_arm.py` | 5 | 5 (кодовое ограничение) |
 | SAME_SIDE_SOFT_CAP | `live_arm.py` | 3; дополнительный hard cluster cap = 4 | 3 / 4 |
@@ -80,9 +80,9 @@
 | `ZEUS_PF_SKIP_SCRATCHED` | YAML | `1` |
 | `ZEUS_MIN_STOP_PCT` | YAML | `0.01` |
 | `ZEUS_DEAD_FLAT_EXIT`, `ZEUS_DEAD_FLAT_AGE_H`, `ZEUS_DEAD_FLAT_MFE` | YAML | `1`, `12`, `0.15` |
-| `PULSE_ADX_MIN`, `PULSE_RSI_LONG_MIN`, `PULSE_RSI_SHORT_MAX` | YAML | `20`, `62`, `38` (astra_flow v3: качество сигнала по бэктесту 2.6 лет) |
+| `PULSE_ADX_MIN`, `PULSE_RSI_LONG_MIN`, `PULSE_RSI_SHORT_MAX`, `PULSE_VOL_MULT` | YAML | `20`, `62`, `38`, `0` (astra_flow v3/v3.1: качество сигнала по бэктесту 2.6 лет; объёмный гейт снят parity-аудитом) |
 
-Секреты владельца не раскрываются этим документом. Значения Secret нельзя выводить из имени переменной или из пустого/непустого поля YAML. VST и mainnet больше не выбираются секретами: live workflow принудительно задаёт VST=1 / MAINNET=0.
+Секреты владельца не раскрываются этим документом. Значения Secret нельзя вывести из имени переменной или из пустого/непустого поля YAML. VST и mainnet больше не выбираются секретами: live workflow принудительно задаёт VST=1 / MAINNET=0.
 
 ## Общая конфигурация проекта — НЕ Zeus
 
