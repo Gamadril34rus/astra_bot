@@ -97,13 +97,22 @@ jobs:
           ZEUS_DEAD_FLAT_MFE: "0.15"
           # astra_flow v3 (owner 18.12): pulse signal quality tuning from the
           # same 2.6y backtest — ADX_MIN 18->20, RSI 55/45->62/38 lifts PF
-          # 1.06->1.09 (+88R vs +63R) and keeps every year positive
-          # (2024 +57R, 2025 +15R, 2026 +16R; 2026-H2 window PF 1.14).
-          # Stronger RSI confirmation at the breakout bar = fewer weak
-          # breakouts. Risk/leverage/exit ladder unchanged (canon).
+          # 1.06->1.09 (+88R vs +63R) and keeps every year positive.
+          # (Corrected year split, clean calendar slice: 2024 +8R, 2025 +45R,
+          # 2026 +35R.) Stronger RSI confirmation at the breakout bar = fewer
+          # weak breakouts. Risk/leverage/exit ladder unchanged (canon).
           PULSE_ADX_MIN: "20"
           PULSE_RSI_LONG_MIN: "62"
           PULSE_RSI_SHORT_MAX: "38"
+          # astra_flow v3.1 (owner 18.12): volume gate OFF. Parity audit found
+          # the validation engine never applied the volume filter (candle rows
+          # exposed .v while the strategy reads "volume" — gate silently open
+          # in every sweep). Re-run with the gate ACTUALLY active cuts
+          # expectancy: 2.85/d PF 1.08 +61.7R vs validated 3.57/d PF 1.09
+          # +87.9R; 2025 +45R vs +25R, 2026 +35R vs +18R. Breakout+RSI62/38
+          # confirmation is self-sufficient — align live with the validated
+          # engine. BingX base-volume data remains in the journal (rsi/volume_ratio fields).
+          PULSE_VOL_MULT: "0"
           ENVIRONMENT: live
           BINGX_API_KEY: ${{ secrets.BINGX_API_KEY }}
           BINGX_API_SECRET: ${{ secrets.BINGX_API_SECRET }}

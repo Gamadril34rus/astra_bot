@@ -28,7 +28,7 @@
 | Trail policy | `live_exit_engine.py` | `atr` | `ZEUS_LIVE_TRAIL_POLICY=atr` |
 | ATR trailing | `live_exit_engine.py`, `exit_plan.py` | 2 × ATR(14), 4h с fallback на 1h | 2 × ATR(14) |
 | MAE_CUT | `live_exit_engine.py`, `exit_plan.py` | 0.9R; leverage trigger scale 0.75 | 0.9R × scale 0.75 |
-| MAX_HOLD | `live_exit_engine.py` | 48 часов | 48 часов |
+| MAX_HOLD | `live_exit_engine.py` `LIVE_MAX_HOLD_SECONDS` | 9 часов (owner constraint: live VST-позиция не живёт дольше 9h; 48h — default бумажного ExitManager, не live) | 9 часов |
 | VOL_EXPANSION | `exit_plan.py` / exit manager | ratio 2.0 | 2.0 |
 | D1 structural tighten | `exit_plan.py` | buffer_pct 0.003; только подтягивание | 0.003; только подтягивание |
 | Zone shadow | `zone_shadow.py` | `ZONE_SHADOW=0` (выключен) | `ZONE_SHADOW=1` |
@@ -40,9 +40,9 @@
 | ZEUS_STOP_PULL_PCT | `live_exit_engine.py` | 0 (выключен) | 0 |
 | ZEUS_RETEST_V1 | `zeus-live-clock.yml` | Shadow-режим задаётся кодовым/runner default | `shadow` |
 | ZEUS_MIN_STOP_PCT | `live_arm_wiring.py` | 0.01 | 0.01 |
-| ZEUS_DEAD_FLAT_EXIT | `zeus_live_clock.py` | 1 (включён); age=12h, MFE=0.15R | 1; age=12h, MFE=0.15R |
+| ZEUS_DEAD_FLAT_EXIT | `zeus_live_clock.py` | 1 (включён); age=12h, MFE=0.15R — при 9h MAX_HOLD срабатывает только как backstop (позиция раньше закрывается max_hold) | 1; age=12h, MFE=0.15R |
 | TU DEMO-кандидаты | `tu_demo_feed.py` | `TU_DEMO_ENABLED=0` | `0` (astra_flow v2: TU-опрос удалён из live-tick; momentum_pulse — единственный источник входов) |
-| PULSE-параметры стратегии | `momentum_pulse.py` | ADX_MIN 18 / ADX_STRONG 25; BREAKOUT_BARS 12; VOL_MULT 1.3 (boost ≥1.6); RSI 55/45; ATR_MULT 2.0; MIN_STOP_PCT 0.01; TP_RR 2.5; BASE_CONF 0.90 (+0.05 +0.05, кэп 0.97) | astra_flow v3 (18.12): `PULSE_ADX_MIN=20`, `PULSE_RSI_LONG_MIN=62`, `PULSE_RSI_SHORT_MAX=38` — тюнинг качества сигнала по бэктесту 2.6 лет (BingX 1h/4h, 8 пар, полная live-лестница выходов); остальное — кодовые default |
+| PULSE-параметры стратегии | `momentum_pulse.py` | ADX_MIN 18 / ADX_STRONG 25; BREAKOUT_BARS 12; VOL_MULT 1.3 (boost ≥1.6); RSI 55/45; ATR_MULT 2.0; MIN_STOP_PCT 0.01; TP_RR 2.5; BASE_CONF 0.90 (+0.05 +0.05, кэп 0.97) | astra_flow v3 (18.12): `PULSE_ADX_MIN=20`, `PULSE_RSI_LONG_MIN=62`, `PULSE_RSI_SHORT_MAX=38` — тюнинг качества сигнала по бэктесту 2.6 лет (BingX 1h/4h, 8 пар, полная live-лестница выходов); astra_flow v3.1 (18.12): `PULSE_VOL_MULT=0` — объёмный гейт снят: parity-аудит нашёл, что валидационный движок никогда не применял фильтр объёма (свечи экспонировали `.v`, стратегия читает `volume`), а при честно включённом гейте он срезает матожидание (2.85/д PF 1.08 +61.7R против валидированных 3.57/д PF 1.09 +87.9R; 2025: +45R против +25R, 2026: +35R против +18R); пробой+RSI 62/38 — самодостаточное подтверждение |
 
 ### Как читать сессионные значения
 

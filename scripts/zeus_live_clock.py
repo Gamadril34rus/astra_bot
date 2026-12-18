@@ -2536,6 +2536,56 @@ def _day_exits_msk(trades_path: Path, now_ts: float | None = None) -> list[dict]
     return out
 
 
+def _day_scan_stats_msk(now_ts: float | None = None) -> tuple[int, int] | None:
+    """Today's arm scan activity from the journal tail (telemetry only).
+
+    Bounded tail read (last ~4 MB) of models/zeus_live_journal.jsonl counting
+    today's arm_scan_summary rows: (scans, candidates). Returns None when the
+    journal is missing/empty for today — the digest then omits the line.
+    Fail-open by design: scan stats must never break the digest send.
+    """
+    try:
+        path = Path("models/zeus_live_journal.jsonl")
+        if not path.exists():
+            return None
+        day_start = _msk_now(now_ts).replace(hour=0, minute=0, second=0, microsecond=0)
+        start_ts = day_start.timestamp()
+        size = path.stat().st_size
+        with path.open("rb") as f:
+            f.seek(max(0, size - 4 * 1024 * 1024))
+            tail = f.read().decode("utf-8", "replace")
+        scans = 0
+        cands = 0
+        for line in tail.splitlines():
+            line = line.strip()
+            if not line or '"arm_scan_summary"' not in line:
+                continue
+            try:
+                row = json.loads(line)
+            except Exception:
+                continue
+            if str(row.get("event") or "") != "arm_scan_summary":
+                continue
+            try:
+                ts = float(row.get("ts") or 0)
+            except (TypeError, ValueError):
+                continue
+            if ts > 1e12:
+                ts = ts / 1000.0
+            if ts < start_ts:
+                continue
+            scans += 1
+            try:
+                cands += int(row.get("candidate_count") or 0)
+            except (TypeError, ValueError):
+                pass
+        if scans <= 0:
+            return None
+        return scans, cands
+    except Exception:
+        return None
+
+
 async def _maybe_send_digest(
     broker,
     client,
@@ -2636,6 +2686,10 @@ async def _maybe_send_digest(
                 msg += "; funding 0.00$"
         except Exception:
             pass
+        scan_stats = _day_scan_stats_msk(now_ts)
+        if scan_stats is not None:
+            n_scans, n_cands = scan_stats
+            msg += f"; сканы {n_scans}, кандидатов {n_cands}"
         if no_fill:
             msg += f"; +{no_fill} без филлов"
 
