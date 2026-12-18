@@ -59,7 +59,7 @@
       "side": "long",
       "qty": "390157.04799996",
       "stop": "0.11424744412911352",
-      "tp": "0.128337667612659440",
+      "tp": "0.128617667612659440",
       "entry": "0.11784",
       "leverage": 6,
       "pending_verify": false,
@@ -67,12 +67,20 @@
       "ts": 1797624747.532393,
       "be_moved": false,
       "initial_stop": "0.11424744412911352",
-      "tp_frac": "0.3",
+      "tp_frac": 0.3,
       "opened_at_ms": 1797624747532,
       "plan_qty": "390157.04799996",
       "qty_ratio": 1.0,
-      "tp1": "0.128337667612659440"
+      "tp1": "0.128617667612659440",
+      "runner_tp_healed_v1": true,
+      "initial_stop_v1": true,
+      "tp_parity_v1": true,
+      "early_tp1": true,
+      "early_tp_repair_v1": true,
+      "peak_high": "0.11771",
+      "be_earned": true,
+      "current_regime": "RANGE"
     }
   },
-  "ts": 1797624747.5324109
+  "ts": 1797625343.0940602
 }
