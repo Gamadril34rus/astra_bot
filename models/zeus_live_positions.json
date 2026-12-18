@@ -54,31 +54,6 @@
       "early_tp1": true,
       "early_tp_repair_v1": true
     },
-    "ENA-USDT|long": {
-      "symbol": "ENA-USDT",
-      "side": "long",
-      "qty": "390157.04",
-      "stop": "0.119636277935443240",
-      "tp": "0.128617667612659440",
-      "entry": "0.11784",
-      "leverage": 6,
-      "pending_verify": false,
-      "signal_id": "momentum_pulse|ENA-USDT|long|1797620400000",
-      "ts": 1797631914.2526476,
-      "be_moved": true,
-      "initial_stop": "0.11424744412911352",
-      "opened_at_ms": 1797624747532,
-      "tp_parity_v1": true,
-      "be_earned": true,
-      "tp_frac": 0.3,
-      "peak_high": "0.12264",
-      "current_regime": "RANGE",
-      "tp1": "0.128617667612659440",
-      "runner_tp_healed_v1": true,
-      "initial_stop_v1": true,
-      "early_tp1": true,
-      "early_tp_repair_v1": true
-    },
     "LTC-USDT|long": {
       "symbol": "LTC-USDT",
       "side": "long",
@@ -105,7 +80,26 @@
       "peak_high": "42.41",
       "current_regime": "RANGE",
       "be_earned": true
+    },
+    "AVAX-USDT|long": {
+      "symbol": "AVAX-USDT",
+      "side": "long",
+      "qty": "8297.37802854",
+      "stop": "5.902726342111085",
+      "tp": "6.3958209736667450",
+      "entry": "6.028",
+      "leverage": 6,
+      "pending_verify": false,
+      "signal_id": "momentum_pulse|AVAX-USDT|long|1797627600000",
+      "ts": 1797633202.0894196,
+      "be_moved": false,
+      "initial_stop": "5.902726342111085",
+      "tp_frac": "0.3",
+      "opened_at_ms": 1797633202089,
+      "plan_qty": "8297.37802854",
+      "qty_ratio": 1.0,
+      "tp1": "6.3958209736667450"
     }
   },
-  "ts": 1797632571.9153786
+  "ts": 1797633202.0894353
 }
