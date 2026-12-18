@@ -16,6 +16,41 @@ DEFAULT_PATH = Path("models/zeus_live_positions.json")
 logger = logging.getLogger(__name__)
 
 
+def _early_tp1_disabled() -> bool:
+    """astra_flow v5 (owner 18.12): ZEUS_TP1_RR >= 2.0 = ранний TP1-скалаут выключен.
+
+    Fail-safe как в live-часах: мусорное/отсутствующее значение → легаси-режим.
+    """
+    try:
+        raw = (os.environ.get("ZEUS_TP1_RR") or "").strip() or "0.6"
+        return float(raw) >= 2.0
+    except Exception:
+        return False
+
+
+def _apply_v5_runner_vaccine(plans: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    """astra_flow v5.1: разоружить легаси 1.5R runner-TP heal в v5-режиме.
+
+    При ZEUS_TP1_RR >= 2.0 раннер-объём принадлежит трейлу exit-engine
+    (валидация 2.6 лет: ранние ноги срезают PF). Легаси-heal в
+    zeus_live_clock.heal_ratchet_and_runner_tp реагирует на TP-ногу,
+    переставленную секундой ранее в том же тике: BingX get_open_orders ещё
+    отдаёт 0 TP-ордеров (eventual consistency), heal видит n_tp=0 и ставит
+    TAKE_PROFIT на 1.5R всем объёмом позиции — так каждый новый v5-вход
+    получает кэп всей позиции на 1.5R (первый случай — WLD 18.12 19:11:57
+    UTC, снят миграцией v5.1 в 19:22). Пометка runner_tp_healed_v1 при
+    загрузке держит heal инертным; BE/стоп/ratchet/parity/repair/scale-out
+    не затронуты. Легаси-режим (ручка < 2.0 или не задана) — поведение
+    байт-в-байт прежнее.
+    """
+    if not _early_tp1_disabled():
+        return plans
+    for plan in plans.values():
+        if isinstance(plan, dict):
+            plan["runner_tp_healed_v1"] = True
+    return plans
+
+
 def plan_key(symbol: str, side: str) -> str:
     return f"{symbol}|{str(side).lower()}"
 
@@ -49,9 +84,11 @@ def load_positions(path: Path | None = DEFAULT_PATH) -> dict[str, dict[str, Any]
         raise RuntimeError(f"live positions state is unreadable: {path}") from exc
     if isinstance(raw, dict) and "positions" in raw:
         pos = raw["positions"]
-        return _normalize(pos) if isinstance(pos, dict) else {}
+        return _apply_v5_runner_vaccine(_normalize(pos)) if isinstance(pos, dict) else {}
     if isinstance(raw, dict):
-        return _normalize({k: v for k, v in raw.items() if isinstance(v, dict)})
+        return _apply_v5_runner_vaccine(
+            _normalize({k: v for k, v in raw.items() if isinstance(v, dict)})
+        )
     return {}
 
 
@@ -93,7 +130,7 @@ def upsert_plan(
     tp_frac: float | str | None = None,
     be_moved: bool = False,
     plan_qty: float | str | None = None,
-    qty_ratio: float | None = None,
+    qty_ratio: float | str | None = None,
     initial_stop: float | str | None = None,
     path: Path = DEFAULT_PATH,
 ) -> None:
