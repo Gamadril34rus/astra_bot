@@ -5352,3 +5352,4 @@
 {"event": "order_cancel", "symbol": "ENA-USDT", "order_id": "2134018976954015744", "type": "STOP", "reason": "already_exists_retry", "path": "move_stop", "ts": 1797631338.2763393, "environment": "VST"}
 {"event": "order_cancel", "symbol": "ENA-USDT", "order_id": "2134046623750774784", "type": "STOP", "reason": "already_exists_retry", "path": "move_stop", "ts": 1797631913.540896, "environment": "VST"}
 {"event": "order_cancel", "symbol": "ENA-USDT", "order_id": "2134049037744693248", "type": "STOP", "reason": "already_exists_retry", "path": "move_stop", "ts": 1797631938.6667805, "environment": "VST"}
+{"event": "leverage_reconcile", "symbol": "ENA-USDT", "side": "long", "old_leverage": 5, "exchange_leverage": 6, "source": "bingx_position", "signal_id": "momentum_pulse|ENA-USDT|long|1797620400000", "ts": 1797632529.0229285, "environment": "VST"}
