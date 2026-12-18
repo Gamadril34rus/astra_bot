@@ -33,9 +33,14 @@ SIGNAL_TIMEFRAME = "1h"
 CANDLE_LIMIT = 120
 STRATEGY_NAME = "momentum_pulse"
 
-# Universe v4 (owner 15.12 full rework): eight most-liquid BingX USDT-M
-# perpetuals. Trend-following needs deep liquidity and tight spreads;
-# exotic/alts stay out of the live feed until they prove net+ in shadow.
+# Universe v5 (owner word 18.12 "бот должен сканировать монеты и видеть
+# прибыльные входы"): top-20 most-liquid crypto USDT-M perpetuals by 24h
+# quote volume. v4 (eight majors) produced a 36h zero-signal drought on
+# 17-18.12: majors sat in NEUTRAL chop while valid pulse setups existed
+# only outside the feed (ENA/INIT/PEPE/LTC/NOT/NEAR). Same pulse quality
+# gates (ADX20/RSI62-38), same risk ladder; breadth restores the ~2-4
+# entries/day cadence the owner expects. Liquidity floor keeps BingX
+# synthetics (NC*/XAUT) and sub-8M$/24h alts out of the live feed.
 FEED_SYMBOLS = (
     "BTC-USDT",
     "ETH-USDT",
@@ -45,6 +50,18 @@ FEED_SYMBOLS = (
     "DOGE-USDT",
     "LINK-USDT",
     "AVAX-USDT",
+    "ZEC-USDT",
+    "HYPE-USDT",
+    "1000PEPE-USDT",
+    "LTC-USDT",
+    "ENA-USDT",
+    "WLD-USDT",
+    "NEAR-USDT",
+    "TAO-USDT",
+    "AAVE-USDT",
+    "STRK-USDT",
+    "SUI-USDT",
+    "ADA-USDT",
 )
 
 # Retired channel config (paper_channel_config) now lives only in the
