@@ -35,6 +35,7 @@
 | Zone entry veto | `live_arm_feed.py` | `ZONE_TRADE_FILTER=0` (выключен) | astra_flow v3 (18.12): `0` — вето зоны снято с order path по бэктесту 2.6 лет (срезает матожидание ~2.7×: +88R PF 1.09 без него против +33R PF 1.05 с ним); теневой профиль `ZONE_SHADOW=1` продолжает наблюдение, поток решений по-прежнему пишется в `models/zone_trade_filter.jsonl` |
 | Session profile | `live_session.py` | `ZEUS_SESSION_PROFILE=0` (выключен) | `0` (astra_flow v2: пресеты настроены на ушедшую channel-стратегию; BE/TP1 управляются статикой) |
 | Session BE / TP1 (static) | `live_session.py` | BE 0.9R / TP1 1.2R при выключенном профиле (astra_flow v2) | `ZEUS_BE_TRIGGER_R=0.9` (без изменений); `ZEUS_TP1_RR=3` (astra_flow v5: ранний 30%-скалаут на 1.2R выключен — стоил ~0.07 PF; выход всей позицией по трейлу k3/D1/exchange-TP 2.0–2.3R) |
+| Runner-TP heal (legacy) | `zeus_live_clock.py` heal_ratchet_and_runner_tp; `live_positions.load_positions` | 1.5R runner TP при n_tp=0 и флагах early/be_moved | astra_flow v5.1 (18.12): в v5-режиме (`ZEUS_TP1_RR≥2.0`) heal выведен из игры — `load_positions` помечает каждый план `runner_tp_healed_v1=True` (анти-кэп: из-за eventual consistency get_open_orders heal ставил TAKE_PROFIT 1.5R всем объёмом уже на первом тике нового входа, кейс WLD 18.12 22:02 МСК); легаси-режим (<2.0) — байт-в-байт прежний |
 | ZEUS_PF_SKIP_SCRATCHED | `live_risk.py` | 1 (игнорировать scratched exits) | 1 |
 | PF accounting | `live_risk.py` | Один финальный exit на trade_id; partial_fill отдельно не учитывается | Один финальный exit на trade_id; повторные exit обновляются последней записью |
 | ZEUS_STOP_PULL_PCT | `live_exit_engine.py` | 0 (выключен) | 0 |
@@ -84,7 +85,7 @@
 | `ZEUS_LIVE_MAX_HOLD_H`, `ZEUS_LIVE_TRAIL_K`, `ZEUS_LIVE_MAE_CUT_R` | YAML | `48`, `3.0`, `0.95` (astra_flow v5: лестница выходов по faithful-симу 2.6 лет; код-дефолты сохраняют v4: 9h / 2.0 / 0.675-эфф.) |
 | `PULSE_TP_RR` | YAML (не задан) | не задан — код-дефолт 2.5, exchange-TP клэмпится в [2.0; 2.3]R |
 
-Секреты владельца не раскрываются этим документом. Значения Secret нельзя вывести из имени переменной или из пустого/непустого поля YAML. VST и mainnet больше не выбираются секретами: live workflow принудительно задаёт VST=1 / MAINNET=0.
+Секреты владельца не раскрываются этим документом. Значение Secret нельзя вывести из имени переменной или из пустого/непустого поля YAML. VST и mainnet больше не выбираются секретами: live workflow принудительно задаёт VST=1 / MAINNET=0.
 
 ## Общая конфигурация проекта — НЕ Zeus
 
