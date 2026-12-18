@@ -170,10 +170,21 @@ async def test_produce_pending_skips_open_positions(tmp_path, monkeypatch):
     assert rows == []
 
 
-def test_feed_symbols_universe_v4():
+def test_feed_symbols_universe_v5():
+    """astra_flow v4 (owner 18.12): top-20 liquid pairs replace the v4 majors.
+
+    The retired 8-pair universe produced a 36h zero-signal drought on
+    17-18.12 (majors stuck in NEUTRAL chop while pulse setups existed only
+    outside the feed). Mirrors FEED_SYMBOLS in live_arm_feed.py; see
+    test_heal_ratchet_pack.test_feed_has_expand_coins for the len()==20
+    cross-check.
+    """
     assert feed.FEED_SYMBOLS == (
         "BTC-USDT", "ETH-USDT", "SOL-USDT", "BNB-USDT",
         "XRP-USDT", "DOGE-USDT", "LINK-USDT", "AVAX-USDT",
+        "ZEC-USDT", "HYPE-USDT", "1000PEPE-USDT", "LTC-USDT",
+        "ENA-USDT", "WLD-USDT", "NEAR-USDT", "TAO-USDT",
+        "AAVE-USDT", "STRK-USDT", "SUI-USDT", "ADA-USDT",
     )
     assert feed.STRATEGY_NAME == "momentum_pulse"
     assert feed.SIGNAL_TIMEFRAME == "1h"
