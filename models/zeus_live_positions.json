@@ -20,7 +20,7 @@
       "tp1": "104.128123056906740",
       "initial_stop_v1": true,
       "runner_tp_healed_v1": true,
-      "peak_high": "96.58",
+      "peak_high": "96.71",
       "be_earned": true,
       "current_regime": "RANGE",
       "tp_parity_v1": true,
@@ -57,29 +57,24 @@
     "ENA-USDT|long": {
       "symbol": "ENA-USDT",
       "side": "long",
-      "qty": "390157.04799996",
-      "stop": "0.11424744412911352",
+      "qty": "390157.04",
+      "stop": "0.119636277935443240",
       "tp": "0.128617667612659440",
       "entry": "0.11784",
-      "leverage": 6,
+      "leverage": 5,
       "pending_verify": false,
       "signal_id": "momentum_pulse|ENA-USDT|long|1797620400000",
-      "ts": 1797624747.532393,
-      "be_moved": false,
+      "ts": 1797631914.2526476,
+      "be_moved": true,
       "initial_stop": "0.11424744412911352",
-      "tp_frac": 0.3,
       "opened_at_ms": 1797624747532,
-      "plan_qty": "390157.04799996",
-      "qty_ratio": 1.0,
-      "tp1": "0.128617667612659440",
-      "runner_tp_healed_v1": true,
-      "initial_stop_v1": true,
       "tp_parity_v1": true,
-      "early_tp1": true,
-      "early_tp_repair_v1": true,
-      "peak_high": "0.12264",
       "be_earned": true,
-      "current_regime": "RANGE"
+      "tp_frac": 0.3,
+      "peak_high": "0.12264",
+      "current_regime": "RANGE",
+      "tp1": "0.128617667612659440",
+      "runner_tp_healed_v1": true
     },
     "LTC-USDT|long": {
       "symbol": "LTC-USDT",
@@ -104,10 +99,10 @@
       "tp_parity_v1": true,
       "early_tp1": true,
       "early_tp_repair_v1": true,
-      "peak_high": "42.21",
+      "peak_high": "42.32",
       "current_regime": "RANGE",
       "be_earned": true
     }
   },
-  "ts": 1797631364.621513
+  "ts": 1797631939.2493224
 }
