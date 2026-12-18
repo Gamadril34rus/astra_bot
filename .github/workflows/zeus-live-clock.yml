@@ -71,7 +71,11 @@ jobs:
           ZEUS_ARM: ${{ secrets.ZEUS_ARM }}
           ZEUS_RETEST_V1: "shadow"
           ZONE_SHADOW: "1"
-          ZONE_TRADE_FILTER: "1"
+          # astra_flow v3 (owner 18.12): zone entry veto OFF. 2.6y backtest on
+          # BingX 1h/4h candles (8 pairs, full live exit ladder) shows the veto
+          # cuts pulse expectancy ~2.7x: ADX20/RSI62-38 gives +88R PF 1.09 with
+          # it off vs +33R PF 1.05 with it on. Zone shadow stays ON (research).
+          ZONE_TRADE_FILTER: "0"
           ZEUS_LIVE_FORCE_LEVERAGE: "6"
           ZEUS_KILL_PF_WINDOW: "20"
           ZEUS_LIVE_MAX_LEVERAGE: "10"
@@ -91,6 +95,15 @@ jobs:
           ZEUS_DEAD_FLAT_EXIT: "1"
           ZEUS_DEAD_FLAT_AGE_H: "12"
           ZEUS_DEAD_FLAT_MFE: "0.15"
+          # astra_flow v3 (owner 18.12): pulse signal quality tuning from the
+          # same 2.6y backtest — ADX_MIN 18->20, RSI 55/45->62/38 lifts PF
+          # 1.06->1.09 (+88R vs +63R) and keeps every year positive
+          # (2024 +57R, 2025 +15R, 2026 +16R; 2026-H2 window PF 1.14).
+          # Stronger RSI confirmation at the breakout bar = fewer weak
+          # breakouts. Risk/leverage/exit ladder unchanged (canon).
+          PULSE_ADX_MIN: "20"
+          PULSE_RSI_LONG_MIN: "62"
+          PULSE_RSI_SHORT_MAX: "38"
           ENVIRONMENT: live
           BINGX_API_KEY: ${{ secrets.BINGX_API_KEY }}
           BINGX_API_SECRET: ${{ secrets.BINGX_API_SECRET }}

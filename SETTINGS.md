@@ -1,6 +1,6 @@
 # SETTINGS — канон live/paper Zeus
 
-Дата среза: **15.12.2026 (astra_flow v2)**. Этот файл описывает именно Zeus. Не использовать его как замену общему конфигу проекта и наоборот. См. [карту конфигурации](docs/CONFIGURATION_MAP.md).
+Дата среза: **18.12.2026 (astra_flow v3)**. Этот файл описывает именно Zeus. Не использовать его как замену общему конфигу проекта и наоборот. См. [карту конфигурации](docs/CONFIGURATION_MAP.md).
 
 **Не менять риск, плечо, exit-engine, флаги окружения и стоп-краны без прямого слова владельца.** Источник чисел — отмеченный код или workflow. Столбец «Live workflow» показывает значение в `.github/workflows/zeus-live-clock.yml`, а не обещает, что секреты владельца имеют определённые значения.
 
@@ -32,7 +32,7 @@
 | VOL_EXPANSION | `exit_plan.py` / exit manager | ratio 2.0 | 2.0 |
 | D1 structural tighten | `exit_plan.py` | buffer_pct 0.003; только подтягивание | 0.003; только подтягивание |
 | Zone shadow | `zone_shadow.py` | `ZONE_SHADOW=0` (выключен) | `ZONE_SHADOW=1` |
-| Zone entry veto | `live_arm_feed.py` | `ZONE_TRADE_FILTER=0` (выключен) | VST-only эксперимент: `1`; тот же fail-closed гейт для pulse-кандидатов; блокирует сигнал только если ближайшая зона по направлению сделки лежит между плановым entry и TP; пустой/непригодный профиль или сбой любого из журналов блокирует вход; компактный поток решений сохраняется в `models/zone_trade_filter.jsonl` |
+| Zone entry veto | `live_arm_feed.py` | `ZONE_TRADE_FILTER=0` (выключен) | astra_flow v3 (18.12): `0` — вето зоны снято с order path по бэктесту 2.6 лет (срезает матожидание ~2.7×: +88R PF 1.09 без него против +33R PF 1.05 с ним); теневой профиль `ZONE_SHADOW=1` продолжает наблюдение, поток решений по-прежнему пишется в `models/zone_trade_filter.jsonl` |
 | Session profile | `live_session.py` | `ZEUS_SESSION_PROFILE=0` (выключен) | `0` (astra_flow v2: пресеты настроены на ушедшую channel-стратегию; BE/TP1 управляются статикой) |
 | Session BE / TP1 (static) | `live_session.py` | BE 0.9R / TP1 1.2R при выключенном профиле (astra_flow v2) | `ZEUS_BE_TRIGGER_R=0.9`, `ZEUS_TP1_RR=1.2` — действующие значения |
 | ZEUS_PF_SKIP_SCRATCHED | `live_risk.py` | 1 (игнорировать scratched exits) | 1 |
@@ -42,7 +42,7 @@
 | ZEUS_MIN_STOP_PCT | `live_arm_wiring.py` | 0.01 | 0.01 |
 | ZEUS_DEAD_FLAT_EXIT | `zeus_live_clock.py` | 1 (включён); age=12h, MFE=0.15R | 1; age=12h, MFE=0.15R |
 | TU DEMO-кандидаты | `tu_demo_feed.py` | `TU_DEMO_ENABLED=0` | `0` (astra_flow v2: TU-опрос удалён из live-tick; momentum_pulse — единственный источник входов) |
-| PULSE-параметры стратегии | `momentum_pulse.py` | ADX_MIN 18 / ADX_STRONG 25; BREAKOUT_BARS 12; VOL_MULT 1.3 (boost ≥1.6); RSI 55/45; ATR_MULT 2.0; MIN_STOP_PCT 0.01; TP_RR 2.5; BASE_CONF 0.90 (+0.05 +0.05, кэп 0.97) | Кодовые default (PULSE_* env переопределяют точечно для research) |
+| PULSE-параметры стратегии | `momentum_pulse.py` | ADX_MIN 18 / ADX_STRONG 25; BREAKOUT_BARS 12; VOL_MULT 1.3 (boost ≥1.6); RSI 55/45; ATR_MULT 2.0; MIN_STOP_PCT 0.01; TP_RR 2.5; BASE_CONF 0.90 (+0.05 +0.05, кэп 0.97) | astra_flow v3 (18.12): `PULSE_ADX_MIN=20`, `PULSE_RSI_LONG_MIN=62`, `PULSE_RSI_SHORT_MAX=38` — тюнинг качества сигнала по бэктесту 2.6 лет (BingX 1h/4h, 8 пар, полная live-лестница выходов); остальное — кодовые default |
 
 ### Как читать сессионные значения
 
@@ -70,7 +70,7 @@
 | `BINGX_API_KEY`, `BINGX_API_SECRET` | GitHub Actions Secrets | Передаются в процесс; не печатать и не сохранять в git |
 | `TELEGRAM_LIVE_BOT_TOKEN`, `TELEGRAM_ADMIN_ID`, `TELEGRAM_CHAT_ID` | GitHub Actions Secrets | Telegram-команды и уведомления |
 | `TG_TEST` | GitHub Actions Secret | Передаётся live clock |
-| `ZEUS_RETEST_V1`, `ZONE_SHADOW`, `ZONE_TRADE_FILTER` | YAML | `shadow`, `1`, `1` (последний флаг только в PR #358 до merge) |
+| `ZEUS_RETEST_V1`, `ZONE_SHADOW`, `ZONE_TRADE_FILTER` | YAML | `shadow`, `1`, `0` (astra_flow v3: зона-вето снято, тень осталась) |
 | `ZEUS_LIVE_FORCE_LEVERAGE`, `ZEUS_LIVE_MAX_LEVERAGE` | YAML | `6`, `10` |
 | `ZEUS_KILL_PF_WINDOW` | YAML | `20` |
 | `ZEUS_LIVE_EXIT_ENGINE`, `ZEUS_LIVE_TRAIL_POLICY` | YAML | `on`, `atr` |
@@ -80,6 +80,7 @@
 | `ZEUS_PF_SKIP_SCRATCHED` | YAML | `1` |
 | `ZEUS_MIN_STOP_PCT` | YAML | `0.01` |
 | `ZEUS_DEAD_FLAT_EXIT`, `ZEUS_DEAD_FLAT_AGE_H`, `ZEUS_DEAD_FLAT_MFE` | YAML | `1`, `12`, `0.15` |
+| `PULSE_ADX_MIN`, `PULSE_RSI_LONG_MIN`, `PULSE_RSI_SHORT_MAX` | YAML | `20`, `62`, `38` (astra_flow v3: качество сигнала по бэктесту 2.6 лет) |
 
 Секреты владельца не раскрываются этим документом. Значения Secret нельзя выводить из имени переменной или из пустого/непустого поля YAML. VST и mainnet больше не выбираются секретами: live workflow принудительно задаёт VST=1 / MAINNET=0.
 
