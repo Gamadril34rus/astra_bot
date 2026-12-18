@@ -1,4 +1,3 @@
-
 """Heal pack: ratchet 0.75, min stop gate constants, cluster 3/4."""
 from __future__ import annotations
 
@@ -15,12 +14,20 @@ def test_cluster_owner_expand():
 
 
 def test_feed_has_expand_coins():
-    assert len(FEED_SYMBOLS) == 8
+    assert len(FEED_SYMBOLS) == 20
     assert "BTC-USDT" in FEED_SYMBOLS
     assert "BNB-USDT" in FEED_SYMBOLS
     assert "DOGE-USDT" in FEED_SYMBOLS
-    assert "HYPE-USDT" not in FEED_SYMBOLS
+    # Universe v5 (owner 18.12): liquid alts are back in the scan
+    assert "HYPE-USDT" in FEED_SYMBOLS
+    assert "ZEC-USDT" in FEED_SYMBOLS
+    assert "LTC-USDT" in FEED_SYMBOLS
+    # below the ~8M$/24h liquidity floor
     assert "INJ-USDT" not in FEED_SYMBOLS
+    assert "INIT-USDT" not in FEED_SYMBOLS
+    # BingX synthetics (stocks/FX/commodities) never enter the crypto feed
+    assert "NCSKNVDA2USD-USDT" not in FEED_SYMBOLS
+    assert "XAUT-USDT" not in FEED_SYMBOLS
 
 
 def test_heal_ratchet_levels_match_engine():
