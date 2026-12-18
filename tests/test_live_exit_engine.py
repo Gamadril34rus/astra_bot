@@ -166,3 +166,66 @@ def test_ratchet_step_lock_still_on_be_moved() -> None:
     )
     # mfe 1.5R → locked 1.0R → stop 101
     assert cand == Decimal("101")
+
+
+# --- astra_flow v5 env knobs (max hold / trail k / MAE cut) ------------------
+
+
+def test_max_hold_env_override(monkeypatch):
+    monkeypatch.delenv("ZEUS_LIVE_MAX_HOLD_H", raising=False)
+    now = 1_000_000_000_000
+    # default (unset) → v4 9h boundary preserved
+    assert max_hold_hit(now - (9 * 3600 * 1000), now) is True
+    assert max_hold_hit(now - ((9 * 3600 - 60) * 1000), now) is False
+    # env 48h → 9h no longer forces exit, 48h does
+    monkeypatch.setenv("ZEUS_LIVE_MAX_HOLD_H", "48")
+    assert max_hold_hit(now - (9 * 3600 * 1000), now) is False
+    assert max_hold_hit(now - (48 * 3600 * 1000), now) is True
+    # invalid / out-of-range values fall back to 9h (fail-safe)
+    monkeypatch.setenv("ZEUS_LIVE_MAX_HOLD_H", "abc")
+    assert max_hold_hit(now - (9 * 3600 * 1000), now) is True
+    monkeypatch.setenv("ZEUS_LIVE_MAX_HOLD_H", "0.5")
+    assert max_hold_hit(now - ((9 * 3600 - 60) * 1000), now) is False
+
+
+def test_trail_k_env_override(monkeypatch):
+    from astra_bot.decision.live_exit_engine import live_trail_k
+
+    monkeypatch.delenv("ZEUS_LIVE_TRAIL_K", raising=False)
+    assert live_trail_k() == 2.0
+    monkeypatch.setenv("ZEUS_LIVE_TRAIL_K", "3.0")
+    assert live_trail_k() == 3.0
+    monkeypatch.setenv("ZEUS_LIVE_TRAIL_K", "-1")
+    assert live_trail_k() == 2.0
+    monkeypatch.setenv("ZEUS_LIVE_TRAIL_K", "not-a-number")
+    assert live_trail_k() == 2.0
+
+
+def test_trail_candidate_uses_env_k(monkeypatch):
+    class B:
+        def __init__(self, h, l, c):
+            self.high, self.low, self.close = h, l, c
+
+    bars = [B(100, 99, 99.5) for _ in range(14)] + [B(110, 100, 105)]
+    monkeypatch.delenv("ZEUS_LIVE_TRAIL_K", raising=False)
+    k2 = trail_stop_candidate("long", Decimal("95"), Decimal("110"), Decimal("99"), bars)
+    monkeypatch.setenv("ZEUS_LIVE_TRAIL_K", "3.0")
+    k3 = trail_stop_candidate("long", Decimal("95"), Decimal("110"), Decimal("99"), bars)
+    if k2 is not None and k3 is not None:
+        # wider k → trail sits lower (long side), never tighter than k=2
+        assert k3 <= k2
+
+
+def test_mae_cut_env_effective_r(monkeypatch):
+    monkeypatch.delenv("ZEUS_LIVE_MAE_CUT_R", raising=False)
+    # entry 100 / stop 90 → R = 10; close 93.2 → r = -0.68
+    # default at leverage 6: threshold 0.9×0.75 = 0.675 → -0.68 <= -0.675 cuts
+    assert would_mae_cut("long", 100, 90, 93.2, leverage=6) is True
+    # env sets effective 0.95R → -0.68R no longer cuts
+    monkeypatch.setenv("ZEUS_LIVE_MAE_CUT_R", "0.95")
+    assert would_mae_cut("long", 100, 90, 93.2, leverage=6) is False
+    # -0.95R boundary cuts with the env value
+    assert would_mae_cut("long", 100, 90, 90.5, leverage=6) is True
+    # invalid env → fallback to v4 behaviour (0.675R at lev 6)
+    monkeypatch.setenv("ZEUS_LIVE_MAE_CUT_R", "banana")
+    assert would_mae_cut("long", 100, 90, 93.2, leverage=6) is True

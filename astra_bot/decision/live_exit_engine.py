@@ -9,6 +9,15 @@ Rules transferred (paper SMART + safety):
   D1_STRUCTURAL, TRAILING k=2 ATR14, MAE_CUT 0.9R, REGIME full ADVERSE,
   MAX_HOLD 48h, VOL_EXPANSION 2.0, TAKE clamp [2.0,2.3], qty fractions 30/70.
 NOT transferred: TIME_STOP, MOMENTUM_EXIT, BREAKEVEN (A owns it).
+
+Tuning knobs (astra_flow v5, 18.12.2026; code defaults preserve v4 behaviour):
+  ENV ZEUS_LIVE_MAX_HOLD_H — live max hold in hours (default 9, range 1..168).
+  ENV ZEUS_LIVE_TRAIL_K — trailing k multiplier (default 2.0, range 0.5..10).
+  ENV ZEUS_LIVE_MAE_CUT_R — EFFECTIVE MAE-cut threshold in R; when set it
+    replaces the base mae_cut_r × leverage-scale product (default unset →
+    0.9 × 0.75 = 0.675R at leverage > 1).
+All three are fail-safe: unset/invalid/out-of-range values fall back to the
+v4 defaults, so live behaviour never changes unless the workflow sets them.
 """
 from __future__ import annotations
 
@@ -33,6 +42,20 @@ from astra_bot.decision.exit_plan import (
 
 logger = logging.getLogger(__name__)
 SHADOW_EVENT = "exit_shadow"
+
+
+def _env_float_bounded(name: str, default: float, lo: float, hi: float) -> float:
+    """Env float with NaN/range guard; empty or invalid → default (fail-safe)."""
+    raw = (os.environ.get(name) or "").strip()
+    if not raw:
+        return default
+    try:
+        v = float(raw)
+    except (TypeError, ValueError):
+        return default
+    if v != v or v < lo or v > hi:
+        return default
+    return v
 
 
 def engine_mode() -> str:
@@ -112,7 +135,21 @@ def would_mae_cut(
     if risk <= 0:
         return False
     r_now = (close - entry) / risk if direction == "long" else (entry - close) / risk
-    return r_now <= -float(p.mae_cut_r) * scale
+    # astra_flow v5: ZEUS_LIVE_MAE_CUT_R sets the EFFECTIVE threshold in R
+    # (replaces base × leverage-scale). Unset → v4 behaviour 0.9 × scale.
+    env_raw = (os.environ.get("ZEUS_LIVE_MAE_CUT_R") or "").strip()
+    if env_raw:
+        cut_r = _env_float_bounded(
+            "ZEUS_LIVE_MAE_CUT_R", float(p.mae_cut_r) * scale, 0.1, 10.0
+        )
+    else:
+        cut_r = float(p.mae_cut_r) * scale
+    return r_now <= -cut_r
+
+
+def live_trail_k() -> float:
+    """ZEUS_LIVE_TRAIL_K — trailing k multiplier (default 2.0, range 0.5..10)."""
+    return _env_float_bounded("ZEUS_LIVE_TRAIL_K", 2.0, 0.5, 10.0)
 
 
 def trail_stop_candidate(
@@ -126,8 +163,11 @@ def trail_stop_candidate(
     """Exact paper trailing_target + _atr(bars, len-2). Guard len>=15 for period=14."""
     if len(bars) < 15:
         return None
-    p = smart_params()
-    kk = float(k if k is not None else p.trailing_k)
+    if k is not None:
+        kk = float(k)
+    else:
+        # astra_flow v5: env knob overrides the paper default (v4 = 2.0).
+        kk = live_trail_k()
     atr = _atr(list(bars), len(bars) - 2)
     return trailing_target(
         direction,
@@ -370,16 +410,22 @@ def structural_stop_candidate(
     )
 
 
-# Owner strategy constraint: no live VST position may remain open beyond 9h.
-# Keep this live-exit limit independent from the paper ExitManager's 48h default.
+# Owner strategy constraint (default): no live VST position may remain open
+# beyond 9h. astra_flow v5: ZEUS_LIVE_MAX_HOLD_H overrides the horizon in
+# hours (range 1..168); default keeps the v4 9h limit.
 LIVE_MAX_HOLD_SECONDS = 9 * 3600
+
+
+def live_max_hold_seconds() -> int:
+    """Effective max-hold window in seconds (env-tunable, fail-safe)."""
+    return int(_env_float_bounded("ZEUS_LIVE_MAX_HOLD_H", 9.0, 1.0, 168.0) * 3600)
 
 
 def max_hold_hit(opened_at_ms: int | None, now_ms: int | None = None) -> bool:
     if not opened_at_ms:
         return False
     now = int(now_ms if now_ms is not None else time.time() * 1000)
-    return (now - int(opened_at_ms)) >= LIVE_MAX_HOLD_SECONDS * 1000
+    return (now - int(opened_at_ms)) >= live_max_hold_seconds() * 1000
 
 
 def would_vol_expansion(bars: list[Any]) -> bool:

@@ -88,12 +88,30 @@ jobs:
           # strategy, not for momentum breakouts.
           ZEUS_SESSION_PROFILE: "0"
           ZEUS_BE_TRIGGER_R: "0.9"
-          ZEUS_TP1_RR: "1.2"
+          # astra_flow v5 (owner 18.12): early 30% scale-out at 1.2R DISABLED
+          # (3 = upper bound of the knob = out of reach). Faithful-sim 2.6y
+          # (20 pairs, fees 0.05%/side, intrabar MAE, caps 5/3): the early
+          # 1.2x30% leg costs ~0.07 PF (1.09 vs 1.16). The full position
+          # exits via trail k3 / D1 / exchange-TP legs 2.0-2.3R / max-hold.
+          ZEUS_TP1_RR: "3"
+          # astra_flow v5 (owner 18.12): exit ladder retuned on the faithful
+          # 2.6y sim (20 pairs, net of fees) — hold 9h->48h (+127R: 1h-breakout
+          # momentum plays out over 20-30h), trail k 2->3 (give runners
+          # room), MAE cut 0.675R->0.95R effective (early cut cost ~0.09 PF:
+          # 1h breakouts often dip -0.7R and recover). Code defaults stay v4
+          # (9h / 2.0 / 0.675) — revert = remove these three env lines.
+          ZEUS_LIVE_MAX_HOLD_H: "48"
+          ZEUS_LIVE_TRAIL_K: "3.0"
+          ZEUS_LIVE_MAE_CUT_R: "0.95"
           ZEUS_STOP_PULL_PCT: "0"
           ZEUS_PF_SKIP_SCRATCHED: "1"
           ZEUS_MIN_STOP_PCT: "0.01"
           ZEUS_DEAD_FLAT_EXIT: "1"
-          ZEUS_DEAD_FLAT_AGE_H: "12"
+          # astra_flow v5: dead-flat age moved above max-hold (49h > 48h):
+          # under the 9h cap it never fired (pure backstop); under 48h it
+          # would cut riders at 12h that the validated profile keeps — so it
+          # stays a backstop exactly like in v4. Revert = "12".
+          ZEUS_DEAD_FLAT_AGE_H: "49"
           ZEUS_DEAD_FLAT_MFE: "0.15"
           # astra_flow v3 (owner 18.12): pulse signal quality tuning from the
           # same 2.6y backtest — ADX_MIN 18->20, RSI 55/45->62/38 lifts PF
@@ -101,7 +119,10 @@ jobs:
           # (Corrected year split, clean calendar slice: 2024 +8R, 2025 +45R,
           # 2026 +35R.) Stronger RSI confirmation at the breakout bar = fewer
           # weak breakouts. Risk/leverage/exit ladder unchanged (canon).
-          PULSE_ADX_MIN: "20"
+          # astra_flow v5 (owner 18.12): ADX_MIN 20->25 — faithful-sim uplift
+          # PF 1.11->1.16 on 2.6y (20 pairs, net of fees; 2024 1.20 / 2025
+          # 1.13 / 2026 1.15), cadence 2.6 entries/day, 0 no-entry days in 779.
+          PULSE_ADX_MIN: "25"
           PULSE_RSI_LONG_MIN: "62"
           PULSE_RSI_SHORT_MAX: "38"
           # astra_flow v3.1 (owner 18.12): volume gate OFF. Parity audit found
