@@ -1,31 +1,5 @@
 {
   "positions": {
-    "WLD-USDT|long": {
-      "symbol": "WLD-USDT",
-      "side": "long",
-      "qty": "142000.246",
-      "stop": "0.245620573311582395",
-      "tp": "0.260641146623164790",
-      "entry": "0.2306",
-      "leverage": 6,
-      "pending_verify": false,
-      "signal_id": "momentum_pulse|WLD-USDT|long|1797616800000",
-      "ts": 1797644528.9798105,
-      "be_moved": true,
-      "initial_stop": "0.22058628445894507",
-      "opened_at_ms": 1797620564476,
-      "tp_parity_v1": true,
-      "be_earned": true,
-      "tp_frac": 0.3,
-      "peak_high": "0.2523",
-      "peak_low": "0.2315",
-      "current_regime": "RANGE",
-      "tp1": "0.260641146623164790",
-      "runner_tp_healed_v1": true,
-      "initial_stop_v1": true,
-      "early_tp1": true,
-      "early_tp_repair_v1": true
-    },
     "LTC-USDT|long": {
       "symbol": "LTC-USDT",
       "side": "long",
@@ -49,7 +23,7 @@
       "tp_parity_v1": true,
       "early_tp1": true,
       "early_tp_repair_v1": true,
-      "peak_high": "42.88",
+      "peak_high": "42.91",
       "current_regime": "RANGE",
       "be_earned": true,
       "peak_low": "41.77"
@@ -79,7 +53,26 @@
       "early_tp1": true,
       "early_tp_repair_v1": true,
       "peak_low": "6.049"
+    },
+    "WLD-USDT|long": {
+      "symbol": "WLD-USDT",
+      "side": "long",
+      "qty": "146191.9155015",
+      "stop": "0.24393923555687708",
+      "tp": "0.285382293329368760",
+      "entry": "0.2545",
+      "leverage": 6,
+      "pending_verify": false,
+      "signal_id": "momentum_pulse|WLD-USDT|long|1797649200000",
+      "ts": 1797653562.813211,
+      "be_moved": false,
+      "initial_stop": "0.24393923555687708",
+      "tp_frac": "0.3",
+      "opened_at_ms": 1797653562813,
+      "plan_qty": "146191.91550150",
+      "qty_ratio": 1.0,
+      "tp1": "0.285382293329368760"
     }
   },
-  "ts": 1797652983.1130073
+  "ts": 1797653562.8132286
 }
