@@ -1016,6 +1016,28 @@ async def run_arm_entries(
                                     pass
             except Exception as _pf_exc:
                 logger.warning("arm: post-fill risk check failed: %s", type(_pf_exc).__name__)
+            # astra_flow v6 (owner 19.12): runner TP leg (closePosition) at
+            # ZEUS_RUNNER_TP_RR × R — placed after the STOP + 30% TP1 legs;
+            # validated 2.6y sim: TP1 1.2×30% + runner 2.0×70% → WR 32→39.5%,
+            # DD −81R→−50R, PF 1.055, every year ≥1.0. Unset env = no-op;
+            # rejected placement is non-fatal (STOP still protects all).
+            try:
+                from astra_bot.decision.runner_tp_v1 import place_runner_tp
+
+                await place_runner_tp(
+                    broker,
+                    symbol=plan.symbol,
+                    side=plan.side,
+                    entry=Decimal(str(fill_px if fill_px is not None else cand.entry)),
+                    initial_stop=getattr(plan, "initial_stop", None) or plan.stop_price,
+                    qty=fact_qty,
+                )
+            except Exception as _rt_exc:
+                logger.warning(
+                    "arm: runner TP v1 %s failed: %s",
+                    plan.symbol,
+                    type(_rt_exc).__name__,
+                )
             upsert_plan(
                 plan.symbol,
                 side=plan.side,
