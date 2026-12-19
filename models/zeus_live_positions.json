@@ -59,7 +59,7 @@
       "stop": "175.092797995622425",
       "tp": "187.256787973734550",
       "entry": "172.66",
-      "leverage": 5,
+      "leverage": 6,
       "pending_verify": false,
       "signal_id": "momentum_pulse|TAO-USDT|long|1797652800000",
       "ts": 1797669133.0558548,
@@ -72,8 +72,11 @@
       "peak_high": "177.65",
       "current_regime": "RANGE",
       "tp1": "187.256787973734550",
-      "runner_tp_healed_v1": true
+      "runner_tp_healed_v1": true,
+      "initial_stop_v1": true,
+      "early_tp1": true,
+      "early_tp_repair_v1": true
     }
   },
-  "ts": 1797669142.940363
+  "ts": 1797669741.5990818
 }

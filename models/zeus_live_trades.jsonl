@@ -5409,3 +5409,4 @@
 {"event": "order_cancel", "symbol": "LTC-USDT", "order_id": "2134177384957042688", "type": "STOP", "reason": "already_exists_retry", "path": "move_stop", "ts": 1797669128.9684498, "environment": "VST"}
 {"event": "order_cancel", "symbol": "TAO-USDT", "order_id": "2134154977387044864", "type": "STOP", "reason": "already_exists_retry", "path": "move_stop", "ts": 1797669132.6667724, "environment": "VST"}
 {"event": "order_cancel", "symbol": "TAO-USDT", "order_id": "2134205144773517312", "type": "STOP", "reason": "already_exists_retry", "path": "move_stop", "ts": 1797669142.2417529, "environment": "VST"}
+{"event": "leverage_reconcile", "symbol": "TAO-USDT", "side": "long", "old_leverage": 5, "exchange_leverage": 6, "source": "bingx_position", "signal_id": "momentum_pulse|TAO-USDT|long|1797652800000", "ts": 1797669713.934215, "environment": "VST"}
