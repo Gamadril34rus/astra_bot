@@ -33,7 +33,7 @@
       "stop": "0.125064940",
       "tp": "0.129127203140894268",
       "entry": "0.12494",
-      "leverage": 5,
+      "leverage": 6,
       "pending_verify": false,
       "signal_id": "momentum_pulse|ENA-USDT|long|1797681600000",
       "ts": 1797712338.262578,
@@ -43,12 +43,15 @@
       "tp_parity_v1": true,
       "be_earned": true,
       "tp_frac": "0.3",
-      "peak_high": "0.12799",
+      "peak_high": "0.128",
       "peak_low": "0.12405",
       "current_regime": "RANGE",
       "tp1": "0.129127203140894268",
-      "runner_tp_healed_v1": true
+      "runner_tp_healed_v1": true,
+      "initial_stop_v1": true,
+      "early_tp1": true,
+      "early_tp_repair_v1": true
     }
   },
-  "ts": 1797712365.4045696
+  "ts": 1797712936.5412633
 }
