@@ -75,10 +75,29 @@
       "tp_parity_v1": true,
       "early_tp1": true,
       "early_tp_repair_v1": true,
-      "peak_high": "174.20",
+      "peak_high": "175.85",
       "be_earned": true,
       "current_regime": "RANGE"
+    },
+    "WLD-USDT|long": {
+      "symbol": "WLD-USDT",
+      "side": "long",
+      "qty": "136333.21065185",
+      "stop": "0.25589241036260263",
+      "tp": "0.301122768912192110",
+      "entry": "0.2672",
+      "leverage": 6,
+      "pending_verify": false,
+      "signal_id": "momentum_pulse|WLD-USDT|long|1797660000000",
+      "ts": 1797663782.5962775,
+      "be_moved": false,
+      "initial_stop": "0.25589241036260263",
+      "tp_frac": "0.3",
+      "opened_at_ms": 1797663782596,
+      "plan_qty": "136333.21065185",
+      "qty_ratio": 1.0,
+      "tp1": "0.301122768912192110"
     }
   },
-  "ts": 1797663142.3908956
+  "ts": 1797663782.5962965
 }
