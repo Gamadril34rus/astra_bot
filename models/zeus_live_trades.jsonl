@@ -5363,3 +5363,7 @@
 {"event": "leverage_reconcile", "symbol": "AAVE-USDT", "side": "long", "old_leverage": 5, "exchange_leverage": 6, "source": "bingx_position", "signal_id": "momentum_pulse|AAVE-USDT|long|1797609600000", "ts": 1797640921.927915, "environment": "VST"}
 {"event": "order_cancel", "symbol": "AVAX-USDT", "order_id": "2134054439198744576", "type": "STOP", "reason": "already_exists_retry", "path": "move_stop", "ts": 1797643935.3087547, "environment": "VST"}
 {"event": "order_cancel", "symbol": "AVAX-USDT", "order_id": "2134099460685914112", "type": "STOP", "reason": "already_exists_retry", "path": "move_stop", "ts": 1797643941.0776327, "environment": "VST"}
+{"event": "leverage_reconcile", "symbol": "AVAX-USDT", "side": "long", "old_leverage": 5, "exchange_leverage": 6, "source": "bingx_position", "signal_id": "momentum_pulse|AVAX-USDT|long|1797627600000", "ts": 1797644517.8261333, "environment": "VST"}
+{"event": "order_cancel", "symbol": "AVAX-USDT", "order_id": "2134099484903825408", "type": "STOP", "reason": "already_exists_retry", "path": "move_stop", "ts": 1797644522.4803207, "environment": "VST"}
+{"event": "order_cancel", "symbol": "WLD-USDT", "order_id": "2134001433195405312", "type": "STOP", "reason": "already_exists_retry", "path": "move_stop", "ts": 1797644528.272623, "environment": "VST"}
+{"event": "order_cancel", "symbol": "WLD-USDT", "order_id": "2134101947794939904", "type": "STOP", "reason": "already_exists_retry", "path": "move_stop", "ts": 1797644536.8789742, "environment": "VST"}
