@@ -43,7 +43,7 @@
       "tp_parity_v1": true,
       "be_earned": true,
       "tp_frac": 0.3,
-      "peak_high": "181.21",
+      "peak_high": "181.23",
       "current_regime": "RANGE",
       "tp1": "187.256787973734550",
       "runner_tp_healed_v1": true,
@@ -69,8 +69,34 @@
       "opened_at_ms": 1797685367316,
       "plan_qty": "399968.00255979",
       "qty_ratio": 1.0,
-      "tp1": "0.129127203140894268"
+      "tp1": "0.129127203140894268",
+      "runner_tp_healed_v1": true,
+      "initial_stop_v1": true,
+      "tp_parity_v1": true,
+      "early_tp1": true,
+      "peak_high": "0.12441",
+      "be_earned": true,
+      "current_regime": "RANGE"
+    },
+    "STRK-USDT|long": {
+      "symbol": "STRK-USDT",
+      "side": "long",
+      "qty": "617275.74981286",
+      "stop": "0.04479655727529838",
+      "tp": "0.050348131269641944",
+      "entry": "0.04734",
+      "leverage": 6,
+      "pending_verify": false,
+      "signal_id": "momentum_pulse|STRK-USDT|long|1797681600000",
+      "ts": 1797685950.6339207,
+      "be_moved": false,
+      "initial_stop": "0.04479655727529838",
+      "tp_frac": "0.3",
+      "opened_at_ms": 1797685950633,
+      "plan_qty": "617275.74981286",
+      "qty_ratio": 1.0,
+      "tp1": "0.050348131269641944"
     }
   },
-  "ts": 1797685367.3161635
+  "ts": 1797685950.633956
 }
