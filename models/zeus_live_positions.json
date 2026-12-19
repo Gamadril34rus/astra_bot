@@ -1,31 +1,5 @@
 {
   "positions": {
-    "LTC-USDT|long": {
-      "symbol": "LTC-USDT",
-      "side": "long",
-      "qty": "1193.6",
-      "stop": "43.062669675717810",
-      "tp": "45.328009027153430",
-      "entry": "41.93",
-      "leverage": 6,
-      "pending_verify": false,
-      "signal_id": "momentum_pulse|LTC-USDT|long|1797624000000",
-      "ts": 1797656547.266133,
-      "be_moved": true,
-      "initial_stop": "40.79733032428219",
-      "opened_at_ms": 1797627766774,
-      "tp_parity_v1": true,
-      "be_earned": true,
-      "tp_frac": 0.3,
-      "peak_high": "43.78",
-      "peak_low": "41.77",
-      "current_regime": "RANGE",
-      "tp1": "45.328009027153430",
-      "runner_tp_healed_v1": true,
-      "initial_stop_v1": true,
-      "early_tp1": true,
-      "early_tp_repair_v1": true
-    },
     "AVAX-USDT|long": {
       "symbol": "AVAX-USDT",
       "side": "long",
@@ -43,7 +17,7 @@
       "tp_parity_v1": true,
       "be_earned": true,
       "tp_frac": 0.3,
-      "peak_high": "6.209",
+      "peak_high": "6.213",
       "current_regime": "RANGE",
       "tp1": "6.4038209736667450",
       "runner_tp_healed_v1": true,
@@ -69,14 +43,15 @@
       "tp_parity_v1": true,
       "be_earned": true,
       "tp_frac": 0.3,
-      "peak_high": "180.88",
+      "peak_high": "181.21",
       "current_regime": "RANGE",
       "tp1": "187.256787973734550",
       "runner_tp_healed_v1": true,
       "initial_stop_v1": true,
       "early_tp1": true,
-      "early_tp_repair_v1": true
+      "early_tp_repair_v1": true,
+      "peak_low": "175.08"
     }
   },
-  "ts": 1797681131.2583766
+  "ts": 1797681813.3320093
 }
