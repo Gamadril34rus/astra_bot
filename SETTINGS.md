@@ -1,6 +1,6 @@
 # SETTINGS — канон live/paper Zeus
 
-Дата среза: **18.12.2026 (astra_flow v5)**. Этот файл описывает именно Zeus. Не использовать его как замену общему конфигу проекта и наоборот. См. [карту конфигурации](docs/CONFIGURATION_MAP.md).
+Дата среза: **19.12.2026 (astra_flow v6)**. Этот файл описывает именно Zeus. Не использовать его как замену общему конфигу проекта и наоборот. См. [карту конфигурации](docs/CONFIGURATION_MAP.md).
 
 **Не менять риск, плечо, exit-engine, флаги окружения и стоп-краны без прямого слова владельца.** Источник чисел — отмеченный код или workflow. Столбец «Live workflow» показывает значение в `.github/workflows/zeus-live-clock.yml`, а не обещает, что секреты владельца имеют определённые значения.
 
@@ -22,19 +22,21 @@
 | Default leverage | `LiveBrokerConfig`, candidate | 5 до расчёта / override | Входы принудительно используют `ZEUS_LIVE_FORCE_LEVERAGE=6` |
 | Leverage ladder | `live_arm.py` | confidence/EV ступени 10/5/3 с ограничением max | Доступный верхний лимит 10; force leverage 6 |
 | Take RR clamp | `exit_plan.py` | [2.0; 2.3]R | [2.0; 2.3]R |
-| TP quantity fractions | `exit_plan.py` `PLAN_TP_FRACTIONS` | 30% / 70% | 30% / 70% |
+| TP quantity fractions | `exit_plan.py` `PLAN_TP_FRACTIONS` | 30% / 70% | 30% / 70% (v6: TP1-нога 30% @ 1.2R, раннер 70% @ 2.0R) |
+| Runner TP (v6) | `runner_tp_v1.py` (вызов из `live_arm_wiring.py` после open_with_protection), env `ZEUS_RUNNER_TP_RR` | не задан (off) | astra_flow v6 (19.12): `2.0` — сразу после входа ставится TAKE_PROFIT-нога closePosition на остаток позиции на 2.0R (TP1-нога 30% на 1.2R срабатывает раньше по пути); отклонение нефейтально — раннер падает на трейл-профиль. Легаси-heal 1.5R вакцинирован (`runner_tp_healed_v1`) |
 | Entry cooldown после VOL_EXPANSION | `reentry_guard.py` | 1800 секунд (30 минут) | 30 минут |
 | Exit-engine | `live_exit_engine.py` | `shadow` | `ZEUS_LIVE_EXIT_ENGINE=on` |
 | Trail policy | `live_exit_engine.py` | `atr` | `ZEUS_LIVE_TRAIL_POLICY=atr` |
 | ATR trailing | `live_exit_engine.py`, `exit_plan.py` | 2 × ATR(14), 4h с fallback на 1h; k env-ручка `ZEUS_LIVE_TRAIL_K` (default 2.0) | astra_flow v5 (18.12): `k=3` — трейл шире, раннеры дышат (faithful-сим 2.6 лет: +0.04 PF против k=2) |
 | MAE_CUT | `live_exit_engine.py`, `exit_plan.py` | 0.9R; leverage trigger scale 0.75; EFFECTIVE-override `ZEUS_LIVE_MAE_CUT_R` | astra_flow v5 (18.12): `0.95` (эффективный порог; v4 0.675 стоил ~0.09 PF — 1h-пробои ныряют на −0.7R и восстанавливаются) |
 | MAX_HOLD | `live_exit_engine.py` `live_max_hold_seconds` + env `ZEUS_LIVE_MAX_HOLD_H` (default 9, диапазон 1..168) | astra_flow v5 (18.12): **48h**. Ключевая находка faithful-сима 2.6 лет (20 пар, комиссии, капы 5/3): 9h-потолок срезал −127R (+145R против +18R при TP 2.0R) — импульс 1h-пробоя раскрывается 20–30h, а 9h-выход фиксировал в среднем +0.27R. Откат = убрать env-строку (код-дефолт остался 9h) |
-| VOL_EXPANSION | `exit_plan.py` / exit manager | ratio 2.0 | 2.0 |
+| VOL_EXPANSION | `exit_plan.py` / exit manager / `live_exit_engine.py` env `ZEUS_VOL_EXP_MODE` | ratio 2.0 (full) | astra_flow v6 (19.12): `off` — правило унаследовано от channel-эры и никогда не было в валидационном симе; в live давало 59% всех выходов (чёрн WLD 19.12: 5 входов за 4h, 4 скретча на комиссиях), live-стек без него: PF 0.71→1.08 на 2.6г симе. Значения: `full` (легаси) / `adverse` (только бар против позиции) / `off` |
+| Ratchet step-locks | `live_exit_engine.py` env `ZEUS_RATCHET_APPLY` (гейт внутри `ratchet_e_stop_candidate` — покрывает engine apply, shadow и heal-путь разом); плотность ступеней env `ZEUS_RATCHET_STEP` (0.5 легаси / 0.25 плотнее) | применяется после BE | astra_flow v6 (19.12): `0` — полностью выкл (кандидат всегда None); ratchet — live-only правило, которого не было в валидации; на 2.6г симе одно оно резало PF 1.08→0.97 (avgW 1.54R→0.81R, BE-чёрн ×2) |
 | D1 structural tighten | `exit_plan.py` | buffer_pct 0.003; только подтягивание | 0.003; только подтягивание |
 | Zone shadow | `zone_shadow.py` | `ZONE_SHADOW=0` (выключен) | `ZONE_SHADOW=1` |
 | Zone entry veto | `live_arm_feed.py` | `ZONE_TRADE_FILTER=0` (выключен) | astra_flow v3 (18.12): `0` — вето зоны снято с order path по бэктесту 2.6 лет (срезает матожидание ~2.7×: +88R PF 1.09 без него против +33R PF 1.05 с ним); теневой профиль `ZONE_SHADOW=1` продолжает наблюдение, поток решений по-прежнему пишется в `models/zone_trade_filter.jsonl` |
 | Session profile | `live_session.py` | `ZEUS_SESSION_PROFILE=0` (выключен) | `0` (astra_flow v2: пресеты настроены на ушедшую channel-стратегию; BE/TP1 управляются статикой) |
-| Session BE / TP1 (static) | `live_session.py` | BE 0.9R / TP1 1.2R при выключенном профиле (astra_flow v2) | `ZEUS_BE_TRIGGER_R=0.9` (без изменений); `ZEUS_TP1_RR=3` (astra_flow v5: ранний 30%-скалаут на 1.2R выключен — стоил ~0.07 PF; выход всей позицией по трейлу k3/D1/exchange-TP 2.0–2.3R) |
+| Session BE / TP1 (static) | `live_session.py` | BE 0.9R / TP1 1.2R при выключенном профиле (astra_flow v2) | `ZEUS_BE_TRIGGER_R=0.9` (без изменений); `ZEUS_TP1_RR=1.2` (astra_flow v6: ранний 30%-скалаут на 1.2R возвращён + раннер 70% на `ZEUS_RUNNER_TP_RR=2.0` — WR 32→39.5% при PF 1.055, DD −81R→−50R на 2.6г faithful-симе v6) |
 | Runner-TP heal (legacy) | `zeus_live_clock.py` heal_ratchet_and_runner_tp; `live_positions.load_positions` | 1.5R runner TP при n_tp=0 и флагах early/be_moved | astra_flow v5.1 (18.12): в v5-режиме (`ZEUS_TP1_RR≥2.0`) heal выведен из игры — `load_positions` помечает каждый план `runner_tp_healed_v1=True` (анти-кэп: из-за eventual consistency get_open_orders heal ставил TAKE_PROFIT 1.5R всем объёмом уже на первом тике нового входа, кейс WLD 18.12 22:02 МСК); легаси-режим (<2.0) — байт-в-байт прежний |
 | ZEUS_PF_SKIP_SCRATCHED | `live_risk.py` | 1 (игнорировать scratched exits) | 1 |
 | PF accounting | `live_risk.py` | Один финальный exit на trade_id; partial_fill отдельно не учитывается | Один финальный exit на trade_id; повторные exit обновляются последней записью |
@@ -75,7 +77,8 @@
 | `ZEUS_LIVE_FORCE_LEVERAGE`, `ZEUS_LIVE_MAX_LEVERAGE` | YAML | `6`, `10` |
 | `ZEUS_KILL_PF_WINDOW` | YAML | `20` |
 | `ZEUS_LIVE_EXIT_ENGINE`, `ZEUS_LIVE_TRAIL_POLICY` | YAML | `on`, `atr` |
-| `ZEUS_BE_TRIGGER_R`, `ZEUS_SESSION_PROFILE`, `ZEUS_TP1_RR` | YAML | `0.9`, `0`, `3` (astra_flow v5: ранний TP1-скалаут выключен; BE-статика без изменений с v2) |
+| `ZEUS_BE_TRIGGER_R`, `ZEUS_SESSION_PROFILE`, `ZEUS_TP1_RR`, `ZEUS_RUNNER_TP_RR` | YAML | `0.9`, `0`, `1.2`, `2.0` (astra_flow v6: TP1-нога 30% @ 1.2R + раннер-TP 70% @ 2.0R ставятся при открытии входа) |
+| `ZEUS_VOL_EXP_MODE`, `ZEUS_RATCHET_APPLY` | YAML | `off`, `0` (astra_flow v6: выходы только по валидированной лестнице — трейл k3/D1/MAE 0.95R/hold 48h/BE 0.9R; ratchet — shadow-only) |
 | `ZEUS_VST_DISABLE_PERFORMANCE_HALT` | YAML | `1` (только при подтверждённом VST endpoint) |
 | `ZEUS_STOP_PULL_PCT` | YAML | `0` |
 | `ZEUS_PF_SKIP_SCRATCHED` | YAML | `1` |

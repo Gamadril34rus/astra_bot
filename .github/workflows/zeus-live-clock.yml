@@ -88,12 +88,30 @@ jobs:
           # strategy, not for momentum breakouts.
           ZEUS_SESSION_PROFILE: "0"
           ZEUS_BE_TRIGGER_R: "0.9"
-          # astra_flow v5 (owner 18.12): early 30% scale-out at 1.2R DISABLED
-          # (3 = upper bound of the knob = out of reach). Faithful-sim 2.6y
-          # (20 pairs, fees 0.05%/side, intrabar MAE, caps 5/3): the early
-          # 1.2x30% leg costs ~0.07 PF (1.09 vs 1.16). The full position
-          # exits via trail k3 / D1 / exchange-TP legs 2.0-2.3R / max-hold.
-          ZEUS_TP1_RR: "3"
+          # astra_flow v6 (owner 19.12): early 30% TP1 leg at 1.2R RE-ENABLED
+          # + runner 70% TP at 2.0R (ZEUS_RUNNER_TP_RR). The v6 faithful sim
+          # (19 pairs, 2.6y, Binance Vision klines, fees 0.05%/side, caps 5/3)
+          # reproduces the v5 engine (PF 1.078 vs repo 1.158, WR 32% vs 31%,
+          # 2.60 vs 2.62 entries/day) and shows the full v6 ladder
+          # TP1 1.2x30% + runner 2.0x70% + no vol-exp close + no ratchet:
+          # WR 32%->39.5%, PF 1.078->1.055, DD -81R->-50R, +78R total,
+          # every year >= 1.0 PF. Pure banking geometry: tp1+runner exits
+          # avg +1.72R, tp1+BE +0.43R (was: BE scratch ~0R).
+          # Revert = "3" (+ remove ZEUS_RUNNER_TP_RR).
+          ZEUS_TP1_RR: "1.2"
+          ZEUS_RUNNER_TP_RR: "2.0"
+          # astra_flow v6 (owner 19.12): VOL_EXPANSION force-close OFF.
+          # The rule was inherited from the channel era and NEVER existed in
+          # the validated sim; live it produced 59% of all exits (churn:
+          # WLD 19.12 entered 5x in 4h, 4 fee-scratches) and the live-only
+          # stack measured PF 0.71 on 2.6y vs 1.08 validated. Revert = "full".
+          ZEUS_VOL_EXP_MODE: "off"
+          # astra_flow v6 (owner 19.12): ratchet step-locks OFF (shadow-only).
+          # Live-only rule (never in the validated sim): early +0.5R locks
+          # scratched off the MFE tail (avgW 1.54R->0.81R, BE churn 1244->2469)
+          # and cut PF 1.08->0.97 (+90R -> -37R) on the 2.6y sim. WR rose
+          # 32->43% but PF broke — not the trade we want. Revert = "1".
+          ZEUS_RATCHET_APPLY: "0"
           # astra_flow v5 (owner 18.12): exit ladder retuned on the faithful
           # 2.6y sim (20 pairs, net of fees) — hold 9h->48h (+127R: 1h-breakout
           # momentum plays out over 20-30h), trail k 2->3 (give runners
