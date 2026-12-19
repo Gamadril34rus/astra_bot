@@ -29,30 +29,26 @@
     "ENA-USDT|long": {
       "symbol": "ENA-USDT",
       "side": "long",
-      "qty": "399968.00255979",
-      "stop": "0.12157899738258811",
+      "qty": "399968.00",
+      "stop": "0.125064940",
       "tp": "0.129127203140894268",
       "entry": "0.12494",
-      "leverage": 6,
+      "leverage": 5,
       "pending_verify": false,
       "signal_id": "momentum_pulse|ENA-USDT|long|1797681600000",
-      "ts": 1797685367.3161416,
-      "be_moved": false,
+      "ts": 1797712338.262578,
+      "be_moved": true,
       "initial_stop": "0.12157899738258811",
-      "tp_frac": "0.3",
       "opened_at_ms": 1797685367316,
-      "plan_qty": "399968.00255979",
-      "qty_ratio": 1.0,
-      "tp1": "0.129127203140894268",
-      "runner_tp_healed_v1": true,
-      "initial_stop_v1": true,
       "tp_parity_v1": true,
-      "early_tp1": true,
-      "peak_high": "0.12785",
       "be_earned": true,
+      "tp_frac": "0.3",
+      "peak_high": "0.12799",
+      "peak_low": "0.12405",
       "current_regime": "RANGE",
-      "peak_low": "0.12405"
+      "tp1": "0.129127203140894268",
+      "runner_tp_healed_v1": true
     }
   },
-  "ts": 1797711733.9436288
+  "ts": 1797712365.4045696
 }
