@@ -3,30 +3,25 @@
     "AAVE-USDT|long": {
       "symbol": "AAVE-USDT",
       "side": "long",
-      "qty": "522.30230857",
-      "stop": "93.23729231436442",
+      "qty": "522.3",
+      "stop": "97.321353842817790",
       "tp": "104.128123056906740",
       "entry": "95.96",
-      "leverage": 6,
+      "leverage": 5,
       "pending_verify": false,
       "signal_id": "momentum_pulse|AAVE-USDT|long|1797609600000",
-      "ts": 1797613358.7363627,
-      "be_moved": false,
+      "ts": 1797640331.901674,
+      "be_moved": true,
       "initial_stop": "93.23729231436442",
-      "tp_frac": 0.3,
       "opened_at_ms": 1797613358736,
-      "plan_qty": "522.30230857",
-      "qty_ratio": 1.0,
-      "tp1": "104.128123056906740",
-      "initial_stop_v1": true,
-      "runner_tp_healed_v1": true,
-      "peak_high": "99.04",
-      "be_earned": true,
-      "current_regime": "RANGE",
       "tp_parity_v1": true,
-      "early_tp1": true,
-      "early_tp_repair_v1": true,
-      "peak_low": "94.14"
+      "be_earned": true,
+      "tp_frac": 0.3,
+      "peak_high": "99.04",
+      "peak_low": "94.14",
+      "current_regime": "RANGE",
+      "tp1": "104.128123056906740",
+      "runner_tp_healed_v1": true
     },
     "WLD-USDT|long": {
       "symbol": "WLD-USDT",
@@ -106,10 +101,10 @@
       "tp_parity_v1": true,
       "early_tp1": true,
       "early_tp_repair_v1": true,
-      "peak_high": "6.077",
+      "peak_high": "6.079",
       "be_earned": true,
       "current_regime": "RANGE"
     }
   },
-  "ts": 1797639724.02275
+  "ts": 1797640358.4091775
 }
