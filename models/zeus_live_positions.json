@@ -33,7 +33,7 @@
       "stop": "0.235606857770527465",
       "tp": "0.260641146623164790",
       "entry": "0.2306",
-      "leverage": 5,
+      "leverage": 6,
       "pending_verify": false,
       "signal_id": "momentum_pulse|WLD-USDT|long|1797616800000",
       "ts": 1797644528.9798105,
@@ -43,11 +43,14 @@
       "tp_parity_v1": true,
       "be_earned": true,
       "tp_frac": 0.3,
-      "peak_high": "0.243",
+      "peak_high": "0.2447",
       "peak_low": "0.2315",
       "current_regime": "RANGE",
       "tp1": "0.260641146623164790",
-      "runner_tp_healed_v1": true
+      "runner_tp_healed_v1": true,
+      "initial_stop_v1": true,
+      "early_tp1": true,
+      "early_tp_repair_v1": true
     },
     "LTC-USDT|long": {
       "symbol": "LTC-USDT",
@@ -102,5 +105,5 @@
       "early_tp_repair_v1": true
     }
   },
-  "ts": 1797644537.6381555
+  "ts": 1797645136.9894376
 }

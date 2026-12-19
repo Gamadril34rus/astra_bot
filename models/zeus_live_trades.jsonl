@@ -5367,3 +5367,4 @@
 {"event": "order_cancel", "symbol": "AVAX-USDT", "order_id": "2134099484903825408", "type": "STOP", "reason": "already_exists_retry", "path": "move_stop", "ts": 1797644522.4803207, "environment": "VST"}
 {"event": "order_cancel", "symbol": "WLD-USDT", "order_id": "2134001433195405312", "type": "STOP", "reason": "already_exists_retry", "path": "move_stop", "ts": 1797644528.272623, "environment": "VST"}
 {"event": "order_cancel", "symbol": "WLD-USDT", "order_id": "2134101947794939904", "type": "STOP", "reason": "already_exists_retry", "path": "move_stop", "ts": 1797644536.8789742, "environment": "VST"}
+{"event": "leverage_reconcile", "symbol": "WLD-USDT", "side": "long", "old_leverage": 5, "exchange_leverage": 6, "source": "bingx_position", "signal_id": "momentum_pulse|WLD-USDT|long|1797616800000", "ts": 1797645110.253558, "environment": "VST"}
