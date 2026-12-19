@@ -28,6 +28,23 @@ def _early_tp1_disabled() -> bool:
         return False
 
 
+def runner_tp_v2_enabled() -> bool:
+    """astra_flow v6 (owner 19.12): ZEUS_RUNNER_TP_RR задаёт обменную
+    runner-TP ногу при открытии входа (оставшийся объём после TP1-ноги).
+
+    В этом режиме легаси 1.5R runner-TP heal не нужен и вреден (кэпит
+    раннер ниже валидированного уровня) — вакцинируется как в v5.1.
+    Fail-safe: мусорное/отсутствующее значение → выкл (легаси).
+    """
+    raw = (os.environ.get("ZEUS_RUNNER_TP_RR") or "").strip()
+    if not raw:
+        return False
+    try:
+        return 0.0 < float(raw) <= 5.0
+    except Exception:
+        return False
+
+
 def _apply_v5_runner_vaccine(plans: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
     """astra_flow v5.1: разоружить легаси 1.5R runner-TP heal в v5-режиме.
 
@@ -42,8 +59,13 @@ def _apply_v5_runner_vaccine(plans: dict[str, dict[str, Any]]) -> dict[str, dict
     загрузке держит heal инертным; BE/стоп/ratchet/parity/repair/scale-out
     не затронуты. Легаси-режим (ручка < 2.0 или не задана) — поведение
     байт-в-байт прежнее.
+
+    astra_flow v6 (owner 19.12): вакцина также включается при
+    ZEUS_RUNNER_TP_RR — runner-TP теперь ставится детерминированно при
+    открытии (live_broker.open_with_protection), heal не нужен и кэпит
+    раннер на 1.5R.
     """
-    if not _early_tp1_disabled():
+    if not (_early_tp1_disabled() or runner_tp_v2_enabled()):
         return plans
     for plan in plans.values():
         if isinstance(plan, dict):

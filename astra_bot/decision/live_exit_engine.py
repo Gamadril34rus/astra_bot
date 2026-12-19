@@ -320,6 +320,16 @@ def be_gate_mfe_allows(mfe_r: float, *, threshold: float = 0.5, be_moved: bool =
     except (TypeError, ValueError):
         return False
 
+def ratchet_step() -> float:
+    """ZEUS_RATCHET_STEP — staircase step in R (default 0.5 = legacy).
+
+    Legacy (0.5): MFE 1.0→+0.5R, 1.5→+1.0R, 2.0→+1.5R …
+    Dense (0.25): MFE 1.0→+0.5R, 1.25→+0.75R, 1.5→+1.0R, 1.75→+1.25R …
+    Fail-safe: unset/invalid/out-of-range → 0.5 (legacy behaviour).
+    """
+    return _env_float_bounded("ZEUS_RATCHET_STEP", 0.5, 0.1, 1.0)
+
+
 def ratchet_e_stop_candidate(
     direction: str,
     entry: Decimal,
@@ -331,15 +341,23 @@ def ratchet_e_stop_candidate(
     mark: Decimal | None = None,
     be_moved: bool = False,
 ) -> Decimal | None:
-    """Owner ratchet E: BE when MFE>=0.5R (anti-scratch 28.10); MFE steps 0.5R → stop = trigger−0.5R.
+    """Owner ratchet E: BE when MFE>=0.5R (anti-scratch 28.10); MFE steps → stop = trigger−0.5R.
 
     Only tightens (long: stop rises; short: stop falls). No take-profit.
-    Examples: MFE 1.0R→stop +0.5R; 1.5R→+1.0R; 2.0R→+1.5R from entry.
+    Legacy step 0.5R: MFE 1.0R→stop +0.5R; 1.5R→+1.0R; 2.0R→+1.5R from entry.
+    ZEUS_RATCHET_STEP=0.25 → denser locks (1.25→+0.75R, 1.75→+1.25R, …).
 
     F19-2: when be_moved=True, BE is owned by PR-A — skip BE-only candidate
     (mfe in [0, 1)); still emit step-lock levels (mfe >= 1.0, only-tighten).
     Owner 28.10: BE gate MFE>=0.5R (blocks mfe in [0, 0.5)).
+
+    astra_flow v6 (owner 19.12): ZEUS_RATCHET_APPLY=0 → always None. One
+    gate covers every caller: engine apply, shadow rows and the heal path
+    in zeus_live_clock.heal_ratchet_and_runner_tp. Validated 2.6y sim:
+    the staircase cut PF 1.08→0.97 (avgW 1.54R→0.81R, BE churn x2).
     """
+    if not ratchet_apply_enabled():
+        return None
     side = direction.lower()
     entry = Decimal(str(entry))
     stop0 = Decimal(str(initial_stop if initial_stop is not None else current_stop))
@@ -369,11 +387,15 @@ def ratchet_e_stop_candidate(
     if (not be_moved) and mfe_r >= BE_GATE_MFE_R:
         cand = entry
     # Staircase locks (also on be_moved):
-    # - classic: MFE>=1.0 → floor(mfe/0.5)*0.5 - 0.5  (1.0R→0.5R, 1.5→1.0, …)
+    # - classic (step 0.5): MFE>=1.0 → floor(mfe/0.5)*0.5 - 0.5  (1.0R→0.5R, 1.5→1.0, …)
+    # - ZEUS_RATCHET_STEP=0.25 (owner 19.12): denser locks — MFE 1.25→+0.75R,
+    #   1.75→+1.25R … — banks more of the 1.3–2.2R MFE tail the live WLD/ENA/AAVE
+    #   cases were giving back to the wide k3 trail.
     # - owner 30.10 profit-leak: after BE, first lock at MFE>=0.75 → 0.25R profit
     #   so runners do not sit at entry while price already gave 0.8–0.9R.
+    step = ratchet_step()
     if mfe_r >= 1.0:
-        locked = math.floor(mfe_r / 0.5) * 0.5 - 0.5
+        locked = math.floor(mfe_r / step) * step - 0.5
         if locked > 0:
             delta = risk * Decimal(str(locked))
             cand = entry + delta if side == "long" else entry - delta
@@ -443,6 +465,78 @@ def would_vol_expansion(bars: list[Any]) -> bool:
     return series[-1] >= cfg.vol_expansion_ratio * med
 
 
+def vol_exp_mode() -> str:
+    """ZEUS_VOL_EXP_MODE — force-close policy for range-expansion bars.
+
+    full (default, legacy astra_flow <= v5): any expansion bar closes.
+    adverse: only bars closing AGAINST the position close it.
+    off: momentum_pulse stack never force-closes on expansion (matches the
+         validated v5/v6 faithful sim, which never modelled this rule).
+    Fail-safe: unknown value → full (legacy).
+    """
+    raw = (os.environ.get("ZEUS_VOL_EXP_MODE") or "").strip().lower()
+    return raw if raw in ("full", "adverse", "off") else "full"
+
+
+def vol_exp_direction_required() -> bool:
+    """True when vol-expansion closes only on adverse bars (mode=adverse).
+
+    Rationale (owner 19.12, winrate/exit-quality task): momentum_pulse IS a
+    volume breakout — a range-expansion bar WITH the position is the signal
+    working, not a hazard. Non-directional VOL_EXPANSION closed the WLD pump
+    5x on 19.12 (4 fee-scratches) and never existed in the validated sim.
+    """
+    return vol_exp_mode() == "adverse"
+
+
+def ratchet_apply_enabled() -> bool:
+    """ZEUS_RATCHET_APPLY — apply ratchet_e step-locks on the live order path.
+
+    Default 1 = legacy (ratchet applies after BE under atr policy).
+    0 = ratchet fully off: ratchet_e_stop_candidate returns None, so the
+    engine apply, shadow rows and the heal path all go inert at once.
+
+    Owner 19.12: on the 2.6y faithful sim the ratchet staircase cut PF
+    1.08→0.97 (+90R → −37R): early +0.5R locks scratch off the MFE tail
+    (avgW 1.54R → 0.81R) and double the BE churn. The validated v5/v6 exit
+    ladder has NO ratchet; live must match it.
+    Fail-safe: unset/invalid → 1 (legacy).
+    """
+    raw = (os.environ.get("ZEUS_RATCHET_APPLY") or "").strip().lower()
+    return raw not in ("0", "false", "no", "off")
+
+
+def _last_bar_close_open(bars: list[Any]) -> tuple[float, float] | None:
+    """(open, close) of the last closed bar; None when unreadable."""
+    if not bars:
+        return None
+    b = bars[-1]
+    o = getattr(b, "open", None)
+    c = getattr(b, "close", None)
+    if o is None and isinstance(b, dict):
+        o = b.get("open")
+    if c is None and isinstance(b, dict):
+        c = b.get("close")
+    try:
+        return float(o), float(c)
+    except (TypeError, ValueError):
+        return None
+
+
+def vol_expansion_adverse(direction: str, bars: list[Any]) -> bool:
+    """Directional gate: expansion bar closes against the position.
+
+    Unreadable bar → True (fail-safe: keep the legacy force-close)."""
+    side = str(direction or "").lower()
+    oc = _last_bar_close_open(bars)
+    if oc is None:
+        return True
+    o, c = oc
+    if side == "long":
+        return c < o
+    return c > o
+
+
 def shadow_row(symbol: str, action: str, **kwargs: Any) -> dict[str, Any]:
     row = {"event": SHADOW_EVENT, "symbol": symbol, "action": action, "ts": time.time()}
     row.update(kwargs)
@@ -480,8 +574,17 @@ def evaluate_plan_actions(
         actions.append(shadow_row(symbol, "regime_exit", regime=regime))
     if max_hold_hit(opened_at_ms):
         actions.append(shadow_row(symbol, "max_hold"))
-    if would_vol_expansion(closed_bars):
-        actions.append(shadow_row(symbol, "vol_expansion"))
+    if vol_exp_mode() != "off" and would_vol_expansion(closed_bars):
+        fire = True
+        if vol_exp_direction_required():
+            fire = vol_expansion_adverse(side, closed_bars)
+        if fire:
+            actions.append(
+                shadow_row(
+                    symbol, "vol_expansion",
+                    directional=vol_exp_direction_required(),
+                )
+            )
     # stop tightens only
     st = structural_stop_candidate(side, entry, stop, closed_bars)
     if st is not None:
@@ -822,6 +925,7 @@ async def run_exit_pass(broker, *, send_tg=None, positions_path=None) -> dict:
                 ) or (
                     act_name == "ratchet_e"
                     and act.get("stop")
+                    and ratchet_apply_enabled()
                     and (policy == "ratchet_e" or (policy == "atr" and be_done))
                 ) or (act_name == "pct_profit_pull" and act.get("stop")):
                     apply_stop = True
