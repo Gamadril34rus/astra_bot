@@ -7,7 +7,7 @@
       "stop": "42.2131674189294525",
       "tp": "45.328009027153430",
       "entry": "41.93",
-      "leverage": 5,
+      "leverage": 6,
       "pending_verify": false,
       "signal_id": "momentum_pulse|LTC-USDT|long|1797624000000",
       "ts": 1797656547.266133,
@@ -21,7 +21,10 @@
       "peak_low": "41.77",
       "current_regime": "RANGE",
       "tp1": "45.328009027153430",
-      "runner_tp_healed_v1": true
+      "runner_tp_healed_v1": true,
+      "initial_stop_v1": true,
+      "early_tp1": true,
+      "early_tp_repair_v1": true
     },
     "AVAX-USDT|long": {
       "symbol": "AVAX-USDT",
@@ -54,7 +57,7 @@
       "side": "long",
       "qty": "139740.33708427",
       "stop": "0.24612208124421742",
-      "tp": "0.289233756267347740",
+      "tp": "0.290833756267347740",
       "entry": "0.2573",
       "leverage": 6,
       "pending_verify": false,
@@ -62,12 +65,39 @@
       "ts": 1797656582.7722673,
       "be_moved": false,
       "initial_stop": "0.24612208124421742",
-      "tp_frac": "0.3",
+      "tp_frac": 0.3,
       "opened_at_ms": 1797656582772,
       "plan_qty": "139740.33708427",
       "qty_ratio": 1.0,
-      "tp1": "0.289233756267347740"
+      "tp1": "0.290833756267347740",
+      "runner_tp_healed_v1": true,
+      "initial_stop_v1": true,
+      "tp_parity_v1": true,
+      "early_tp1": true,
+      "early_tp_repair_v1": true,
+      "peak_high": "0.2585",
+      "be_earned": true,
+      "current_regime": "RANGE"
+    },
+    "TAO-USDT|long": {
+      "symbol": "TAO-USDT",
+      "side": "long",
+      "qty": "289.80467165",
+      "stop": "167.79440400875515",
+      "tp": "186.736787973734550",
+      "entry": "172.66",
+      "leverage": 6,
+      "pending_verify": false,
+      "signal_id": "momentum_pulse|TAO-USDT|long|1797652800000",
+      "ts": 1797657172.3450162,
+      "be_moved": false,
+      "initial_stop": "167.79440400875515",
+      "tp_frac": "0.3",
+      "opened_at_ms": 1797657172345,
+      "plan_qty": "289.80467165",
+      "qty_ratio": 1.0,
+      "tp1": "186.736787973734550"
     }
   },
-  "ts": 1797656582.772286
+  "ts": 1797657172.3450375
 }
