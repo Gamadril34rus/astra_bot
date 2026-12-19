@@ -4,7 +4,7 @@
       "symbol": "WLD-USDT",
       "side": "long",
       "qty": "142000.246",
-      "stop": "0.240613715541054930",
+      "stop": "0.245620573311582395",
       "tp": "0.260641146623164790",
       "entry": "0.2306",
       "leverage": 6,
@@ -17,7 +17,7 @@
       "tp_parity_v1": true,
       "be_earned": true,
       "tp_frac": 0.3,
-      "peak_high": "0.2486",
+      "peak_high": "0.2523",
       "peak_low": "0.2315",
       "current_regime": "RANGE",
       "tp1": "0.260641146623164790",
@@ -49,9 +49,10 @@
       "tp_parity_v1": true,
       "early_tp1": true,
       "early_tp_repair_v1": true,
-      "peak_high": "42.67",
+      "peak_high": "42.88",
       "current_regime": "RANGE",
-      "be_earned": true
+      "be_earned": true,
+      "peak_low": "41.77"
     },
     "AVAX-USDT|long": {
       "symbol": "AVAX-USDT",
@@ -70,14 +71,15 @@
       "tp_parity_v1": true,
       "be_earned": true,
       "tp_frac": 0.3,
-      "peak_high": "6.179",
+      "peak_high": "6.185",
       "current_regime": "RANGE",
       "tp1": "6.4038209736667450",
       "runner_tp_healed_v1": true,
       "initial_stop_v1": true,
       "early_tp1": true,
-      "early_tp_repair_v1": true
+      "early_tp_repair_v1": true,
+      "peak_low": "6.049"
     }
   },
-  "ts": 1797652316.7855692
+  "ts": 1797652983.1130073
 }
