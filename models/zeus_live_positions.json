@@ -34,7 +34,7 @@
       "stop": "0.048068020",
       "tp": "0.050519608566453100",
       "entry": "0.04802",
-      "leverage": 5,
+      "leverage": 6,
       "pending_verify": false,
       "signal_id": "momentum_pulse|STRK-USDT|long|1797742800000",
       "ts": 1797753115.6249733,
@@ -47,8 +47,11 @@
       "peak_high": "0.05131",
       "current_regime": "WEAK_BULL_TREND",
       "tp1": "0.050519608566453100",
-      "runner_tp_healed_v1": true
+      "runner_tp_healed_v1": true,
+      "initial_stop_v1": true,
+      "early_tp1": true,
+      "early_tp_repair_v1": true
     }
   },
-  "ts": 1797753122.8989902
+  "ts": 1797753771.1311462
 }
