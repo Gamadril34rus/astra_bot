@@ -2770,7 +2770,11 @@ async def _one_tick_with_client(client, *, dry: bool = False) -> int:
         _max_lev = int((os.environ.get("ZEUS_LIVE_MAX_LEVERAGE") or "10").strip() or "10")
     except ValueError:
         _max_lev = 10
-    _max_lev = max(1, min(_max_lev, 10))  # A7 ceiling 10
+    # v7 (owner 20.12): ceiling raised 10 → 50 («плечо 40-50x»). Fail-safe:
+    # env unset/garbage still yields the A7 default 10. Per-trade liq-safety
+    # is enforced downstream (live_arm.liq_safe_leverage clamps any forced
+    # leverage so liquidation stays BEYOND the stop).
+    _max_lev = max(1, min(_max_lev, 50))
     broker = LiveBroker(
         client=client,
         config=LiveBrokerConfig(max_leverage=_max_lev),
