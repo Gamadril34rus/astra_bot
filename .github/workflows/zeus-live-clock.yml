@@ -76,9 +76,19 @@ jobs:
           # cuts pulse expectancy ~2.7x: ADX20/RSI62-38 gives +88R PF 1.09 with
           # it off vs +33R PF 1.05 with it on. Zone shadow stays ON (research).
           ZONE_TRADE_FILTER: "0"
-          ZEUS_LIVE_FORCE_LEVERAGE: "6"
+          # astra_flow v7 (owner 20.12): «плечо 40-50x». MAX raised 10 → 50,
+          # FORCE raised 6 → 50. Liq-safety is enforced in code
+          # (live_arm.liq_safe_leverage): per-trade leverage = min(50, cap
+          # with liquidation BEYOND the stop). Live stop-distance distribution
+          # (535 entries): p50 1.75%, p75 4.2% → median trade gets 40-50x,
+          # wide-stop trades auto-downgrade (d=2% → 39x, d=4% → 21x) instead
+          # of liquidating before the stop. Risk budget/qty unchanged —
+          # leverage only moves margin usage (median pos ~33k notional:
+          # 5.6k margin at 6x → 0.7-0.8k at 40-50x) and frees the M2-M4
+          # margin gates. Revert = "6" / "10".
+          ZEUS_LIVE_FORCE_LEVERAGE: "50"
           ZEUS_KILL_PF_WINDOW: "20"
-          ZEUS_LIVE_MAX_LEVERAGE: "10"
+          ZEUS_LIVE_MAX_LEVERAGE: "50"
           ZEUS_LIVE_EXIT_ENGINE: "on"
           ZEUS_LIVE_TRAIL_POLICY: "atr"
           # astra_flow v2 exit geometry (owner 15.12): wider first target and

@@ -18,9 +18,9 @@
 | Дневной / недельный убыток | `live_risk.py` | 4% / 6% от equity | VST experiment: автоматический day/week HALT отключён; ручная блокировка и защита позиций остаются |
 | Kill PF threshold | `live_risk.py` | HALT при n ≥ 5 и PF < 1 | VST experiment: PF auto-HALT отключён; аудит считает уникальные финальные выходы |
 | ZEUS_KILL_PF_WINDOW | `live_risk.py` + live workflow | 0 / пусто = cumulative | 20 последних подходящих exits после reset/epoch |
-| MAX_LEVERAGE | `LiveBrokerConfig` | 10 | `ZEUS_LIVE_MAX_LEVERAGE=10` |
-| Default leverage | `LiveBrokerConfig`, candidate | 5 до расчёта / override | Входы принудительно используют `ZEUS_LIVE_FORCE_LEVERAGE=6` |
-| Leverage ladder | `live_arm.py` | confidence/EV ступени 10/5/3 с ограничением max | Доступный верхний лимит 10; force leverage 6 |
+| MAX_LEVERAGE | `LiveBrokerConfig` | 10 | astra_flow v7 (20.12): `ZEUS_LIVE_MAX_LEVERAGE=50` (потолок кода поднят 10 → 50, env-дефолт fail-safe 10) |
+| Default leverage | `LiveBrokerConfig`, candidate | 5 до расчёта / override | v7: входы принудительно `ZEUS_LIVE_FORCE_LEVERAGE=50` + liq-safety клэмп |
+| Leverage ladder | `live_arm.py` | confidence/EV ступени 10/5/3 с ограничением max | v7: верхний лимит 50; force 50; `liq_safe_leverage` (live_arm.py) обязана держать ликвидацию ЗА стопом: плечо сделки = min(50, 1/(d+0.5%)−1), d = дистанция стопа → d=1% → 50x, d=1.75% (медиана live) → 43x, d=2% → 39x, d=4% → 21x. Риск/кол-во не меняются — плечо двигает только маржу и цену ликвидации |
 | Take RR clamp | `exit_plan.py` | [2.0; 2.3]R | [2.0; 2.3]R |
 | TP quantity fractions | `exit_plan.py` `PLAN_TP_FRACTIONS` | 30% / 70% | 30% / 70% (v6: TP1-нога 30% @ 1.2R, раннер 70% @ 2.0R) |
 | Runner TP (v6) | `runner_tp_v1.py` (вызов из `live_arm_wiring.py` после open_with_protection), env `ZEUS_RUNNER_TP_RR` | не задан (off) | astra_flow v6 (19.12): `2.0` — сразу после входа ставится TAKE_PROFIT-нога closePosition на остаток позиции на 2.0R (TP1-нога 30% на 1.2R срабатывает раньше по пути); отклонение нефейтально — раннер падает на трейл-профиль. Легаси-heal 1.5R вакцинирован (`runner_tp_healed_v1`) |
@@ -74,7 +74,7 @@
 | `TELEGRAM_LIVE_BOT_TOKEN`, `TELEGRAM_ADMIN_ID`, `TELEGRAM_CHAT_ID` | GitHub Actions Secrets | Telegram-команды и уведомления |
 | `TG_TEST` | GitHub Actions Secret | Передаётся live clock |
 | `ZEUS_RETEST_V1`, `ZONE_SHADOW`, `ZONE_TRADE_FILTER` | YAML | `shadow`, `1`, `0` (astra_flow v3: зона-вето снято, тень осталась) |
-| `ZEUS_LIVE_FORCE_LEVERAGE`, `ZEUS_LIVE_MAX_LEVERAGE` | YAML | `6`, `10` |
+| `ZEUS_LIVE_FORCE_LEVERAGE`, `ZEUS_LIVE_MAX_LEVERAGE` | YAML | v7 (20.12): `50`, `50` (клэмп liq_safe_leverage в коде; даунгрейд 50→25→10→5 если символ режет плечо) |
 | `ZEUS_KILL_PF_WINDOW` | YAML | `20` |
 | `ZEUS_LIVE_EXIT_ENGINE`, `ZEUS_LIVE_TRAIL_POLICY` | YAML | `on`, `atr` |
 | `ZEUS_BE_TRIGGER_R`, `ZEUS_SESSION_PROFILE`, `ZEUS_TP1_RR`, `ZEUS_RUNNER_TP_RR` | YAML | `0.9`, `0`, `1.2`, `2.0` (astra_flow v6: TP1-нога 30% @ 1.2R + раннер-TP 70% @ 2.0R ставятся при открытии входа) |
