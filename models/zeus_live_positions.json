@@ -52,7 +52,26 @@
       "early_tp1": true,
       "early_tp_repair_v1": true,
       "peak_low": "0.04951"
+    },
+    "DOGE-USDT|long": {
+      "symbol": "DOGE-USDT",
+      "side": "long",
+      "qty": "1003814.4950813",
+      "stop": "0.048847626670006535",
+      "tp": "0.0509648479959921580",
+      "entry": "0.04991",
+      "leverage": 40,
+      "pending_verify": false,
+      "signal_id": "momentum_pulse|DOGE-USDT|long|1797771600000",
+      "ts": 1797775390.2265172,
+      "be_moved": false,
+      "initial_stop": "0.048847626670006535",
+      "tp_frac": "0.3",
+      "opened_at_ms": 1797775390226,
+      "plan_qty": "1003814.49508130",
+      "qty_ratio": 1.0,
+      "tp1": "0.0509648479959921580"
     }
   },
-  "ts": 1797774744.4044209
+  "ts": 1797775390.226571
 }
