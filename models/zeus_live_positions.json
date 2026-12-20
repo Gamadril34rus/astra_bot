@@ -56,29 +56,25 @@
     "LTC-USDT|long": {
       "symbol": "LTC-USDT",
       "side": "long",
-      "qty": "1151.01289134",
-      "stop": "42.49761593797697",
+      "qty": "1151.0",
+      "stop": "43.413370",
       "tp": "44.570860874427636",
       "entry": "43.37",
-      "leverage": 36,
+      "leverage": 5,
       "pending_verify": false,
       "signal_id": "momentum_pulse|LTC-USDT|long|1797771600000",
-      "ts": 1797778361.007033,
-      "be_moved": false,
+      "ts": 1797789126.5949929,
+      "be_moved": true,
       "initial_stop": "42.49761593797697",
-      "tp_frac": "0.3",
       "opened_at_ms": 1797778361007,
-      "plan_qty": "1151.01289134",
-      "qty_ratio": 1.0,
-      "tp1": "44.570860874427636",
-      "runner_tp_healed_v1": true,
-      "initial_stop_v1": true,
       "tp_parity_v1": true,
-      "early_tp1": true,
-      "peak_high": "44.13",
       "be_earned": true,
-      "current_regime": "RANGE"
+      "tp_frac": "0.3",
+      "peak_high": "44.27",
+      "current_regime": "RANGE",
+      "tp1": "44.570860874427636",
+      "runner_tp_healed_v1": true
     }
   },
-  "ts": 1797788538.342516
+  "ts": 1797789151.436655
 }
