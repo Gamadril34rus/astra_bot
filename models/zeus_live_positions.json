@@ -25,7 +25,7 @@
       "peak_high": "67.502",
       "be_earned": true,
       "current_regime": "RANGE",
-      "peak_low": "65.481"
+      "peak_low": "65.461"
     },
     "LINK-USDT|long": {
       "symbol": "LINK-USDT",
@@ -49,9 +49,10 @@
       "initial_stop_v1": true,
       "tp_parity_v1": true,
       "early_tp1": true,
-      "peak_high": "7.969",
+      "peak_high": "7.979",
       "be_earned": true,
-      "current_regime": "RANGE"
+      "current_regime": "RANGE",
+      "peak_low": "7.87"
     },
     "LTC-USDT|long": {
       "symbol": "LTC-USDT",
@@ -70,13 +71,14 @@
       "tp_parity_v1": true,
       "be_earned": true,
       "tp_frac": "0.3",
-      "peak_high": "44.27",
+      "peak_high": "44.43",
       "current_regime": "RANGE",
       "tp1": "44.570860874427636",
       "runner_tp_healed_v1": true,
       "initial_stop_v1": true,
       "early_tp1": true,
-      "early_tp_repair_v1": true
+      "early_tp_repair_v1": true,
+      "peak_low": "43.62"
     },
     "STRK-USDT|long": {
       "symbol": "STRK-USDT",
@@ -100,10 +102,10 @@
       "initial_stop_v1": true,
       "tp_parity_v1": true,
       "early_tp1": true,
-      "peak_high": "0.05488",
+      "peak_high": "0.05494",
       "be_earned": true,
-      "current_regime": "WEAK_BULL_TREND"
+      "current_regime": "HIGH_VOLATILITY"
     }
   },
-  "ts": 1797796350.626344
+  "ts": 1797796981.3476515
 }
