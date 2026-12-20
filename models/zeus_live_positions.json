@@ -70,8 +70,34 @@
       "opened_at_ms": 1797775390226,
       "plan_qty": "1003814.49508130",
       "qty_ratio": 1.0,
-      "tp1": "0.0509648479959921580"
+      "tp1": "0.0509648479959921580",
+      "runner_tp_healed_v1": true,
+      "initial_stop_v1": true,
+      "tp_parity_v1": true,
+      "early_tp1": true,
+      "peak_high": "0.04996",
+      "be_earned": true,
+      "current_regime": "RANGE"
+    },
+    "LINK-USDT|long": {
+      "symbol": "LINK-USDT",
+      "side": "long",
+      "qty": "6312.33430122",
+      "stop": "7.801223944263171",
+      "tp": "8.0647312668841948",
+      "entry": "7.926",
+      "leverage": 48,
+      "pending_verify": false,
+      "signal_id": "momentum_pulse|LINK-USDT|long|1797771600000",
+      "ts": 1797775964.406653,
+      "be_moved": false,
+      "initial_stop": "7.801223944263171",
+      "tp_frac": "0.3",
+      "opened_at_ms": 1797775964406,
+      "plan_qty": "6312.33430122",
+      "qty_ratio": 1.0,
+      "tp1": "8.0647312668841948"
     }
   },
-  "ts": 1797775390.226571
+  "ts": 1797775964.4066954
 }
