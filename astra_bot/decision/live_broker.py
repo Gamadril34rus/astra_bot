@@ -2395,9 +2395,30 @@ class LiveBroker:
         lev = min(int(plan.leverage), int(self.config.max_leverage))
         await self.client.set_margin_isolated(plan.symbol)
         side_long = plan.side.lower() == "long"
-        await self.client.set_leverage(
-            plan.symbol, lev, side="LONG" if side_long else "SHORT"
-        )
+        # v7 (owner 20.12, 40-50x era): symbols whose per-instrument leverage
+        # cap sits below the requested value must not lose the ENTRY —
+        # downgrade stepwise (50 → 25 → 10 → 5). All attempts failing keeps
+        # the legacy behaviour (exception → entry_failed).
+        lev_applied: int | None = None
+        for lev_try in dict.fromkeys(
+            [lev, max(1, lev // 2), 10, 5] if lev > 10 else [lev]
+        ):
+            if lev_try > lev:
+                continue
+            try:
+                await self.client.set_leverage(
+                    plan.symbol, lev_try, side="LONG" if side_long else "SHORT"
+                )
+                lev_applied = lev_try
+                break
+            except Exception as lev_exc:
+                logger.warning(
+                    "set_leverage %s x%d failed: %s",
+                    plan.symbol, lev_try, type(lev_exc).__name__,
+                )
+        if lev_applied is None:
+            raise RuntimeError(f"set_leverage failed for {plan.symbol}")
+        lev = lev_applied
         eq = await self.equity()
         buy_sell = "BUY" if side_long else "SELL"
         ps = "LONG" if side_long else "SHORT"
