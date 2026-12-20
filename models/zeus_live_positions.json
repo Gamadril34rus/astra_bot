@@ -53,32 +53,6 @@
       "early_tp_repair_v1": true,
       "peak_low": "0.04951"
     },
-    "DOGE-USDT|long": {
-      "symbol": "DOGE-USDT",
-      "side": "long",
-      "qty": "1003814.4950813",
-      "stop": "0.048847626670006535",
-      "tp": "0.0509648479959921580",
-      "entry": "0.04991",
-      "leverage": 40,
-      "pending_verify": false,
-      "signal_id": "momentum_pulse|DOGE-USDT|long|1797771600000",
-      "ts": 1797775390.2265172,
-      "be_moved": false,
-      "initial_stop": "0.048847626670006535",
-      "tp_frac": "0.3",
-      "opened_at_ms": 1797775390226,
-      "plan_qty": "1003814.49508130",
-      "qty_ratio": 1.0,
-      "tp1": "0.0509648479959921580",
-      "runner_tp_healed_v1": true,
-      "initial_stop_v1": true,
-      "tp_parity_v1": true,
-      "early_tp1": true,
-      "peak_high": "0.04999",
-      "be_earned": true,
-      "current_regime": "RANGE"
-    },
     "LINK-USDT|long": {
       "symbol": "LINK-USDT",
       "side": "long",
@@ -122,8 +96,15 @@
       "opened_at_ms": 1797778361007,
       "plan_qty": "1151.01289134",
       "qty_ratio": 1.0,
-      "tp1": "44.570860874427636"
+      "tp1": "44.570860874427636",
+      "runner_tp_healed_v1": true,
+      "initial_stop_v1": true,
+      "tp_parity_v1": true,
+      "early_tp1": true,
+      "peak_high": "43.59",
+      "be_earned": true,
+      "current_regime": "RANGE"
     }
   },
-  "ts": 1797778361.0070686
+  "ts": 1797778984.367772
 }
