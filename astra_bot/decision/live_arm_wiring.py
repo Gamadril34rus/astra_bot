@@ -736,7 +736,12 @@ async def run_arm_entries(
                 import os as _os
 
                 from astra_bot.decision.conf_risk_ladder import conf_risk_pct
-                from astra_bot.decision.live_arm import CONF_RISK_LADDER, leverage_for, size_qty
+                from astra_bot.decision.live_arm import (
+                    CONF_RISK_LADDER,
+                    leverage_for,
+                    liq_safe_leverage,
+                    size_qty,
+                )
                 risk_pct = conf_risk_pct(cand.confidence, CONF_RISK_LADDER)
                 try:
                     from astra_bot.decision.zeus_heat import DEFAULT_HEAT_PATH, ZeusHeatGovernor
@@ -771,6 +776,10 @@ async def run_arm_entries(
                         _lev = min(int(_force), _max_lev)
                     except ValueError:
                         pass
+                # v7 (owner 20.12): forced 40-50x must keep liquidation BEYOND
+                # the stop (d=2% → 39x, d=4% → 21x). Risk/qty unchanged.
+                _lev = min(_lev, liq_safe_leverage(
+                    float(cand.entry), float(cand.stop), _max_lev))
                 new_m = initial_margin_usdt(cand.entry, prov_qty, int(_lev))
                 mg = check_margin_gates(
                     equity=equity,

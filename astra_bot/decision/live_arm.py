@@ -69,6 +69,40 @@ def leverage_for(
                 lev = max(1, feasible)
     return max(1, lev)
 
+
+def liq_safe_leverage(
+    entry_price: float,
+    stop_loss: float,
+    cap: int,
+    maintenance_margin_pct: float = 0.005,
+) -> int:
+    """v7 (owner 20.12, «плечо 40-50x»): highest leverage whose liquidation
+    sits BEYOND the stop, so the stop order always fires first.
+
+    Same feasibility math as leverage_for(), extracted for the FORCE-override
+    path: ZEUS_LIVE_FORCE_LEVERAGE may raise leverage to 40-50x, but the
+    liquidation price (≈ entry × (1 − 1/lev + mmr)) must never cross the stop
+    before the stop triggers. Wide-stop trades (d ≥ 2%) auto-downgrade:
+    d=1.0% → 65x cap, d=1.5% → 49x, d=2% → 39x, d=4% → 21x, d=6.8% → 12x.
+    Risk/qty are NOT affected — leverage only moves margin and liq distance.
+    """
+    try:
+        cap = int(cap)
+    except (TypeError, ValueError):
+        cap = 10
+    try:
+        entry = float(entry_price)
+        stop = float(stop_loss)
+    except (TypeError, ValueError):
+        return max(1, min(cap, 10))
+    if entry <= 0:
+        return max(1, cap)
+    d = abs(entry - stop) / entry
+    if d <= 0:
+        return max(1, cap)
+    feasible = int(1.0 / (d + maintenance_margin_pct)) - 1
+    return max(1, min(cap, feasible))
+
 MAX_OPEN = 5
 # Owner AUDIT 800: INJ never takes last reserved major slots.
 # Enter INJ only if open_n <= MAX_OPEN - INJ_SLOT_RESERVE (e.g. 5-2 → open_n<=3).
@@ -324,13 +358,17 @@ async def plan_from_candidate(
         min_ev_r=1.0,
     )
     lev = min(int(lev), int(broker.config.max_leverage))
-    # Live ENV override (owner: risk/qty unchanged, only margin). Cap by max_leverage (A7≤10).
+    # Live ENV override (owner: risk/qty unchanged, only margin). Cap by max_leverage.
     force_lev = (os.environ.get("ZEUS_LIVE_FORCE_LEVERAGE") or "").strip()
     if force_lev:
         try:
             lev = min(int(force_lev), int(broker.config.max_leverage))
         except ValueError:
             pass
+    # v7 (owner 20.12): forced 40-50x must keep liquidation BEYOND the stop.
+    # Wide-stop trades auto-downgrade (d=2% → 39x, d=4% → 21x); risk/qty unchanged.
+    lev = min(lev, liq_safe_leverage(
+        float(cand.entry), float(cand.stop), int(broker.config.max_leverage)))
     # Early TP1 lock (30.10): typical live MFE band ~0.5–2% of price ≈ 0.6–1.0R.
     # F15 put the *exchange* TP leg at clamp 2.0–2.3R → partial almost never filled,
     # runners gave back the path. Exchange TP1 = ZEUS_TP1_RR (default 0.6)×R;
