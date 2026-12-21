@@ -25,7 +25,26 @@
       "initial_stop_v1": true,
       "early_tp1": true,
       "early_tp_repair_v1": true
+    },
+    "STRK-USDT|long": {
+      "symbol": "STRK-USDT",
+      "side": "long",
+      "qty": "453435.82508083",
+      "stop": "0.052502431023244145",
+      "tp": "0.0601310827721070260",
+      "entry": "0.05619",
+      "leverage": 13,
+      "pending_verify": false,
+      "signal_id": "momentum_pulse|STRK-USDT|long|1797825600000",
+      "ts": 1797829377.287622,
+      "be_moved": false,
+      "initial_stop": "0.052502431023244145",
+      "tp_frac": "0.3",
+      "opened_at_ms": 1797829377287,
+      "plan_qty": "453435.82508083",
+      "qty_ratio": 1.0,
+      "tp1": "0.0601310827721070260"
     }
   },
-  "ts": 1797828741.884985
+  "ts": 1797829377.287651
 }
