@@ -3,30 +3,26 @@
     "HYPE-USDT|long": {
       "symbol": "HYPE-USDT",
       "side": "long",
-      "qty": "749.20958388",
-      "stop": "65.34176914562805",
+      "qty": "749.2095",
+      "stop": "66.8307640",
       "tp": "68.411277025246340",
       "entry": "66.764",
-      "leverage": 6,
+      "leverage": 5,
       "pending_verify": false,
       "signal_id": "momentum_pulse|HYPE-USDT|long|1797710400000",
-      "ts": 1797714184.0926988,
-      "be_moved": false,
+      "ts": 1797819721.1822133,
+      "be_moved": true,
       "initial_stop": "65.34176914562805",
-      "tp_frac": "0.3",
       "opened_at_ms": 1797714184092,
-      "plan_qty": "749.20958388",
-      "qty_ratio": 1.0,
-      "tp1": "68.411277025246340",
-      "runner_tp_healed_v1": true,
-      "initial_stop_v1": true,
       "tp_parity_v1": true,
-      "early_tp1": true,
-      "peak_high": "67.955",
       "be_earned": true,
+      "tp_frac": "0.3",
+      "peak_high": "68.308",
+      "peak_low": "65.461",
       "current_regime": "RANGE",
-      "peak_low": "65.461"
+      "tp1": "68.411277025246340",
+      "runner_tp_healed_v1": true
     }
   },
-  "ts": 1797819147.6477697
+  "ts": 1797819744.5204961
 }
