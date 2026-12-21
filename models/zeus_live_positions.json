@@ -7,7 +7,7 @@
       "stop": "2.2137840",
       "tp": "2.14704057218036436",
       "entry": "2.216",
-      "leverage": 5,
+      "leverage": 30,
       "pending_verify": false,
       "signal_id": "momentum_pulse|NEAR-USDT|short|1797865200000",
       "ts": 1797882724.5622225,
@@ -20,8 +20,11 @@
       "peak_low": "2.160",
       "current_regime": "RANGE",
       "tp1": "2.14704057218036436",
-      "runner_tp_healed_v1": true
+      "runner_tp_healed_v1": true,
+      "initial_stop_v1": true,
+      "early_tp1": true,
+      "early_tp_repair_v1": true
     }
   },
-  "ts": 1797882731.4732132
+  "ts": 1797883391.0107415
 }
