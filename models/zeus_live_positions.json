@@ -7,7 +7,7 @@
       "stop": "66.8307640",
       "tp": "68.411277025246340",
       "entry": "66.764",
-      "leverage": 5,
+      "leverage": 6,
       "pending_verify": false,
       "signal_id": "momentum_pulse|HYPE-USDT|long|1797710400000",
       "ts": 1797819721.1822133,
@@ -21,8 +21,11 @@
       "peak_low": "65.461",
       "current_regime": "RANGE",
       "tp1": "68.411277025246340",
-      "runner_tp_healed_v1": true
+      "runner_tp_healed_v1": true,
+      "initial_stop_v1": true,
+      "early_tp1": true,
+      "early_tp_repair_v1": true
     }
   },
-  "ts": 1797819744.5204961
+  "ts": 1797820342.527393
 }
