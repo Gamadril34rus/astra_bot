@@ -3,29 +3,25 @@
     "NEAR-USDT|short": {
       "symbol": "NEAR-USDT",
       "side": "short",
-      "qty": "13145.56205878",
-      "stop": "2.2752995231830297",
+      "qty": "13145",
+      "stop": "2.2137840",
       "tp": "2.14704057218036436",
       "entry": "2.216",
-      "leverage": 30,
+      "leverage": 5,
       "pending_verify": false,
       "signal_id": "momentum_pulse|NEAR-USDT|short|1797865200000",
-      "ts": 1797868985.3024085,
-      "be_moved": false,
+      "ts": 1797882724.5622225,
+      "be_moved": true,
       "initial_stop": "2.2752995231830297",
-      "tp_frac": "0.3",
       "opened_at_ms": 1797868985302,
-      "plan_qty": "13145.56205878",
-      "qty_ratio": 1.0,
-      "tp1": "2.14704057218036436",
-      "runner_tp_healed_v1": true,
-      "initial_stop_v1": true,
       "tp_parity_v1": true,
-      "early_tp1": true,
-      "peak_low": "2.164",
+      "be_earned": true,
+      "tp_frac": "0.3",
+      "peak_low": "2.160",
       "current_regime": "RANGE",
-      "be_earned": true
+      "tp1": "2.14704057218036436",
+      "runner_tp_healed_v1": true
     }
   },
-  "ts": 1797882127.8936841
+  "ts": 1797882731.4732132
 }
