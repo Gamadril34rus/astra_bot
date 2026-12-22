@@ -22,7 +22,7 @@
       "initial_stop_v1": true,
       "tp_parity_v1": true,
       "early_tp1": true,
-      "peak_low": "2.040",
+      "peak_low": "2.037",
       "be_earned": true,
       "current_regime": "WEAK_BEAR_TREND"
     },
@@ -43,8 +43,34 @@
       "opened_at_ms": 1797962582817,
       "plan_qty": "67769.04310111",
       "qty_ratio": 1.0,
-      "tp1": "0.72261098089094500"
+      "tp1": "0.72261098089094500",
+      "runner_tp_healed_v1": true,
+      "initial_stop_v1": true,
+      "tp_parity_v1": true,
+      "early_tp1": true,
+      "peak_low": "0.7367",
+      "be_earned": true,
+      "current_regime": "RANGE"
+    },
+    "AVAX-USDT|short": {
+      "symbol": "AVAX-USDT",
+      "side": "short",
+      "qty": "9020.38607252",
+      "stop": "5.639039559348313",
+      "tp": "5.4277525287820244",
+      "entry": "5.541",
+      "leverage": 43,
+      "pending_verify": false,
+      "signal_id": "momentum_pulse|AVAX-USDT|short|1797958800000",
+      "ts": 1797963162.999778,
+      "be_moved": false,
+      "initial_stop": "5.639039559348313",
+      "tp_frac": "0.3",
+      "opened_at_ms": 1797963162999,
+      "plan_qty": "9020.38607252",
+      "qty_ratio": 1.0,
+      "tp1": "5.4277525287820244"
     }
   },
-  "ts": 1797962582.817098
+  "ts": 1797963162.9998145
 }
