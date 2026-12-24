@@ -33,7 +33,7 @@
       "stop": "47659.91230",
       "tp": "48521.737018776864",
       "entry": "47612.3",
-      "leverage": 5,
+      "leverage": 45,
       "pending_verify": false,
       "signal_id": "momentum_pulse|BTC-USDT|long|1798088400000",
       "ts": 1798115536.5063066,
@@ -43,11 +43,14 @@
       "tp_parity_v1": true,
       "be_earned": true,
       "tp_frac": "0.3",
-      "peak_high": "48455.3",
+      "peak_high": "48476.0",
       "peak_low": "47780.1",
       "current_regime": "RANGE",
       "tp1": "48521.737018776864",
-      "runner_tp_healed_v1": true
+      "runner_tp_healed_v1": true,
+      "initial_stop_v1": true,
+      "early_tp1": true,
+      "early_tp_repair_v1": true
     },
     "BNB-USDT|long": {
       "symbol": "BNB-USDT",
@@ -103,5 +106,5 @@
       "current_regime": "RANGE"
     }
   },
-  "ts": 1798115560.7339725
+  "ts": 1798116132.5159652
 }
