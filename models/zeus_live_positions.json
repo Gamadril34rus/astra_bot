@@ -44,8 +44,34 @@
       "opened_at_ms": 1798092198403,
       "plan_qty": "1.05072258",
       "qty_ratio": 1.0,
-      "tp1": "48521.737018776864"
+      "tp1": "48521.737018776864",
+      "runner_tp_healed_v1": true,
+      "initial_stop_v1": true,
+      "tp_parity_v1": true,
+      "early_tp1": true,
+      "peak_high": "47773.4",
+      "be_earned": true,
+      "current_regime": "RANGE"
+    },
+    "BNB-USDT|long": {
+      "symbol": "BNB-USDT",
+      "side": "long",
+      "qty": "109.23470168",
+      "stop": "451.28640120695235",
+      "tp": "465.462318551657180",
+      "entry": "457.74",
+      "leverage": 50,
+      "pending_verify": false,
+      "signal_id": "momentum_pulse|BNB-USDT|long|1798088400000",
+      "ts": 1798092782.1087017,
+      "be_moved": false,
+      "initial_stop": "451.28640120695235",
+      "tp_frac": "0.3",
+      "opened_at_ms": 1798092782108,
+      "plan_qty": "109.23470168",
+      "qty_ratio": 1.0,
+      "tp1": "465.462318551657180"
     }
   },
-  "ts": 1798092198.4036107
+  "ts": 1798092782.1087358
 }
