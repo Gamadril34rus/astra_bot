@@ -54,32 +54,6 @@
       "current_regime": "RANGE",
       "peak_low": "1550.52"
     },
-    "BTC-USDT|long": {
-      "symbol": "BTC-USDT",
-      "side": "long",
-      "qty": "1.00450016",
-      "stop": "48944.97876251809",
-      "tp": "50773.225484978292",
-      "entry": "49829.9",
-      "leverage": 45,
-      "pending_verify": false,
-      "signal_id": "momentum_pulse|BTC-USDT|long|1798120800000",
-      "ts": 1798125192.3323789,
-      "be_moved": false,
-      "initial_stop": "48944.97876251809",
-      "tp_frac": "0.3",
-      "opened_at_ms": 1798125192332,
-      "plan_qty": "1.00450016",
-      "qty_ratio": 1.0,
-      "tp1": "50773.225484978292",
-      "runner_tp_healed_v1": true,
-      "initial_stop_v1": true,
-      "tp_parity_v1": true,
-      "early_tp1": true,
-      "peak_high": "49805.1",
-      "be_earned": true,
-      "current_regime": "RANGE"
-    },
     "SOL-USDT|long": {
       "symbol": "SOL-USDT",
       "side": "long",
@@ -105,7 +79,26 @@
       "peak_high": "61.857",
       "be_earned": true,
       "current_regime": "RANGE"
+    },
+    "ZEC-USDT|long": {
+      "symbol": "ZEC-USDT",
+      "side": "long",
+      "qty": "41.28956951",
+      "stop": "733.5531042085672",
+      "tp": "812.39427494971936",
+      "entry": "769.40",
+      "leverage": 18,
+      "pending_verify": false,
+      "signal_id": "momentum_pulse|ZEC-USDT|long|1798131600000",
+      "ts": 1798136596.8097134,
+      "be_moved": false,
+      "initial_stop": "733.5531042085672",
+      "tp_frac": "0.3",
+      "opened_at_ms": 1798136596809,
+      "plan_qty": "41.28956951",
+      "qty_ratio": 1.0,
+      "tp1": "812.39427494971936"
     }
   },
-  "ts": 1798135953.5873969
+  "ts": 1798136596.8097594
 }
