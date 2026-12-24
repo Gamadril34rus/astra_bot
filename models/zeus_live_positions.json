@@ -26,32 +26,6 @@
       "early_tp1": true,
       "early_tp_repair_v1": true
     },
-    "BNB-USDT|long": {
-      "symbol": "BNB-USDT",
-      "side": "long",
-      "qty": 76.46,
-      "stop": "458.197740",
-      "tp": "465.462318551657180",
-      "entry": "457.74",
-      "leverage": 50,
-      "pending_verify": false,
-      "signal_id": "momentum_pulse|BNB-USDT|long|1798088400000",
-      "ts": 1798101137.7061744,
-      "be_moved": true,
-      "initial_stop": "451.28640120695235",
-      "opened_at_ms": 1798092782108,
-      "tp_parity_v1": true,
-      "be_earned": true,
-      "tp_frac": "0.3",
-      "peak_high": "469.84",
-      "current_regime": "RANGE",
-      "tp1": "465.462318551657180",
-      "runner_tp_healed_v1": true,
-      "initial_stop_v1": true,
-      "early_tp1": true,
-      "early_tp_repair_v1": true,
-      "peak_low": "459.69"
-    },
     "ETH-USDT|long": {
       "symbol": "ETH-USDT",
       "side": "long",
@@ -96,8 +70,34 @@
       "opened_at_ms": 1798125192332,
       "plan_qty": "1.00450016",
       "qty_ratio": 1.0,
-      "tp1": "50773.225484978292"
+      "tp1": "50773.225484978292",
+      "runner_tp_healed_v1": true,
+      "initial_stop_v1": true,
+      "tp_parity_v1": true,
+      "early_tp1": true,
+      "peak_high": "49354.0",
+      "be_earned": true,
+      "current_regime": "RANGE"
+    },
+    "SOL-USDT|long": {
+      "symbol": "SOL-USDT",
+      "side": "long",
+      "qty": "812.18933757",
+      "stop": "60.405721707080474",
+      "tp": "62.9495339515034312",
+      "entry": "61.562",
+      "leverage": 41,
+      "pending_verify": false,
+      "signal_id": "momentum_pulse|SOL-USDT|long|1798120800000",
+      "ts": 1798125789.026483,
+      "be_moved": false,
+      "initial_stop": "60.405721707080474",
+      "tp_frac": "0.3",
+      "opened_at_ms": 1798125789026,
+      "plan_qty": "812.18933757",
+      "qty_ratio": 1.0,
+      "tp1": "62.9495339515034312"
     }
   },
-  "ts": 1798125192.332414
+  "ts": 1798125789.02652
 }
