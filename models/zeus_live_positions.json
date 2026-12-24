@@ -3,29 +3,25 @@
     "WLD-USDT|long": {
       "symbol": "WLD-USDT",
       "side": "long",
-      "qty": "126795.90089185",
-      "stop": "0.24420136652814434",
+      "qty": "126795.900",
+      "stop": "0.25665640",
       "tp": "0.269278360166226792",
       "entry": "0.2564",
-      "leverage": 19,
+      "leverage": 5,
       "pending_verify": false,
       "signal_id": "momentum_pulse|WLD-USDT|long|1798041600000",
-      "ts": 1798045402.2709794,
-      "be_moved": false,
+      "ts": 1798106549.0143414,
+      "be_moved": true,
       "initial_stop": "0.24420136652814434",
-      "tp_frac": "0.3",
       "opened_at_ms": 1798045402270,
-      "plan_qty": "126795.90089185",
-      "qty_ratio": 1.0,
-      "tp1": "0.269278360166226792",
-      "runner_tp_healed_v1": true,
-      "initial_stop_v1": true,
       "tp_parity_v1": true,
-      "early_tp1": true,
-      "peak_high": "0.2656",
       "be_earned": true,
+      "tp_frac": "0.3",
+      "peak_high": "0.2682",
+      "peak_low": "0.2526",
       "current_regime": "STRONG_BULL_TREND",
-      "peak_low": "0.2526"
+      "tp1": "0.269278360166226792",
+      "runner_tp_healed_v1": true
     },
     "BTC-USDT|long": {
       "symbol": "BTC-USDT",
@@ -49,7 +45,7 @@
       "initial_stop_v1": true,
       "tp_parity_v1": true,
       "early_tp1": true,
-      "peak_high": "48238.5",
+      "peak_high": "48244.9",
       "be_earned": true,
       "current_regime": "RANGE"
     },
@@ -106,5 +102,5 @@
       "current_regime": "RANGE"
     }
   },
-  "ts": 1798105945.8641021
+  "ts": 1798106573.7209172
 }
