@@ -17,7 +17,7 @@
       "tp_parity_v1": true,
       "be_earned": true,
       "tp_frac": "0.3",
-      "peak_high": "0.2686",
+      "peak_high": "0.2713",
       "peak_low": "0.2526",
       "current_regime": "STRONG_BULL_TREND",
       "tp1": "0.269278360166226792",
@@ -48,9 +48,10 @@
       "initial_stop_v1": true,
       "tp_parity_v1": true,
       "early_tp1": true,
-      "peak_high": "48346.7",
+      "peak_high": "48455.3",
       "be_earned": true,
-      "current_regime": "RANGE"
+      "current_regime": "RANGE",
+      "peak_low": "47780.1"
     },
     "BNB-USDT|long": {
       "symbol": "BNB-USDT",
@@ -69,13 +70,14 @@
       "tp_parity_v1": true,
       "be_earned": true,
       "tp_frac": "0.3",
-      "peak_high": "464.29",
+      "peak_high": "464.98",
       "current_regime": "RANGE",
       "tp1": "465.462318551657180",
       "runner_tp_healed_v1": true,
       "initial_stop_v1": true,
       "early_tp1": true,
-      "early_tp_repair_v1": true
+      "early_tp_repair_v1": true,
+      "peak_low": "459.69"
     },
     "ETH-USDT|long": {
       "symbol": "ETH-USDT",
@@ -105,5 +107,5 @@
       "current_regime": "RANGE"
     }
   },
-  "ts": 1798113150.2868521
+  "ts": 1798113786.3279772
 }
