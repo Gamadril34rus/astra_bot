@@ -1497,6 +1497,28 @@ class LiveBroker:
                         scratched = True
                 except Exception:
                     pass
+                # Hotfix 24.12: stop-out cooldown (r<=-0.9) on symbol|side.
+                # Incident 22.12: NEAR short stopped out -1.05R (09:41) re-entered
+                # same side at 17:02 -> -1.19R. Regime-flip exits ("выход") never
+                # hit the VOL_EXPANSION cooldown, so a symbol could be re-shorted
+                # into the same fading move twice in one day. Reuses the existing
+                # vol_cooldown file+gate (arm skip reason vol_cooldown).
+                try:
+                    if r_multiple is not None and float(r_multiple) <= -0.9:
+                        from astra_bot.decision.reentry_guard import set_cooldown as _set_cd
+
+                        _set_cd(
+                            sym,
+                            side,
+                            trade_id=signal_id,
+                            exit_reason="STOP_OUT_COOLDOWN",
+                            closed_ts=now,
+                            cooldown_sec=4 * 3600,
+                        )
+                except Exception as _cd_exc:
+                    logger.warning(
+                        "stop-out cooldown set failed %s: %s", sym, type(_cd_exc).__name__
+                    )
                 # anomaly: income close far from plan stop/tp
                 if reason == "income":
                     try:
