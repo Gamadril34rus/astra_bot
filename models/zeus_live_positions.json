@@ -27,7 +27,26 @@
       "migrate_stop_v1": true,
       "current_regime": "RANGE",
       "peak_low": "1526.08"
+    },
+    "AVAX-USDT|long": {
+      "symbol": "AVAX-USDT",
+      "side": "long",
+      "qty": "8312.55195344",
+      "stop": "5.908481056276836",
+      "tp": "6.1428227324677968",
+      "entry": "6.014",
+      "leverage": 43,
+      "pending_verify": false,
+      "signal_id": "momentum_pulse|AVAX-USDT|long|1798182000000",
+      "ts": 1798185776.3516803,
+      "be_moved": false,
+      "initial_stop": "5.908481056276836",
+      "tp_frac": "0.3",
+      "opened_at_ms": 1798185776351,
+      "plan_qty": "8312.55195344",
+      "qty_ratio": 1.0,
+      "tp1": "6.1428227324677968"
     }
   },
-  "ts": 1798185135.032054
+  "ts": 1798185776.3517168
 }
