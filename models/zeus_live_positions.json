@@ -3,30 +3,26 @@
     "ETH-USDT|long": {
       "symbol": "ETH-USDT",
       "side": "long",
-      "qty": "32.1427653",
-      "stop": "1523.5763707395681",
+      "qty": "32.142",
+      "stop": "1558.717160",
       "tp": "1593.94035511251828",
       "entry": "1557.16",
-      "leverage": 38,
+      "leverage": 5,
       "pending_verify": false,
       "signal_id": "momentum_pulse|ETH-USDT|long|1798095600000",
-      "ts": 1798099405.5336823,
-      "be_moved": false,
+      "ts": 1798188713.2804964,
+      "be_moved": true,
       "initial_stop": "1523.5763707395681",
-      "tp_frac": "0.3",
       "opened_at_ms": 1798099405533,
-      "plan_qty": "32.14276530",
-      "qty_ratio": 1.0,
+      "tp_parity_v1": true,
+      "be_earned": true,
+      "tp_frac": "0.3",
+      "peak_high": "1594.86",
+      "peak_low": "1526.08",
+      "current_regime": "RANGE",
       "tp1": "1593.94035511251828",
       "runner_tp_healed_v1": true,
-      "initial_stop_v1": true,
-      "tp_parity_v1": true,
-      "early_tp1": true,
-      "peak_high": "1594.86",
-      "be_earned": true,
-      "migrate_stop_v1": true,
-      "current_regime": "RANGE",
-      "peak_low": "1526.08"
+      "migrate_stop_v1": true
     },
     "AVAX-USDT|long": {
       "symbol": "AVAX-USDT",
@@ -50,9 +46,9 @@
       "initial_stop_v1": true,
       "tp_parity_v1": true,
       "early_tp1": true,
-      "peak_high": "6.012",
+      "peak_high": "6.019",
       "current_regime": "RANGE"
     }
   },
-  "ts": 1798188133.891421
+  "ts": 1798188736.0672889
 }
