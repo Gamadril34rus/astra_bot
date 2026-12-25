@@ -3,11 +3,11 @@
     "ETH-USDT|long": {
       "symbol": "ETH-USDT",
       "side": "long",
-      "qty": "32.142",
+      "qty": 22.499,
       "stop": "1558.717160",
       "tp": "1593.94035511251828",
       "entry": "1557.16",
-      "leverage": 5,
+      "leverage": 38,
       "pending_verify": false,
       "signal_id": "momentum_pulse|ETH-USDT|long|1798095600000",
       "ts": 1798188713.2804964,
@@ -17,12 +17,15 @@
       "tp_parity_v1": true,
       "be_earned": true,
       "tp_frac": "0.3",
-      "peak_high": "1594.86",
+      "peak_high": "1599.74",
       "peak_low": "1526.08",
       "current_regime": "RANGE",
       "tp1": "1593.94035511251828",
       "runner_tp_healed_v1": true,
-      "migrate_stop_v1": true
+      "migrate_stop_v1": true,
+      "initial_stop_v1": true,
+      "early_tp1": true,
+      "early_tp_repair_v1": true
     },
     "AVAX-USDT|long": {
       "symbol": "AVAX-USDT",
@@ -47,8 +50,28 @@
       "tp_parity_v1": true,
       "early_tp1": true,
       "peak_high": "6.019",
-      "current_regime": "RANGE"
+      "current_regime": "RANGE",
+      "be_earned": true
+    },
+    "BNB-USDT|long": {
+      "symbol": "BNB-USDT",
+      "side": "long",
+      "qty": "106.3671368",
+      "stop": "463.3385417641414",
+      "tp": "478.14774988303032",
+      "entry": "470.31",
+      "leverage": 50,
+      "pending_verify": false,
+      "signal_id": "momentum_pulse|BNB-USDT|long|1798185600000",
+      "ts": 1798189395.9469793,
+      "be_moved": false,
+      "initial_stop": "463.3385417641414",
+      "tp_frac": "0.3",
+      "opened_at_ms": 1798189395946,
+      "plan_qty": "106.36713680",
+      "qty_ratio": 1.0,
+      "tp1": "478.14774988303032"
     }
   },
-  "ts": 1798188736.0672889
+  "ts": 1798189395.947019
 }
