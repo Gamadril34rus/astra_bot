@@ -70,8 +70,33 @@
       "opened_at_ms": 1798189395946,
       "plan_qty": "106.36713680",
       "qty_ratio": 1.0,
-      "tp1": "478.14774988303032"
+      "tp1": "478.14774988303032",
+      "runner_tp_healed_v1": true,
+      "initial_stop_v1": true,
+      "tp_parity_v1": true,
+      "early_tp1": true,
+      "peak_high": "469.35",
+      "current_regime": "RANGE"
+    },
+    "SUI-USDT|long": {
+      "symbol": "SUI-USDT",
+      "side": "long",
+      "qty": "84175.08417508",
+      "stop": "0.5817241104284435",
+      "tp": "0.60873106748586780",
+      "entry": "0.5943",
+      "leverage": 37,
+      "pending_verify": false,
+      "signal_id": "momentum_pulse|SUI-USDT|long|1798185600000",
+      "ts": 1798189950.710425,
+      "be_moved": false,
+      "initial_stop": "0.5817241104284435",
+      "tp_frac": "0.3",
+      "opened_at_ms": 1798189950710,
+      "plan_qty": "84175.08417508",
+      "qty_ratio": 1.0,
+      "tp1": "0.60873106748586780"
     }
   },
-  "ts": 1798189395.947019
+  "ts": 1798189950.7104714
 }
