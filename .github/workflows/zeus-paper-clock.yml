@@ -2,8 +2,11 @@ name: Zeus paper-clock
 
 # Paper-only Zeus 4h wedge. ~30 liquid USDT pairs.
 # Live / settings.yaml not touched.
+# Schedule restored 2026-12-25: clock was idle since 2026-11-17 (dispatch-only).
 
 on:
+  schedule:
+    - cron: '*/15 * * * *'
   workflow_dispatch:
 
 concurrency:
