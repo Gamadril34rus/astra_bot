@@ -27,7 +27,24 @@
       "migrate_stop_v1": true,
       "current_regime": "RANGE",
       "peak_low": "1526.08"
+    },
+    "ENA-USDT|long": {
+      "symbol": "ENA-USDT",
+      "side": "long",
+      "qty": "374503.78248820",
+      "stop": "0.1301479727726872",
+      "tp": "0.13754443267277536",
+      "entry": "0.13351",
+      "leverage": 32,
+      "pending_verify": true,
+      "signal_id": null,
+      "ts": 1798171395.4059885,
+      "be_moved": false,
+      "initial_stop": "0.1301479727726872",
+      "tp_frac": "0.3",
+      "opened_at_ms": 1798171395406,
+      "tp1": "0.13754443267277536"
     }
   },
-  "ts": 1798170732.5276184
+  "ts": 1798171395.4060621
 }
