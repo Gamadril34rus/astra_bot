@@ -49,8 +49,8 @@ CSV_FIELDS = (
     "taker_buy_volume",
     "taker_buy_quote_volume",
 )
-PRICE_FIELDS = ("open", "high", "low", "close", "volume", "quote_volume")
-OPTIONAL_VOLUME_FIELDS = ("taker_buy_volume", "taker_buy_quote_volume")
+PRICE_FIELDS = ("open", "high", "low", "close", "volume")
+OPTIONAL_VOLUME_FIELDS = ("quote_volume", "taker_buy_volume", "taker_buy_quote_volume")
 
 
 async def _call_with_cooldown(
@@ -88,6 +88,14 @@ def _decimal(value: Any) -> Decimal:
 
 
 def _row_from_candle(candle: Any) -> dict[str, str]:
+    # BingX v3 klines do not document quoteVolume/tradesCount. Candle defaults
+    # these fields to zero, which is a placeholder rather than observed activity.
+    quote_volume = getattr(candle, "quote_volume", None)
+    if quote_volume is not None and _decimal(quote_volume) == 0:
+        quote_volume = None
+    trades_count = getattr(candle, "trades_count", None)
+    if trades_count in (None, "", 0, "0"):
+        trades_count = None
     return {
         "open_time": str(int(candle.open_time)),
         "open_time_utc": _iso_ms(int(candle.open_time)),
@@ -96,8 +104,8 @@ def _row_from_candle(candle: Any) -> dict[str, str]:
         "low": str(candle.low),
         "close": str(candle.close),
         "volume": str(candle.volume),
-        "quote_volume": str(candle.quote_volume),
-        "trades_count": str(int(candle.trades_count or 0)),
+        "quote_volume": str(quote_volume) if quote_volume is not None else "",
+        "trades_count": str(int(trades_count)) if trades_count is not None else "",
         "taker_buy_volume": (
             str(candle.taker_buy_volume)
             if getattr(candle, "taker_buy_volume", None) is not None else ""
