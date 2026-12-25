@@ -1,32 +1,5 @@
 {
   "positions": {
-    "ETH-USDT|long": {
-      "symbol": "ETH-USDT",
-      "side": "long",
-      "qty": 22.499,
-      "stop": "1558.717160",
-      "tp": "1593.94035511251828",
-      "entry": "1557.16",
-      "leverage": 38,
-      "pending_verify": false,
-      "signal_id": "momentum_pulse|ETH-USDT|long|1798095600000",
-      "ts": 1798188713.2804964,
-      "be_moved": true,
-      "initial_stop": "1523.5763707395681",
-      "opened_at_ms": 1798099405533,
-      "tp_parity_v1": true,
-      "be_earned": true,
-      "tp_frac": "0.3",
-      "peak_high": "1615.98",
-      "peak_low": "1526.08",
-      "current_regime": "RANGE",
-      "tp1": "1593.94035511251828",
-      "runner_tp_healed_v1": true,
-      "migrate_stop_v1": true,
-      "initial_stop_v1": true,
-      "early_tp1": true,
-      "early_tp_repair_v1": true
-    },
     "AVAX-USDT|long": {
       "symbol": "AVAX-USDT",
       "side": "long",
@@ -49,7 +22,7 @@
       "initial_stop_v1": true,
       "tp_parity_v1": true,
       "early_tp1": true,
-      "peak_high": "6.057",
+      "peak_high": "6.064",
       "current_regime": "RANGE",
       "be_earned": true
     },
@@ -75,7 +48,7 @@
       "initial_stop_v1": true,
       "tp_parity_v1": true,
       "early_tp1": true,
-      "peak_high": "473.17",
+      "peak_high": "474.43",
       "current_regime": "RANGE",
       "be_earned": true
     },
@@ -101,10 +74,29 @@
       "initial_stop_v1": true,
       "tp_parity_v1": true,
       "early_tp1": true,
-      "peak_high": "0.6012",
+      "peak_high": "0.6028",
       "current_regime": "RANGE",
       "be_earned": true
+    },
+    "BTC-USDT|long": {
+      "symbol": "BTC-USDT",
+      "side": "long",
+      "qty": "0.98837669",
+      "stop": "49611.456238653256",
+      "tp": "51759.8525136160928",
+      "entry": "50581.2",
+      "leverage": 40,
+      "pending_verify": false,
+      "signal_id": "momentum_pulse|BTC-USDT|long|1798189200000",
+      "ts": 1798195386.7677023,
+      "be_moved": false,
+      "initial_stop": "49611.456238653256",
+      "tp_frac": "0.3",
+      "opened_at_ms": 1798195386767,
+      "plan_qty": "0.98837669",
+      "qty_ratio": 1.0,
+      "tp1": "51759.8525136160928"
     }
   },
-  "ts": 1798194744.3195417
+  "ts": 1798195386.7677512
 }
