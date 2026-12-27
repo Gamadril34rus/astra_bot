@@ -378,6 +378,18 @@ def check_pf_kill(path: Path = TRADES_PATH, state_path: Path = KILL_STATE_PATH) 
     if pf is None:
         return None
     if pf >= PF_TRIGGER:
+        # Owner 27.12: PF recovered → clear a leftover halt file so a stale
+        # halt cannot survive into a future mainnet switch (the 08.11 file
+        # sat halted for 7 weeks because VST never loads/clears it). The
+        # explicit reset_kill command still exists for manual clears.
+        try:
+            if state_path.exists():
+                raw = json.loads(state_path.read_text(encoding="utf-8"))
+                if raw.get("halted") and "manual" not in str(raw.get("reason") or ""):
+                    state_path.unlink()
+                    logger.info("kill state cleared: PF %.3f recovered", float(pf))
+        except (OSError, ValueError):
+            pass
         return None
     reason = f"PF={float(pf):.3f} n={n} < 1 ({mode})"
     try:

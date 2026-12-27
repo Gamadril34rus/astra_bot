@@ -132,6 +132,49 @@ JOURNAL_PATH = Path("models/zeus_live_journal.jsonl")
 PENDING_PATH = Path("models/zeus_arm_pending.jsonl")
 FRESH_MAX_SEC = 45 * 60
 
+
+def _day_loss_gate_blocks(equity: Decimal | None) -> str | None:
+    """Owner 27.12: no NEW entries once today's closed pnl is a heavy drawdown.
+
+    VST demo disables the day/week performance halts (they would stop the
+    demo on the inherited channel-era losses), which also removed the only
+    intra-day loss circuit breaker — 17.11 bled -6.5k over 43 trades in one
+    day. This gate is the entry-side equivalent: it never touches open
+    positions (exits/stops keep running), never halts the tick, and needs
+    no exchange balance: ZEUS_DAY_LOSS_GATE_USDT floors the stop at an
+    absolute USDT amount, otherwise it is 5% of equity when readable.
+    Reads closed pnl from live_risk.sum_pnl_since (same source as the
+    day/week halt) — partial_fill income rows excluded there is fine: they
+    net into the same realized pnl via exit rows' position_history sums.
+    """
+    try:
+        from astra_bot.decision.live_risk import (
+            TRADES_PATH as _risk_trades_path,
+            sum_pnl_since,
+            utc_day_start_ts,
+        )
+    except Exception:
+        return None
+    raw = (os.environ.get("ZEUS_DAY_LOSS_GATE_USDT") or "").strip()
+    if raw:
+        try:
+            stop_at = Decimal(raw)
+        except Exception:
+            return None
+    elif equity is not None and equity > 0:
+        stop_at = equity * Decimal("0.05")
+    else:
+        return None  # no balance, no absolute floor → gate off (fail-open)
+    try:
+        day_pnl = sum_pnl_since(utc_day_start_ts(), path=_risk_trades_path)
+    except Exception:
+        return None
+    if day_pnl < 0 and abs(day_pnl) >= stop_at:
+        return (
+            f"day_loss_gate {float(day_pnl):+.0f} <= -{float(stop_at):.0f} USDT"
+        )
+    return None
+
 # ---- arm entry error guard (owner №25) ----
 MARGIN_FAIL_PATH = Path("models/zeus_arm_margin_fails.json")
 MARGIN_FAIL_LIMIT = 3
@@ -425,6 +468,7 @@ async def run_arm_entries(
         "htf_gate": 0,
         "filters": 0,
         "entries_per_tick_limit": 0,
+        "day_loss_gate": 0,
         "plan_unreconciled": 0,
         "other": 0,
     }
@@ -467,6 +511,11 @@ async def run_arm_entries(
         except Exception:
             used_margin = None
 
+    # Owner 27.12: day-loss entry gate — skip ALL new entries for the rest of
+    # the UTC day once closed pnl hits the floor (see _day_loss_gate_blocks).
+    # Exits/stop management are NOT halted; only fresh risk is refused.
+    day_loss_reason = _day_loss_gate_blocks(equity)
+
     # Rank by prior_r before budget (P7 lives in A wiring so M2 sees best first)
     built: list[tuple[Any, dict]] = []
     for row in row_list:
@@ -500,6 +549,10 @@ async def run_arm_entries(
 
     for row in row_list:
         if len(results) >= max_entries:
+            break
+        if day_loss_reason:
+            logger.info("arm: skip all entries — %s", day_loss_reason)
+            _skip("day_loss_gate")
             break
         sid = str(row.get("signal_id") or "").strip()
         if sid and sid in seen:
