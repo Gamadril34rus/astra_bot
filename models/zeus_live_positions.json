@@ -43,8 +43,32 @@
       "opened_at_ms": 1798362178895,
       "plan_qty": "31.38712249",
       "qty_ratio": 1.0,
-      "tp1": "1627.88409704456176"
+      "tp1": "1627.88409704456176",
+      "runner_tp_healed_v1": true,
+      "initial_stop_v1": true,
+      "tp_parity_v1": true,
+      "early_tp1": true,
+      "peak_high": "1595.87",
+      "migrate_stop_v1": true,
+      "current_regime": "RANGE"
+    },
+    "ZEC-USDT|long": {
+      "symbol": "ZEC-USDT",
+      "side": "long",
+      "qty": "61.48322122",
+      "stop": "796.1162391536604",
+      "tp": "833.76651301560752",
+      "entry": "813.23",
+      "leverage": 37,
+      "pending_verify": true,
+      "signal_id": null,
+      "ts": 1798362767.330361,
+      "be_moved": false,
+      "initial_stop": "796.1162391536604",
+      "tp_frac": "0.3",
+      "opened_at_ms": 1798362767330,
+      "tp1": "833.76651301560752"
     }
   },
-  "ts": 1798362178.8956957
+  "ts": 1798362767.330402
 }
