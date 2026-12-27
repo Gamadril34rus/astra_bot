@@ -168,3 +168,23 @@ def test_pulse_long_only_journal_reason(monkeypatch, tmp_path):
     )
     summary = [e for e in events if e.get("event") == "arm_scan_summary"]
     assert summary and summary[-1]["outcomes"].get("TESTUSDT2-USDT") == "long_only_skip"
+
+
+def test_climax_blocked_even_with_volume_floor_off(monkeypatch):
+    """Live workflow runs PULSE_VOL_MULT=0 (owner v3.1): the volume FLOOR
+    is off, but the climax CAP (PULSE_VOL_CAP=3) must still fire — the
+    DOGE 20.12 entry (vol_ratio 4.79, -1274 USDT) passed exactly this way."""
+    monkeypatch.setenv("PULSE_VOL_MULT", "0")
+    bars, _ = _breakout_up_1h_volume(4.8)
+    sig = detect_pulse("DOGE-USDT", _trend_up_4h(), bars)
+    assert sig is None  # climax cap fires without the volume floor
+
+
+def test_climax_cap_uses_own_env_not_vol_mult(monkeypatch):
+    """PULSE_VOL_CAP=0 must disable ONLY the cap, not resurrect signals
+    blocked by the floor."""
+    monkeypatch.setenv("PULSE_VOL_MULT", "0")
+    monkeypatch.setenv("PULSE_VOL_CAP", "0")
+    bars, _ = _breakout_up_1h_volume(4.8)
+    sig = detect_pulse("DOGE-USDT", _trend_up_4h(), bars)
+    assert sig is not None and sig.side == "long"

@@ -162,6 +162,12 @@ jobs:
           # confirmation is self-sufficient — align live with the validated
           # engine. BingX base-volume data remains in the journal (rsi/volume_ratio fields).
           PULSE_VOL_MULT: "0"
+          # Loss autopsy 27.12 (45 live trades 15-27.12, candle order bug in
+          # the first pass fixed — VST quote feed, ascending bars): the whole
+          # BEAR side went 2/11 shorts + 0/1 BEAR-long = -7449 USDT while
+          # BULL longs netted positive. PULSE_LONG_ONLY=1 keeps the feed
+          # long-only until the short side earns its way back.
+          PULSE_LONG_ONLY: "1"
           ENVIRONMENT: live
           BINGX_API_KEY: ${{ secrets.BINGX_API_KEY }}
           BINGX_API_SECRET: ${{ secrets.BINGX_API_SECRET }}

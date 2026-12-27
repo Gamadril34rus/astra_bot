@@ -300,13 +300,16 @@ def detect_pulse(
     ref_low = min(lows[-(lookback + 1):-1])
     close_last = closes[-1]
 
-    vol_ok = True
+    # vol_ratio is always computed: the climax cap (PULSE_VOL_CAP) and the
+    # journal need it even when the owner-disabled volume floor
+    # (PULSE_VOL_MULT=0, v3.1 18.12) leaves the minimum-volume gate open.
     vol_ratio = None
+    vol_sma = _sma(volumes[:-1], 20)
+    if vol_sma > 0:
+        vol_ratio = volumes[-1] / vol_sma
+    vol_ok = True
     if vol_mult > 0:
-        vol_sma = _sma(volumes[:-1], 20)
-        if vol_sma > 0:
-            vol_ratio = volumes[-1] / vol_sma
-            vol_ok = vol_ratio >= vol_mult
+        vol_ok = vol_ratio is not None and vol_ratio >= vol_mult
         # zero/absent volume data: gate open (research period fallback)
 
     rsi = _rsi_series(closes, 14)[-1]
