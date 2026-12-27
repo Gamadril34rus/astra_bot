@@ -1,0 +1,46 @@
+name: astra-daily-health
+
+# Daily bot health check (owner 27.12): journal freshness, live-clock runs,
+# gate health, 24h trade pnl. Fails loudly and writes
+# research_data/daily_health_report.json.
+on:
+  schedule:
+    - cron: "25 6 * * *"  # 06:25 UTC daily
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: astra-daily-health
+  cancel-in-progress: false
+
+jobs:
+  health:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+        with:
+          ref: master
+          fetch-depth: 1
+      - uses: actions/setup-python@0b93645e9fea7318ecaed2b359559ac225c90a2b  # v5.3.0
+        with:
+          python-version: "3.11"
+      - name: Run health check
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python scripts/daily_health_check.py
+      - name: Alert on failure (Telegram)
+        if: failure()
+        env:
+          TELEGRAM_LIVE_BOT_TOKEN: ${{ secrets.TELEGRAM_LIVE_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          set +x
+          if [ -z "${TELEGRAM_LIVE_BOT_TOKEN}" ] || [ -z "${TELEGRAM_CHAT_ID}" ]; then
+            echo "TG secrets absent - skipping alert"; exit 0
+          fi
+          curl -s -X POST "https://api.telegram.org/bot${TELEGRAM_LIVE_BOT_TOKEN}/sendMessage" \
+            --data-urlencode chat_id="${TELEGRAM_CHAT_ID}" \
+            --data-urlencode text="⚠️ astra daily health check FAILED — see problems in research_data/daily_health_report.json (repo)" >/dev/null || true
