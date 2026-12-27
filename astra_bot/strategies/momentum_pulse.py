@@ -260,8 +260,14 @@ def detect_pulse(
     """
     lookback = _env_int("PULSE_BREAKOUT_BARS", 12)
     vol_mult = _env_float("PULSE_VOL_MULT", 1.3)
-    rsi_long_min = _env_float("PULSE_RSI_LONG_MIN", 55.0)
-    rsi_short_max = _env_float("PULSE_RSI_SHORT_MAX", 45.0)
+    # Owner 27.12 (loss autopsy over 45 live trades 15-27.12): the live
+    # service ran softer gates than the researched ones (RSI 55/45, no
+    # volume cap). Longs with RSI < 60 went 2/17 (−10461 USDT), signals
+    # with volume_ratio > 3.0 went 0/5 (−4564 USDT, all late-to-move
+    # climax bars). Restore the researched gates and cap the climax side.
+    rsi_long_min = _env_float("PULSE_RSI_LONG_MIN", 60.0)
+    rsi_short_max = _env_float("PULSE_RSI_SHORT_MAX", 38.0)
+    vol_cap = _env_float("PULSE_VOL_CAP", 3.0)
     atr_mult = _env_float("PULSE_ATR_MULT", 2.0)
     min_stop_pct = _env_float("PULSE_MIN_STOP_PCT", 0.01)
     tp_rr = _env_float("PULSE_TP_RR", 2.5)
@@ -311,6 +317,10 @@ def detect_pulse(
     elif regime == "BEAR" and close_last < ref_low and vol_ok and (rsi != rsi or rsi < rsi_short_max):
         side = "short"
     if side is None:
+        return None
+    # Climax cap: volume_ratio > vol_cap marks an exhausted, late-to-move
+    # breakout (0/5 winners live). Disabled by PULSE_VOL_CAP<=0.
+    if vol_cap > 0 and vol_ratio is not None and vol_ratio > vol_cap:
         return None
 
     # confidence: base from ladder-relevant range, boosts for strong regime

@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import time
 from pathlib import Path
 from typing import Any
@@ -575,6 +576,14 @@ async def scan_symbol(
     )
 
 
+def _long_only_enabled() -> bool:
+    """Owner 27.12: BEAR-side entries went 2/12 live (−7448 USDT incl. the
+    only BEAR long). PULSE_LONG_ONLY=1 keeps the feed long-only until the
+    short side earns its way back with the restored RSI 38 gate."""
+    raw = (os.environ.get("PULSE_LONG_ONLY") or "").strip().lower()
+    return raw in {"1", "true", "yes", "on"}
+
+
 async def produce_pending(
     client: Any,
     symbols: list[str] | tuple[str, ...] = FEED_SYMBOLS,
@@ -601,6 +610,13 @@ async def produce_pending(
         row = await scan_symbol(client, sym)
         if row is None:
             scan_outcomes[sym] = "no_candidate_or_zone_veto"
+            continue
+        if _long_only_enabled() and str(row.get("side") or "").lower() != "long":
+            logger.info(
+                "arm feed: skip %s %s - PULSE_LONG_ONLY active",
+                sym, row.get("side"),
+            )
+            scan_outcomes[sym] = "long_only_skip"
             continue
         sid = row["signal_id"]
         if sid in seen:
