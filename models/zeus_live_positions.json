@@ -1,32 +1,5 @@
 {
   "positions": {
-    "BNB-USDT|long": {
-      "symbol": "BNB-USDT",
-      "side": "long",
-      "qty": "106.33320573",
-      "stop": "465.5178",
-      "tp": "475.86264",
-      "entry": "470.25",
-      "leverage": 50,
-      "pending_verify": false,
-      "signal_id": "momentum_pulse|BNB-USDT|long|1798351200000",
-      "ts": 1798354986.0704274,
-      "be_moved": false,
-      "initial_stop": "465.5178",
-      "tp_frac": "0.3",
-      "opened_at_ms": 1798354986070,
-      "plan_qty": "106.33320573",
-      "qty_ratio": 1.0,
-      "tp1": "475.86264",
-      "runner_tp_healed_v1": true,
-      "initial_stop_v1": true,
-      "tp_parity_v1": true,
-      "early_tp1": true,
-      "peak_high": "471.65",
-      "be_earned": true,
-      "current_regime": "LOW_VOLATILITY",
-      "peak_low": "468.46"
-    },
     "ETH-USDT|long": {
       "symbol": "ETH-USDT",
       "side": "long",
@@ -53,33 +26,7 @@
       "migrate_stop_v1": true,
       "current_regime": "RANGE",
       "be_earned": true
-    },
-    "BTC-USDT|long": {
-      "symbol": "BTC-USDT",
-      "side": "long",
-      "qty": "1.00153435",
-      "stop": "49333.7122616781",
-      "tp": "50631.02528598628",
-      "entry": "49933.3",
-      "leverage": 50,
-      "pending_verify": false,
-      "signal_id": "momentum_pulse|BTC-USDT|long|1798369200000",
-      "ts": 1798373025.5782595,
-      "be_moved": false,
-      "initial_stop": "49333.7122616781",
-      "tp_frac": "0.3",
-      "opened_at_ms": 1798373025578,
-      "plan_qty": "1.00153435",
-      "qty_ratio": 1.0,
-      "tp1": "50631.02528598628",
-      "runner_tp_healed_v1": true,
-      "initial_stop_v1": true,
-      "tp_parity_v1": true,
-      "early_tp1": true,
-      "peak_high": "49953.3",
-      "be_earned": true,
-      "current_regime": "RANGE"
     }
   },
-  "ts": 1798378344.961674
+  "ts": 1798378989.4521363
 }
