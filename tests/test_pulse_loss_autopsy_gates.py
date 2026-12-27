@@ -9,15 +9,11 @@ USDT). These tests pin the restored gates so a config drift like the
 """
 from __future__ import annotations
 
-import math
-from types import SimpleNamespace
-
 from astra_bot.decision import live_arm_feed
 from astra_bot.strategies.momentum_pulse import detect_pulse
 
 from tests.test_momentum_pulse import (
     _bar,
-    _breakout_up_1h,
     _flat_noise_1h,
     _trend_down_4h,
     _trend_up_4h,
@@ -33,7 +29,6 @@ def _breakout_up_1h_volume(mult: float):
     )
     return bars, hi_ref
 
-
 def test_climax_volume_breakout_blocked():
     # 0/5 such entries were winners live; vol_ratio 3.5 > PULSE_VOL_CAP 3.0
     bars, _ = _breakout_up_1h_volume(3.5)
@@ -41,20 +36,17 @@ def test_climax_volume_breakout_blocked():
     sig = detect_pulse("BTC-USDT", _trend_up_4h(), bars)
     assert sig is None
 
-
 def test_strong_but_not_climactic_breakout_still_allowed():
     # vol_ratio 2.0 stays inside the cap
     bars, _ = _breakout_up_1h_volume(2.0)
     sig = detect_pulse("BTC-USDT", _trend_up_4h(), bars)
     assert sig is not None and sig.side == "long"
 
-
 def test_volume_cap_disableable(monkeypatch):
     monkeypatch.setenv("PULSE_VOL_CAP", "0")
     bars, _ = _breakout_up_1h_volume(3.5)
     sig = detect_pulse("BTC-USDT", _trend_up_4h(), bars)
     assert sig is not None
-
 
 def test_marginal_rsi_long_blocked():
     # 2/17 winners with RSI 55-60 live: a long decline leaves RSI(14)
@@ -73,7 +65,6 @@ def test_marginal_rsi_long_blocked():
     sig = detect_pulse("BTC-USDT", _trend_up_4h(), bars)
     assert sig is None  # breakout with exhausted RSI: no entry
 
-
 def test_short_rsi_gate_38():
     # short breakouts with RSI 38-45 were part of the -5817 USDT short
     # cluster; only deeply oversold breaks (RSI < 38) may arm now
@@ -91,7 +82,6 @@ def test_short_rsi_gate_38():
     if sig is not None:
         assert sig.side == "short"
         assert sig.rsi is not None and sig.rsi < 38.0
-
 
 def test_pulse_long_only_skips_short_rows(monkeypatch, tmp_path):
     import asyncio
@@ -129,13 +119,11 @@ def test_pulse_long_only_skips_short_rows(monkeypatch, tmp_path):
     assert _run("1") == []      # PULSE_LONG_ONLY=1: short row filtered
     assert _run("0") == [row]   # explicit off
 
-
 def _fake_scan(row):
     async def scan(client, symbol, strategy=None):
         return dict(row) if symbol == row["symbol"] else None
 
     return scan
-
 
 def test_pulse_long_only_journal_reason(monkeypatch, tmp_path):
     """The skip must be visible in arm_scan_summary outcomes."""
@@ -169,7 +157,6 @@ def test_pulse_long_only_journal_reason(monkeypatch, tmp_path):
     summary = [e for e in events if e.get("event") == "arm_scan_summary"]
     assert summary and summary[-1]["outcomes"].get("TESTUSDT2-USDT") == "long_only_skip"
 
-
 def test_climax_blocked_even_with_volume_floor_off(monkeypatch):
     """Live workflow runs PULSE_VOL_MULT=0 (owner v3.1): the volume FLOOR
     is off, but the climax CAP (PULSE_VOL_CAP=3) must still fire — the
@@ -178,7 +165,6 @@ def test_climax_blocked_even_with_volume_floor_off(monkeypatch):
     bars, _ = _breakout_up_1h_volume(4.8)
     sig = detect_pulse("DOGE-USDT", _trend_up_4h(), bars)
     assert sig is None  # climax cap fires without the volume floor
-
 
 def test_climax_cap_uses_own_env_not_vol_mult(monkeypatch):
     """PULSE_VOL_CAP=0 must disable ONLY the cap, not resurrect signals
