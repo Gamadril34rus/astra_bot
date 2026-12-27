@@ -148,8 +148,8 @@ def _day_loss_gate_blocks(equity: Decimal | None) -> str | None:
     net into the same realized pnl via exit rows' position_history sums.
     """
     try:
+        from astra_bot.decision.live_risk import TRADES_PATH as _risk_trades_path
         from astra_bot.decision.live_risk import (
-            TRADES_PATH as _risk_trades_path,
             sum_pnl_since,
             utc_day_start_ts,
         )

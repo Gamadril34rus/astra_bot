@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-13T19:32:24.706545+00:00",
+  "updated": "2026-12-27T23:39:07.936371+00:00",
   "buckets": {
     "scalp5m|UNKNOWN|": {
       "sample_size": 1,
@@ -2736,6 +2736,30 @@
       "sum_mae_r": 0.1556983299064436,
       "sum_fees": 0.843067358990138,
       "last_updated": "2026-11-13T19:32:24.706491+00:00"
+    },
+    "descending_triangle|RANGE|1h": {
+      "sample_size": 24,
+      "wins": 0,
+      "losses": 24,
+      "sum_r": -12.0,
+      "wins_sum_r": 0.0,
+      "losses_sum_r": -12.0,
+      "sum_mfe_r": 2.400000000000001,
+      "sum_mae_r": -14.399999999999995,
+      "sum_fees": 0.0,
+      "last_updated": "2026-12-27T23:39:07.936339+00:00"
+    },
+    "descending_triangle|ANY|1h": {
+      "sample_size": 24,
+      "wins": 0,
+      "losses": 24,
+      "sum_r": -12.0,
+      "wins_sum_r": 0.0,
+      "losses_sum_r": -12.0,
+      "sum_mfe_r": 2.400000000000001,
+      "sum_mae_r": -14.399999999999995,
+      "sum_fees": 0.0,
+      "last_updated": "2026-12-27T23:39:07.936349+00:00"
     }
   }
 }
