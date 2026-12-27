@@ -41,6 +41,10 @@ jobs:
           if [ -z "${TELEGRAM_LIVE_BOT_TOKEN}" ] || [ -z "${TELEGRAM_CHAT_ID}" ]; then
             echo "TG secrets absent - skipping alert"; exit 0
           fi
+          # The report lives on the runner (workflow has read-only perms):
+          # embed the problem list directly into the alert text.
+          PROBLEMS=$(python -c "import json;d=json.load(open('research_data/daily_health_report.json'));print(chr(10).join('- '+p for p in d.get('problems',[])))" 2>/dev/null || echo "- report unreadable on runner")
+          TEXT="astra daily health check FAILED:"$'\n'"${PROBLEMS}"
           curl -s -X POST "https://api.telegram.org/bot${TELEGRAM_LIVE_BOT_TOKEN}/sendMessage" \
             --data-urlencode chat_id="${TELEGRAM_CHAT_ID}" \
-            --data-urlencode text="⚠️ astra daily health check FAILED — see problems in research_data/daily_health_report.json (repo)" >/dev/null || true
+            --data-urlencode text="⚠️ ${TEXT}" >/dev/null || true
