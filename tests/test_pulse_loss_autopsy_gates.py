@@ -88,7 +88,11 @@ def test_pulse_long_only_skips_short_rows(monkeypatch, tmp_path):
     import os
 
     # a symbol the local plan book cannot hold open (plan reconciliation
-    # skips symbols present in models/zeus_live_positions.json)
+    # skips symbols present in models/zeus_live_positions.json).
+    # produce_pending appends scan summaries to models/zeus_live_journal.jsonl
+    # RELATIVE to the cwd: chdir into tmp so CI runs never pollute the live
+    # journal with TESTUSDT rows (seen 27.12: five stray arm_scan_summary
+    # entries committed by the Quality gates run).
     row = {
         "signal_id": "momentum_pulse|TESTUSDT-USDT|short|1",
         "symbol": "TESTUSDT-USDT",
@@ -96,6 +100,7 @@ def test_pulse_long_only_skips_short_rows(monkeypatch, tmp_path):
     }
     monkeypatch.setattr(live_arm_feed, "scan_symbol", _fake_scan(row))
     monkeypatch.setattr(live_arm_feed, "write_pending", lambda rows, path=None: None)
+    monkeypatch.chdir(tmp_path)
 
     class _Client:
         pass
@@ -136,6 +141,7 @@ def test_pulse_long_only_journal_reason(monkeypatch, tmp_path):
     }
     monkeypatch.setattr(live_arm_feed, "scan_symbol", _fake_scan(row))
     monkeypatch.setattr(live_arm_feed, "write_pending", lambda rows, path=None: None)
+    monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("PULSE_LONG_ONLY", "1")
     events = []
 
