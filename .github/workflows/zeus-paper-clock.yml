@@ -4,6 +4,8 @@ name: Zeus paper-clock
 # Live / settings.yaml not touched.
 
 on:
+  schedule:
+    - cron: "*/15 * * * *"  # every 15 min, paper path only
   workflow_dispatch:
 
 concurrency:
