@@ -52,7 +52,26 @@
       "early_tp1": true,
       "early_tp_repair_v1": true,
       "peak_low": "0.06379"
+    },
+    "XRP-USDT|short": {
+      "symbol": "XRP-USDT",
+      "side": "short",
+      "qty": "67294.75100942",
+      "stop": "0.7538369557937894",
+      "tp": "0.72999565304745272",
+      "entry": "0.7427",
+      "leverage": 50,
+      "pending_verify": false,
+      "signal_id": "momentum_pulse|XRP-USDT|short|1798650000000",
+      "ts": 1798653791.6199193,
+      "be_moved": false,
+      "initial_stop": "0.7538369557937894",
+      "tp_frac": "0.3",
+      "opened_at_ms": 1798653791619,
+      "plan_qty": "67294.75100942",
+      "qty_ratio": 1.0,
+      "tp1": "0.72999565304745272"
     }
   },
-  "ts": 1798653168.7202134
+  "ts": 1798653791.6199641
 }
