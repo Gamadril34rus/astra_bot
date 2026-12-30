@@ -7,7 +7,7 @@
       "stop": "939.588650",
       "tp": "983.59714799766584",
       "entry": "938.65",
-      "leverage": 5,
+      "leverage": 20,
       "pending_verify": false,
       "signal_id": "momentum_pulse|ZEC-USDT|long|1798606800000",
       "ts": 1798668729.2593439,
@@ -17,11 +17,14 @@
       "tp_parity_v1": true,
       "be_earned": true,
       "tp_frac": "0.3",
-      "peak_high": "979.72",
+      "peak_high": "986.5",
       "peak_low": "927.81",
       "current_regime": "STRONG_BULL_TREND",
       "tp1": "983.59714799766584",
-      "runner_tp_healed_v1": true
+      "runner_tp_healed_v1": true,
+      "initial_stop_v1": true,
+      "early_tp1": true,
+      "early_tp_repair_v1": true
     },
     "STRK-USDT|long": {
       "symbol": "STRK-USDT",
@@ -71,10 +74,10 @@
       "initial_stop_v1": true,
       "tp_parity_v1": true,
       "early_tp1": true,
-      "peak_high": "2.571",
+      "peak_high": "2.580",
       "be_earned": true,
       "current_regime": "RANGE"
     }
   },
-  "ts": 1798668774.5510292
+  "ts": 1798669361.0881011
 }
