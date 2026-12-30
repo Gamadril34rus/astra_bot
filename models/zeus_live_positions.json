@@ -29,29 +29,25 @@
     "STRK-USDT|long": {
       "symbol": "STRK-USDT",
       "side": "long",
-      "qty": "208715.03612144",
-      "stop": "0.05950917202798024",
+      "qty": "208715.036",
+      "stop": "0.063503440",
       "tp": "0.068024993566423712",
       "entry": "0.06344",
-      "leverage": 14,
+      "leverage": 5,
       "pending_verify": false,
       "signal_id": "momentum_pulse|STRK-USDT|long|1798606800000",
-      "ts": 1798611152.2216558,
-      "be_moved": false,
+      "ts": 1798627927.0263395,
+      "be_moved": true,
       "initial_stop": "0.05950917202798024",
-      "tp_frac": "0.3",
       "opened_at_ms": 1798611152221,
-      "plan_qty": "208715.03612144",
-      "qty_ratio": 1.0,
-      "tp1": "0.068024993566423712",
-      "runner_tp_healed_v1": true,
-      "initial_stop_v1": true,
       "tp_parity_v1": true,
-      "early_tp1": true,
-      "peak_high": "0.06645",
       "be_earned": true,
-      "current_regime": "RANGE"
+      "tp_frac": "0.3",
+      "peak_high": "0.06766",
+      "current_regime": "RANGE",
+      "tp1": "0.068024993566423712",
+      "runner_tp_healed_v1": true
     }
   },
-  "ts": 1798627343.2632065
+  "ts": 1798627929.2631807
 }
