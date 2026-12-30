@@ -106,7 +106,15 @@ jobs:
           # BE/TP1 and gate night entries — tuned for the retired channel
           # strategy, not for momentum breakouts.
           ZEUS_SESSION_PROFILE: "0"
-          ZEUS_BE_TRIGGER_R: "0.9"
+          # astra_flow v8 (owner 31.12): BE trigger 0.9 -> 0.75. Sweep on the
+          # faithful ladder (2.6y BingX 1h/4h, 8 pairs, n=1982, full live
+          # exit stack, 0.07%/side): PF 1.17->1.23, expectancy +3.1%->+3.7%eq,
+          # avgL -0.72R->-0.61R, avgW unchanged (+1.19->+1.21R — early BE does
+          # NOT scratch winners on 1h bars), every year PF>=1.16 (2024 1.39 /
+          # 2025 1.20 / 2026 1.16), Dec-16-30 chop PF 0.74->1.11. Live v6-era
+          # losers with mfe 0.4-0.8R gave back -9.2R — this closes most of the
+          # give-back zone. Revert = "0.9".
+          ZEUS_BE_TRIGGER_R: "0.75"
           # astra_flow v6 (owner 19.12): early 30% TP1 leg at 1.2R RE-ENABLED
           # + runner 70% TP at 2.0R (ZEUS_RUNNER_TP_RR). The v6 faithful sim
           # (19 pairs, 2.6y, Binance Vision klines, fees 0.05%/side, caps 5/3)
