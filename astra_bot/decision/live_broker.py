@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 import logging
+import math
 import os
 import re
 import time
@@ -13,6 +14,8 @@ from dataclasses import dataclass, field
 from decimal import ROUND_DOWN, Decimal
 from pathlib import Path
 from typing import Any, Protocol
+
+from astra_bot.decision.live_margin_budget import M2_MAX_POS_FRAC
 
 logger = logging.getLogger(__name__)
 
@@ -91,6 +94,171 @@ def unique_client_order_id(symbol: str, role: str) -> str:
     base = (symbol or "X").split("-")[0][:4]
     ms = time.time_ns() // 1_000_000
     return f"arm-{ms}-{_ORDER_SEQ}-{base}-{role}"
+
+
+# ---------------------------------------------------------------------------
+# BingX leverage-tier notional cap (owner 31.12)
+#
+# BingX caps position value per symbol AND per leverage tier, and the cap
+# FALLS as leverage rises (official tier example: 20x→5000, 10x→25000,
+# 5x→100000, 2x→250000 USDT). Incident 24-28.12: 11 valid momentum_pulse
+# entries (ENA/TAO/ZEC/HYPE) were lost — the entry MARKET order came back
+# «The maximum position value for this leverage is N USDT», surfaced as
+# entry_pending_verify and was never retried. Guard: catch the rejection
+# inside open_with_protection, LOWER the leverage (the cap grows) and/or
+# clip qty to the cap; learned (symbol, leverage)→cap points persist to
+# models/zeus_lev_caps.json so future entries preselect a fitting tier
+# without burning a rejected order. Margin floor: an adapted leverage must
+# keep M2 (single-position margin ≤ 25% of the FULL wallet); the exchange's
+# own insufficient-margin reject remains the final safety net.
+# ---------------------------------------------------------------------------
+LEV_CAPS_PATH = Path("models/zeus_lev_caps.json")
+LEV_CAP_RE = re.compile(
+    r"maximum position value for this leverage is\s*([\d,]+(?:\.\d+)?)", re.I
+)
+
+
+def parse_lev_notional_cap(exc: BaseException | str) -> float | None:
+    """USDT cap from a BingX leverage-tier rejection text, else None."""
+    m = LEV_CAP_RE.search(str(exc or ""))
+    if not m:
+        return None
+    try:
+        return float(m.group(1).replace(",", ""))
+    except ValueError:
+        return None
+
+
+def _lev_retry_ladder(lev: int) -> list[int]:
+    """Descending leverage candidates strictly below ``lev``.
+
+    BingX raises the allowed position value as leverage falls, so the retry
+    path walks leverage DOWN: halvings first, then the 10/5/3/2/1 rungs.
+    """
+    lev = int(lev)
+    out: list[int] = []
+    v = lev
+    while v > 1:
+        v = max(1, v // 2)
+        if v < lev and v not in out:
+            out.append(v)
+    for fixed in (10, 5, 3, 2, 1):
+        if fixed < lev and fixed not in out:
+            out.append(fixed)
+    return sorted(set(out), reverse=True)
+
+
+def _min_lev_margin_floor(
+    notional: float, wallet: Decimal | float | None
+) -> int | None:
+    """Lowest leverage whose isolated margin keeps M2 (≤25% of wallet).
+
+    None when wallet/notional unknown — the exchange's insufficient-margin
+    reject stays the safety net (pre-existing behaviour). Uses the FULL
+    wallet (not equity(), which is clamped by hard_cap_usd).
+    """
+    try:
+        eq = float(wallet)
+        nt = float(notional)
+    except (TypeError, ValueError):
+        return None
+    if eq <= 0 or nt <= 0:
+        return None
+    return max(1, math.ceil(nt / (eq * float(M2_MAX_POS_FRAC))))
+
+
+def _known_lev_caps(symbol: str, path: Path | None = None) -> dict[int, float]:
+    """Learned {leverage: max_notional_usdt} for one symbol."""
+    p = path or LEV_CAPS_PATH
+    try:
+        data = json.loads(p.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+    if not isinstance(data, dict):
+        return {}
+    sym = data.get(str(symbol))
+    if not isinstance(sym, dict):
+        return {}
+    out: dict[int, float] = {}
+    for k, v in sym.items():
+        try:
+            out[int(k)] = float(v)
+        except (TypeError, ValueError):
+            continue
+    return out
+
+
+def remember_lev_cap(
+    symbol: str,
+    leverage: int,
+    cap: float,
+    path: Path | None = None,
+) -> None:
+    """Persist one learned (symbol, leverage) → max notional point."""
+    p = path or LEV_CAPS_PATH
+    try:
+        try:
+            data = json.loads(p.read_text(encoding="utf-8"))
+        except Exception:
+            data = {}
+        if not isinstance(data, dict):
+            data = {}
+        sym = data.get(str(symbol))
+        if not isinstance(sym, dict):
+            sym = {}
+            data[str(symbol)] = sym
+        sym[str(int(leverage))] = float(cap)
+        sym["ts"] = time.time()
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(
+            json.dumps(data, ensure_ascii=False, indent=1, sort_keys=True),
+            encoding="utf-8",
+        )
+    except Exception as exc:
+        logger.warning("remember_lev_cap %s: %s", symbol, type(exc).__name__)
+
+
+def _best_known_lev_for_notional(
+    symbol: str,
+    notional: float,
+    *,
+    upper: int,
+    min_lev: int | None,
+    path: Path | None = None,
+) -> int | None:
+    """Highest known leverage < ``upper`` whose learned cap fits ``notional``."""
+    best: int | None = None
+    for lev, cap in _known_lev_caps(symbol, path).items():
+        if lev >= upper:
+            continue
+        if min_lev is not None and lev < min_lev:
+            continue
+        if cap >= notional and (best is None or lev > best):
+            best = lev
+    return best
+
+
+def preselect_lev_for_notional(
+    symbol: str,
+    leverage: int,
+    notional: float,
+    path: Path | None = None,
+) -> int | None:
+    """Lower-leverage hint from learned caps, or None to keep ``leverage``.
+
+    Returns None when the planned leverage is unknown to the cache (let the
+    exchange answer) or already known to fit. Only a KNOWN-too-small planned
+    tier produces a hint: the highest known lower leverage whose cap fits.
+    """
+    caps = _known_lev_caps(symbol, path)
+    planned = caps.get(int(leverage))
+    if planned is None or planned >= notional:
+        return None
+    best: int | None = None
+    for lev, cap in caps.items():
+        if lev < int(leverage) and cap >= notional and (best is None or lev > best):
+            best = lev
+    return best
 
 
 def _price_near(a: Decimal, b: Decimal, pct: float = 0.0005) -> bool:
@@ -2415,6 +2583,44 @@ class LiveBroker:
         if not self._entries_allowed:
             raise RuntimeError("entries blocked (/stop)")
         lev = min(int(plan.leverage), int(self.config.max_leverage))
+        # 31.12: preselect a fitting leverage tier from learned BingX
+        # notional caps BEFORE set_margin/set_leverage, so a known-too-small
+        # tier does not burn a rejected entry order (see LEV_CAPS_PATH block).
+        try:
+            _px0 = float(plan.entry_price or 0) or 0.0
+            _notional0 = float(plan.quantity) * _px0
+            if _px0 > 0 and _notional0 > 0:
+                _wallet0 = await self.client.get_balance_usdt()
+                _min0 = _min_lev_margin_floor(_notional0, _wallet0)
+                _pre = preselect_lev_for_notional(plan.symbol, lev, _notional0)
+                if (
+                    _pre is not None
+                    and _pre < lev
+                    and (_min0 is None or _pre >= _min0)
+                ):
+                    logger.info(
+                        "lev-cap preselect %s: %dx -> %dx (notional≈%.0f)",
+                        plan.symbol, lev, _pre, _notional0,
+                    )
+                    append_live_trade(
+                        {
+                            "event": "lev_cap_preselect",
+                            "symbol": plan.symbol,
+                            "side": plan.side,
+                            "leverage": _pre,
+                            "prev_leverage": lev,
+                            "notional": round(_notional0, 2),
+                        }
+                    )
+                    lev = _pre
+                    try:
+                        plan.leverage = _pre
+                    except Exception:
+                        pass
+        except Exception as _pre_exc:
+            logger.warning(
+                "lev-cap preselect %s: %s", plan.symbol, type(_pre_exc).__name__
+            )
         await self.client.set_margin_isolated(plan.symbol)
         side_long = plan.side.lower() == "long"
         # v7 (owner 20.12, 40-50x era): symbols whose per-instrument leverage
@@ -2444,15 +2650,120 @@ class LiveBroker:
         eq = await self.equity()
         buy_sell = "BUY" if side_long else "SELL"
         ps = "LONG" if side_long else "SHORT"
+        # 31.12: BingX leverage-tier notional-cap guard — the entry MARKET
+        # order can be rejected with «The maximum position value for this
+        # leverage is N USDT» (the cap FALLS as leverage rises; incident
+        # 24-28.12 lost 11 entries this way). Retry ladder: (a) jump to a
+        # learned lower tier that fits; (b) step leverage down (halvings,
+        # margin-bounded by M2); (c) clip qty to the cap. All attempts
+        # failing keeps the legacy exception (entry_failed / pending_verify).
+        try:
+            _wallet = await self.client.get_balance_usdt()
+        except Exception:
+            _wallet = Decimal("0")
+        entry: Any = None
         entry_cid = unique_client_order_id(plan.symbol, "e")
-        entry = await self.client.place_order(
-            symbol=plan.symbol,
-            side=buy_sell,
-            order_type="MARKET",
-            quantity=plan.quantity,
-            position_side=ps,
-            client_order_id=entry_cid,
-        )
+        qty_now = Decimal(plan.quantity)
+        lev_now = int(lev)
+        for _attempt in range(4):
+            entry_cid = unique_client_order_id(plan.symbol, "e")
+            try:
+                entry = await self.client.place_order(
+                    symbol=plan.symbol,
+                    side=buy_sell,
+                    order_type="MARKET",
+                    quantity=qty_now,
+                    position_side=ps,
+                    client_order_id=entry_cid,
+                )
+                break
+            except Exception as entry_exc:
+                cap = parse_lev_notional_cap(entry_exc)
+                if cap is None or _attempt >= 3:
+                    raise
+                remember_lev_cap(plan.symbol, lev_now, cap)
+                price_ref = float(plan.entry_price or 0) or 0.0
+                if price_ref <= 0:
+                    raise
+                notional_now = float(qty_now) * price_ref
+                min_lev = _min_lev_margin_floor(notional_now, _wallet)
+                # (a) learned lower tier that fits
+                target = _best_known_lev_for_notional(
+                    plan.symbol, notional_now, upper=lev_now, min_lev=min_lev
+                )
+                # (b) else biggest step down the ladder (margin-bounded)
+                if target is None:
+                    for cand in _lev_retry_ladder(lev_now):
+                        if min_lev is None or cand >= min_lev:
+                            target = cand
+                            break
+                if target is not None and target < lev_now:
+                    try:
+                        await self.client.set_leverage(plan.symbol, target, side=ps)
+                    except Exception as lev_exc:
+                        logger.warning(
+                            "lev-cap set_leverage %s x%d: %s",
+                            plan.symbol, target, type(lev_exc).__name__,
+                        )
+                        target = None
+                if target is not None and target < lev_now:
+                    prev_lev = lev_now
+                    logger.warning(
+                        "lev-cap adapt %s: leverage %dx -> %dx after cap %.0f "
+                        "(attempt %d, notional≈%.0f)",
+                        plan.symbol, prev_lev, target, cap, _attempt + 1, notional_now,
+                    )
+                    append_live_trade(
+                        {
+                            "event": "lev_cap_adapt",
+                            "symbol": plan.symbol,
+                            "side": plan.side,
+                            "leverage": target,
+                            "prev_leverage": prev_lev,
+                            "cap_usdt": cap,
+                            "notional": round(notional_now, 2),
+                            "attempt": _attempt + 1,
+                        }
+                    )
+                    lev_now = target
+                    lev = target
+                    try:
+                        plan.leverage = target
+                    except Exception:
+                        pass
+                    continue
+                # (c) clip qty to the learned cap at the current leverage
+                step = await self._qty_step_for_symbol(plan.symbol)
+                qty_fit = self._quantize_to_step(
+                    Decimal(str(cap)) * Decimal("0.98") / Decimal(str(price_ref)),
+                    step,
+                )
+                if qty_fit > 0 and qty_fit < qty_now:
+                    logger.warning(
+                        "lev-cap clip %s: qty %s -> %s (cap %.0f @ x%d, attempt %d)",
+                        plan.symbol, qty_now, qty_fit, cap, lev_now, _attempt + 1,
+                    )
+                    append_live_trade(
+                        {
+                            "event": "lev_cap_qty_clip",
+                            "symbol": plan.symbol,
+                            "side": plan.side,
+                            "qty_before": str(qty_now),
+                            "qty_after": str(qty_fit),
+                            "cap_usdt": cap,
+                            "leverage": lev_now,
+                            "attempt": _attempt + 1,
+                        }
+                    )
+                    qty_now = qty_fit
+                    try:
+                        plan.quantity = qty_fit
+                    except Exception:
+                        pass
+                    continue
+                raise
+        if entry is None:
+            raise RuntimeError(f"entry order failed for {plan.symbol}")
         fill_px = getattr(entry, "filled_price", None) or getattr(entry, "price", None)
         plan_px = plan.entry_price
         slip_pct: float | None = None
