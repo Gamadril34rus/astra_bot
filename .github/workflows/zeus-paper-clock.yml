@@ -58,6 +58,15 @@ jobs:
           grep -q 'ENVIRONMENT=paper' .env
           grep -q 'PAPER_TRADING=true' .env
 
+      # 30.12: GitHub blocks any blob >= 100 MiB; models/zeus_live_journal.jsonl
+      # hit the cap and every save push failed ("сохранение состояния в git
+      # не удалось"). Journals over 50% of the cap now move rows older than
+      # their keep-window to models/archive/*.jsonl.gz (never deleted).
+      # continue-on-error: archiving must never block the tick.
+      - name: Archive big journals (GitHub 100 MiB blob guard)
+        continue-on-error: true
+        timeout-minutes: 5
+        run: python3 scripts/archive_big_journals.py --set paper
       - name: Zeus paper-clock --once multi-symbol
         run: python scripts/run_paper_zeus.py --once --symbols BTC-USDT,ETH-USDT,SOL-USDT,HYPE-USDT,INJ-USDT
 
@@ -92,6 +101,8 @@ jobs:
           do
             [ -f "$f" ] && git add -f "$f" || true
           done
+          # 30.12: gz-архивы журналов (в т.ч. от rotate_zeus_states) должны коммититься
+          git add -f models/archive/*.jsonl.gz 2>/dev/null || true
           git diff --cached --quiet || \
             git commit -m "chore(ci): zeus paper state $(date -u +%Y-%m-%dT%H:%MZ)"
           ok=0
