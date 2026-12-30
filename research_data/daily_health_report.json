@@ -1,28 +1,26 @@
 {
   "info": {
-    "utc": "2026-12-27T23:26:57.606356+00:00",
-    "journal_age_h": 0.02,
+    "utc": "2026-12-30T05:35:01.409579+00:00",
+    "journal_age_h": 0.04,
     "runs_api_error": "HTTPError: HTTP Error 403: rate limit exceeded",
     "short_rows_in_pending": 0,
-    "closed_trades_24h": 2,
-    "pnl_by_day": {
-      "27.12": -1243.8142
-    },
-    "pnl_24h": -1243.81,
+    "closed_trades_24h": 0,
+    "pnl_by_day": {},
+    "pnl_24h": 0,
     "perf_7d": {
-      "n": 21,
-      "pnl": -8558.68,
-      "pf": 0.427,
-      "wr": 0.286
+      "n": 15,
+      "pnl": -4392.41,
+      "pf": 0.535,
+      "wr": 0.333
     },
     "equity_curve": {
-      "cum_pnl": -25567.55,
-      "max_drawdown": 27338.57
+      "cum_pnl": -26652.78,
+      "max_drawdown": 28423.8
     },
-    "equity": 62003.433
+    "equity": 61263.3183
   },
   "problems": [
-    "cannot query Actions runs: HTTPError",
-    "7d PF 0.43 < 0.9 on n=21 trades — edge degraded, review before scaling"
+    "не удалось запросить запуски Actions: HTTPError",
+    "PF за 7 дней 0.53 < 0.9 при n=15 сделках — преимущество стратегии деградировало, нужен разбор до масштабирования"
   ]
 }

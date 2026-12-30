@@ -162,12 +162,19 @@ jobs:
           # confirmation is self-sufficient — align live with the validated
           # engine. BingX base-volume data remains in the journal (rsi/volume_ratio fields).
           PULSE_VOL_MULT: "0"
-          # Loss autopsy 27.12 (45 live trades 15-27.12, candle order bug in
-          # the first pass fixed — VST quote feed, ascending bars): the whole
-          # BEAR side went 2/11 shorts + 0/1 BEAR-long = -7449 USDT while
-          # BULL longs netted positive. PULSE_LONG_ONLY=1 keeps the feed
-          # long-only until the short side earns its way back.
-          PULSE_LONG_ONLY: "1"
+          # Owner 30.12: PULSE_LONG_ONLY снят. Рынок 30.12 — 4h BEAR на 7 из
+          # 8 пар (EMA21<EMA55, 7d -4..-10%): long-only означал бы полную
+          # остановку торговли (BULL-гейт лонги не пропустит). Валидированный
+          # движок симметричен (2.6y PF 1.16). Решение 27.12 выключить шорты
+          # опиралось на n=11 сделок в чопе 16-22.12 — при живых защитах
+          # (RSI 38, climax cap, ADX 25, day-loss gate 5%, анти-кластер 1/тик)
+          # шортовая сторона возвращается. Откат = вернуть "1".
+          PULSE_LONG_ONLY: "0"
+          # Owner 30.12: 7d PF 0.43 (n=21) — преимущество просело, режем риск
+          # на сделку до восстановления PF>=1.0 на окне 20 сделок. Лестница
+          # 2.2/1.7/1.3% масштабируется на 0.6 → 1.32/1.02/0.78%. Убрать
+          # строку (или "1") = вернуть полный размер.
+          ZEUS_RISK_SCALE: "0.6"
           ENVIRONMENT: live
           BINGX_API_KEY: ${{ secrets.BINGX_API_KEY }}
           BINGX_API_SECRET: ${{ secrets.BINGX_API_SECRET }}

@@ -1,11 +1,11 @@
 name: astra-daily-health
 
-# Daily bot health check (owner 27.12): journal freshness, live-clock runs,
-# gate health, 24h trade pnl. Fails loudly and writes
-# research_data/daily_health_report.json.
+# Ежедневная проверка здоровья бота (владелец 27.12): свежесть журнала,
+# запуски live-clock, здоровье гейтов, PnL за 24 ч. Падает громко и пишет
+# research_data/daily_health_report.json. Сообщения — на русском (владелец 30.12).
 on:
   schedule:
-    - cron: "25 6 * * *"  # 06:25 UTC daily
+    - cron: "25 6 * * *"  # 06:25 UTC ежедневно
   workflow_dispatch:
 
 permissions:
@@ -41,10 +41,24 @@ jobs:
           if [ -z "${TELEGRAM_LIVE_BOT_TOKEN}" ] || [ -z "${TELEGRAM_CHAT_ID}" ]; then
             echo "TG secrets absent - skipping alert"; exit 0
           fi
-          # The report lives on the runner (workflow has read-only perms):
-          # embed the problem list directly into the alert text.
-          PROBLEMS=$(python -c "import json;d=json.load(open('research_data/daily_health_report.json'));print(chr(10).join('- '+p for p in d.get('problems',[])))" 2>/dev/null || echo "- report unreadable on runner")
-          TEXT="astra daily health check FAILED:"$'\n'"${PROBLEMS}"
+          # Отчёт лежит на раннере (права у workflow только на чтение):
+          # вшиваем список проблем прямо в текст сообщения.
+          PROBLEMS=$(python -c "import json;d=json.load(open('research_data/daily_health_report.json'));print(chr(10).join('- '+p for p in d.get('problems',[])))" 2>/dev/null || echo "- отчёт на раннере не читается")
+          SUMMARY=$(python -c "
+          import json
+          d=json.load(open('research_data/daily_health_report.json')).get('info',{})
+          p7=d.get('perf_7d') or {}
+          eq=d.get('equity')
+          parts=[]
+          if eq is not None: parts.append(f'эквити {float(eq):,.0f} USDT'.replace(',',' '))
+          if p7: parts.append('7д: {} сделок, PF {}, винрейт {:.0%}, PnL {:+,.0f} USDT'.format(p7.get('n','?'), p7.get('pf','?'), float(p7.get('wr') or 0), float(p7.get('pnl') or 0)).replace(',',' '))
+          print(' | '.join(parts))
+          " 2>/dev/null || true)
+          TEXT="Ежедневная проверка АСТРА не пройдена:"$'\n'"${PROBLEMS}"
+          if [ -n "${SUMMARY}" ]; then
+            TEXT="${TEXT}"$'\n'"${SUMMARY}"
+          fi
+          TEXT="${TEXT}"$'\n'"Разбор: последние сделки и журнал — в репо astra_bot."
           curl -s -X POST "https://api.telegram.org/bot${TELEGRAM_LIVE_BOT_TOKEN}/sendMessage" \
             --data-urlencode chat_id="${TELEGRAM_CHAT_ID}" \
             --data-urlencode text="⚠️ ${TEXT}" >/dev/null || true

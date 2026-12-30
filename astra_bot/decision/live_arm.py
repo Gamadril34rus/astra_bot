@@ -28,6 +28,38 @@ logger = logging.getLogger(__name__)
 # uncapped balance); M2/M3/M4 margin gates in live_margin_budget still bind.
 CONF_RISK_LADDER = ((0.88, 2.2), (0.80, 1.7), (0.70, 1.3))
 
+
+def _risk_scale() -> Decimal:
+    """Owner 30.12: ZEUS_RISK_SCALE multiplies every ladder tier.
+
+    Degraded-edge brake: while the live 7d PF sits under 1.0 the per-trade
+    risk is cut (workflow sets 0.6). "" / unset / "1" → full size; values are
+    clamped to (0.1, 1.0] so a typo cannot zero out or inflate risk.
+    """
+    raw = (os.environ.get("ZEUS_RISK_SCALE") or "").strip()
+    if not raw:
+        return Decimal("1")
+    try:
+        val = float(raw)
+    except ValueError:
+        return Decimal("1")
+    if val <= 0.1:
+        return Decimal("0.1")
+    if val > 1.0:
+        return Decimal("1")
+    return Decimal(str(val))
+
+
+def risk_ladder_for_sizing() -> tuple[tuple[float, Decimal], ...]:
+    """CONF_RISK_LADDER with ZEUS_RISK_SCALE applied (for sizing + tests)."""
+    scale = _risk_scale()
+    if scale == 1:
+        return tuple((thr, Decimal(str(pct))) for thr, pct in CONF_RISK_LADDER)
+    return tuple(
+        (thr, (Decimal(str(pct)) * scale).quantize(Decimal("0.01")))
+        for thr, pct in CONF_RISK_LADDER
+    )
+
 # A7 leverage ladder — byte-for-byte from trading_engine (do not "improve")
 LEVERAGE_LADDER: tuple[tuple[float, float, int], ...] = (
     (0.95, 3.0, 100),
@@ -312,7 +344,11 @@ async def plan_from_candidate(
             INJ_SLOT_RESERVE,
         )
         return None
-    tier = conf_risk_pct(cand.confidence, CONF_RISK_LADDER, Decimal("0.01"))
+    tier = conf_risk_pct(
+        cand.confidence,
+        tuple((thr, float(pct)) for thr, pct in risk_ladder_for_sizing()),
+        Decimal("0.01"),
+    )
     # heat can cap risk to 1% (paper parity) — applied if governor active
     try:
         from astra_bot.decision.zeus_heat import DEFAULT_HEAT_PATH, ZeusHeatGovernor
