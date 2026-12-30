@@ -17,8 +17,34 @@
       "opened_at_ms": 1798610589812,
       "plan_qty": "21.14327452",
       "qty_ratio": 1.0,
-      "tp1": "983.59714799766584"
+      "tp1": "983.59714799766584",
+      "runner_tp_healed_v1": true,
+      "initial_stop_v1": true,
+      "tp_parity_v1": true,
+      "early_tp1": true,
+      "peak_high": "936.22",
+      "be_earned": true,
+      "current_regime": "WEAK_BULL_TREND"
+    },
+    "STRK-USDT|long": {
+      "symbol": "STRK-USDT",
+      "side": "long",
+      "qty": "208715.03612144",
+      "stop": "0.05950917202798024",
+      "tp": "0.068024993566423712",
+      "entry": "0.06344",
+      "leverage": 14,
+      "pending_verify": false,
+      "signal_id": "momentum_pulse|STRK-USDT|long|1798606800000",
+      "ts": 1798611152.2216558,
+      "be_moved": false,
+      "initial_stop": "0.05950917202798024",
+      "tp_frac": "0.3",
+      "opened_at_ms": 1798611152221,
+      "plan_qty": "208715.03612144",
+      "qty_ratio": 1.0,
+      "tp1": "0.068024993566423712"
     }
   },
-  "ts": 1798610589.8129234
+  "ts": 1798611152.2216957
 }
