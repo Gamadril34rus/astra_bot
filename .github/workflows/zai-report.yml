@@ -1,0 +1,50 @@
+name: zai-report
+
+# Голос Z AI в Telegram без раскрытия токена бота: агент вызывает
+# POST /repos/Gamadril34rus/astra_bot/actions/workflows/zai-report.yml/dispatches
+# с inputs.text (<= 4000 символов), workflow отправляет сообщение от имени
+# бота в чат владельца. Используется для решения/плана из ежедневного аудита
+# (ТЗ §17, п.4-7, 9-10, 13, 15-18) и для внеочередных сообщений о критических
+# исправлениях.
+
+on:
+  workflow_dispatch:
+    inputs:
+      text:
+        description: "Текст сообщения (Markdown не обязателен)"
+        required: true
+        type: string
+      prefix:
+        description: "Префикс (напр. 'Z AI аудит')"
+        required: false
+        default: "Z AI"
+        type: string
+
+permissions: {}
+
+jobs:
+  send:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Send to Telegram
+        env:
+          TELEGRAM_LIVE_BOT_TOKEN: ${{ secrets.TELEGRAM_LIVE_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TEXT: ${{ inputs.text }}
+          PREFIX: ${{ inputs.prefix }}
+        run: |
+          set +x
+          if [ -z "${TELEGRAM_LIVE_BOT_TOKEN}" ] || [ -z "${TELEGRAM_CHAT_ID}" ]; then
+            echo "TG secrets absent"; exit 0
+          fi
+          python3 - <<'PY'
+          import os, pathlib
+          text = f"[{os.environ.get('PREFIX', 'Z AI')}]\n" + os.environ.get("TEXT", "")
+          if len(text) > 4000:
+              text = text[:3990] + "\n…"
+          pathlib.Path("/tmp/zai_msg.txt").write_text(text, encoding="utf-8")
+          PY
+          curl -s -X POST "https://api.telegram.org/bot${TELEGRAM_LIVE_BOT_TOKEN}/sendMessage" \
+            --data-urlencode chat_id="${TELEGRAM_CHAT_ID}" \
+            --data-urlencode text@/tmp/zai_msg.txt >/dev/null || true
