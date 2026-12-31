@@ -40,6 +40,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python scripts/daily_health_check.py
       - name: Build Z AI digest
+        if: always()
         id: digest
         continue-on-error: true
         env:
@@ -49,6 +50,7 @@ jobs:
           python3 scripts/zai_daily_digest.py | tee /tmp/zai_digest.txt
           exit ${PIPESTATUS[0]}
       - name: Commit digest for the Z AI audit
+        if: always()
         continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
