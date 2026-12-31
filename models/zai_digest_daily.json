@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-31T10:05+03:00",
+ "generated_at": "2026-12-31T10:12+03:00",
  "equity": {
   "equity": 64737.2174,
   "ts": 1798700580.686959
@@ -241,7 +241,7 @@
    "leverage": 19,
    "mfe_r": null,
    "stop_lock_r": 0.02,
-   "age_h": 11.0
+   "age_h": 11.1
   },
   {
    "key": "BTC-USDT|long",
@@ -255,7 +255,7 @@
    "leverage": 39,
    "mfe_r": null,
    "stop_lock_r": -1.0,
-   "age_h": 5.9
+   "age_h": 6.0
   },
   {
    "key": "BNB-USDT|long",
@@ -269,7 +269,7 @@
    "leverage": 44,
    "mfe_r": null,
    "stop_lock_r": -1.0,
-   "age_h": 3.0
+   "age_h": 3.2
   },
   {
    "key": "ZEC-USDT|long",
@@ -283,7 +283,7 @@
    "leverage": 18,
    "mfe_r": null,
    "stop_lock_r": -1.0,
-   "age_h": 2.0
+   "age_h": 2.1
   }
  ],
  "gates_24h": {
@@ -338,22 +338,49 @@
  ],
  "actions": {
   "runs_20": 20,
-  "live_ticks": 8,
-  "live_ok": 8,
-  "last_run": "2026-12-31T07:05:30Z",
+  "live_ticks": 7,
+  "live_ok": 6,
+  "last_run": "2026-12-31T07:12:13Z",
   "last_conclusion": null,
   "last_workflow": "astra-daily-health"
  },
  "journal_age_h": 0.0,
  "problems": [
+  "live-clock: 1 неуспешных запусков из последних 7",
   "7д PF 0.816 < 0.9 на n=21 — преимущество не воспроизводится"
  ],
  "symbol_profiles": {
   "blocked": [],
   "trail_only": [],
   "universe_extras": [],
-  "auto_candidates": [],
-  "listings": {}
+  "auto_candidates": [
+   {
+    "symbol": "STRK-USDT",
+    "n": 8,
+    "sum_r": 2.27,
+    "net": 2072.85,
+    "would_block": false
+   },
+   {
+    "symbol": "WLD-USDT",
+    "n": 6,
+    "sum_r": 2.28,
+    "net": 2836.73,
+    "would_block": false
+   }
+  ],
+  "listings": {
+   "generated_at": "2026-12-31T07:12:37Z",
+   "new_24h": [],
+   "candidates": 0,
+   "active": [],
+   "rejected": {
+    "base_or_blocked": 20,
+    "illiquid": 22,
+    "not_trading": 64,
+    "too_young": 6
+   }
+  }
  },
  "thresholds": {
   "pf_alert_7d": 0.9,
