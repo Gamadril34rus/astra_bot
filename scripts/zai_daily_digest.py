@@ -21,7 +21,7 @@ import statistics as st
 import sys
 import time
 import urllib.request
-from collections import Counter, defaultdict
+from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -340,7 +340,7 @@ def build() -> tuple[dict, str, list[str]]:
 
 
 def main() -> int:
-    digest, text, problems = build()
+    digest, text, _problems = build()
     DIGEST.parent.mkdir(parents=True, exist_ok=True)
     DIGEST.write_text(json.dumps(digest, ensure_ascii=False, indent=1), encoding="utf-8")
     if "--json" in sys.argv:

@@ -229,7 +229,7 @@ def main() -> int:
     if added:
         lines.append("Добавлены сегодня: " + ", ".join(f"{a['symbol']} ({a['age_d']}д, {_fmt_vol(a['volume_usd'])})" for a in added))
     if aged:
-        lines.append("Возвращены к обычному профилю (возраст > %dд): %s" % (int(p["max_age_d"]), ", ".join(aged)))
+        lines.append(f"Возвращены к обычному профилю (возраст > {int(p['max_age_d'])}д): " + ", ".join(aged))
     if res["rejected"]:
         lines.append("Отсеяно: " + ", ".join(f"{k} {v}" for k, v in sorted(res["rejected"].items())))
     print("\n".join(lines))
