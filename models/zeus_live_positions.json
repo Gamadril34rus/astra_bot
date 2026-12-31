@@ -1,31 +1,5 @@
 {
   "positions": {
-    "ZEC-USDT|long": {
-      "symbol": "ZEC-USDT",
-      "side": "long",
-      "qty": "14.800",
-      "stop": "939.588650",
-      "tp": "983.59714799766584",
-      "entry": "938.65",
-      "leverage": 20,
-      "pending_verify": false,
-      "signal_id": "momentum_pulse|ZEC-USDT|long|1798606800000",
-      "ts": 1798668729.2593439,
-      "be_moved": true,
-      "initial_stop": "899.4523766686118",
-      "opened_at_ms": 1798610589812,
-      "tp_parity_v1": true,
-      "be_earned": true,
-      "tp_frac": "0.3",
-      "peak_high": "1017.69",
-      "peak_low": "927.81",
-      "current_regime": "STRONG_BULL_TREND",
-      "tp1": "983.59714799766584",
-      "runner_tp_healed_v1": true,
-      "initial_stop_v1": true,
-      "early_tp1": true,
-      "early_tp_repair_v1": true
-    },
     "NEAR-USDT|long": {
       "symbol": "NEAR-USDT",
       "side": "long",
@@ -100,10 +74,29 @@
       "initial_stop_v1": true,
       "tp_parity_v1": true,
       "early_tp1": true,
-      "peak_high": "477.73",
+      "peak_high": "477.80",
       "be_earned": true,
       "current_regime": "RANGE"
+    },
+    "ZEC-USDT|long": {
+      "symbol": "ZEC-USDT",
+      "side": "long",
+      "qty": "17.49337202",
+      "stop": "988.1381731430157",
+      "tp": "1096.66819222838116",
+      "entry": "1039.59",
+      "leverage": 18,
+      "pending_verify": false,
+      "signal_id": "momentum_pulse|ZEC-USDT|long|1798689600000",
+      "ts": 1798693420.1360557,
+      "be_moved": false,
+      "initial_stop": "988.1381731430157",
+      "tp_frac": "0.3",
+      "opened_at_ms": 1798693420136,
+      "plan_qty": "17.49337202",
+      "qty_ratio": 1.0,
+      "tp1": "1096.66819222838116"
     }
   },
-  "ts": 1798692771.1046576
+  "ts": 1798693420.1361015
 }
