@@ -17,7 +17,7 @@
       "tp_parity_v1": true,
       "be_earned": true,
       "tp_frac": "0.3",
-      "peak_high": "990.11",
+      "peak_high": "1014.16",
       "peak_low": "927.81",
       "current_regime": "STRONG_BULL_TREND",
       "tp1": "983.59714799766584",
@@ -48,7 +48,7 @@
       "initial_stop_v1": true,
       "tp_parity_v1": true,
       "early_tp1": true,
-      "peak_high": "2.580",
+      "peak_high": "2.592",
       "be_earned": true,
       "current_regime": "RANGE"
     },
@@ -76,7 +76,26 @@
       "initial_stop_v1": true,
       "early_tp1": true,
       "early_tp_repair_v1": true
+    },
+    "STRK-USDT|long": {
+      "symbol": "STRK-USDT",
+      "side": "long",
+      "qty": "147655.63359919",
+      "stop": "0.07098904439961251",
+      "tp": "0.083839146720464988",
+      "entry": "0.07683",
+      "leverage": 11,
+      "pending_verify": false,
+      "signal_id": "momentum_pulse|STRK-USDT|long|1798675200000",
+      "ts": 1798678995.5716422,
+      "be_moved": false,
+      "initial_stop": "0.07098904439961251",
+      "tp_frac": "0.3",
+      "opened_at_ms": 1798678995571,
+      "plan_qty": "147655.63359919",
+      "qty_ratio": 1.0,
+      "tp1": "0.083839146720464988"
     }
   },
-  "ts": 1798678351.1790926
+  "ts": 1798678995.5716832
 }
