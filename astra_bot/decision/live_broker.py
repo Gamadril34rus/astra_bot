@@ -30,6 +30,22 @@ def _verified_trade_environment() -> str | None:
     return None
 
 
+def _reentry_cooldown_hours() -> float:
+    """ZEUS_REENTRY_COOLDOWN_H — block same symbol|side re-entry for N hours
+    after ANY full close (not only stop-outs). Unset/invalid/<=0 -> 0 (off,
+    previous behaviour). Capped at 168h."""
+    raw = (os.environ.get("ZEUS_REENTRY_COOLDOWN_H") or "").strip()
+    if not raw:
+        return 0.0
+    try:
+        v = float(raw)
+    except (TypeError, ValueError):
+        return 0.0
+    if v != v or v <= 0:
+        return 0.0
+    return min(v, 168.0)
+
+
 def _mfe_r_from_plan(plan: dict[str, Any], entry_price: Any, side: str) -> float | None:
     """Derive exit MFE in R from persisted peaks when explicit telemetry is absent."""
     try:
@@ -1686,6 +1702,33 @@ class LiveBroker:
                 except Exception as _cd_exc:
                     logger.warning(
                         "stop-out cooldown set failed %s: %s", sym, type(_cd_exc).__name__
+                    )
+                # Z AI 31.12: post-exit re-entry cooldown for EVERY full close.
+                # Live momentum_pulse 16-31.12 (52 trades, gross +68 USDT,
+                # fees -2176): repeat entries on the same symbol|side within
+                # 12h went 4/11 PF 0.17 (-4159 USDT) while first entries went
+                # 18/41 PF 1.09 — the 1h breakout re-fires on consecutive bars
+                # after the first exit (WLD 5x/3h, STRK 3x/2h, NEAR re-shorted
+                # twice after a winner). Window 12h = PULSE_BREAKOUT_BARS
+                # (the signal's own lookback memory). ZEUS_REENTRY_COOLDOWN_H
+                # (default 0 = off). Same file/gate as STOP_OUT; set_cooldown
+                # keeps the LONGER window per trade_id.
+                try:
+                    _re_h = _reentry_cooldown_hours()
+                    if _re_h > 0:
+                        from astra_bot.decision.reentry_guard import set_cooldown as _set_rc
+
+                        _set_rc(
+                            sym,
+                            side,
+                            trade_id=signal_id,
+                            exit_reason="EXIT_COOLDOWN",
+                            closed_ts=now,
+                            cooldown_sec=_re_h * 3600.0,
+                        )
+                except Exception as _rc_exc:
+                    logger.warning(
+                        "exit cooldown set failed %s: %s", sym, type(_rc_exc).__name__
                     )
                 # anomaly: income close far from plan stop/tp
                 if reason == "income":

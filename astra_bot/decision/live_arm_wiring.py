@@ -468,6 +468,7 @@ async def run_arm_entries(
         "htf_gate": 0,
         "filters": 0,
         "entries_per_tick_limit": 0,
+        "same_side_gap": 0,
         "day_loss_gate": 0,
         "plan_unreconciled": 0,
         "other": 0,
@@ -567,6 +568,38 @@ async def run_arm_entries(
             )
             _skip("entries_per_tick_limit")
             continue
+        # Z AI 31.12: cross-tick same-side gap. The per-tick rule above only
+        # covers one tick; followers on OTHER symbols 1-6 ticks later still
+        # stack the same market bet (live 16-31.12: followers 5/15 PF 0.55
+        # -3772 USDT vs leaders 17/37 PF 1.09). ZEUS_SAME_SIDE_GAP_MIN
+        # (default 0 = off); state in models/zeus_side_gap.json.
+        if row_side_l in ("long", "short"):
+            try:
+                from astra_bot.decision.reentry_guard import side_gap_blocks as _sgb
+
+                _gb, _gleft = _sgb(row_side_l)
+                if _gb:
+                    logger.info(
+                        "arm: skip %s — same_side_gap %.0f min left (side=%s)",
+                        row.get("symbol"),
+                        _gleft or 0,
+                        row_side_l,
+                    )
+                    try:
+                        append_journal({
+                            "event": "arm_skip",
+                            "reason": "same_side_gap",
+                            "symbol": row.get("symbol"),
+                            "side": row_side_l,
+                            "minutes_left": _gleft,
+                            "ts": time.time(),
+                        })
+                    except Exception:
+                        pass
+                    _skip("same_side_gap")
+                    continue
+            except Exception as _sg_exc:
+                logger.debug("arm side-gap check: %s", type(_sg_exc).__name__)
         if not is_fresh(row, max_sec=fresh_max_sec):
             logger.info(
                 "arm: skip %s — stale retest age>%ss",
@@ -1283,6 +1316,12 @@ async def run_arm_entries(
         side_l = str(cand.side or "").lower()
         if side_l in ("long", "short"):
             side_entered.add(side_l)
+            try:
+                from astra_bot.decision.reentry_guard import mark_side_entry as _mse
+
+                _mse(side_l)
+            except Exception:
+                pass
         if side_l in side_stats:
             side_stats[side_l]["count"] = int(side_stats[side_l]["count"]) + 1
         if sid:

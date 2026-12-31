@@ -192,6 +192,19 @@ jobs:
           # 2.2/1.7/1.3% масштабируется на 0.6 → 1.32/1.02/0.78%. Убрать
           # строку (или "1") = вернуть полный размер.
           ZEUS_RISK_SCALE: "0.6"
+          # Z AI 31.12 (exit autopsy 16-31.12, 52 momentum_pulse trades: gross
+          # +68 USDT, fees -2176 USDT, net -2202):
+          # (1) repeat entry on the same symbol|side within 12h: 4/11 PF 0.17
+          #     (-4159 USDT) vs first entries 18/41 PF 1.09 — the 1h breakout
+          #     re-fires on consecutive bars after the exit (WLD 5x/3h).
+          #     -> ZEUS_REENTRY_COOLDOWN_H=12 (= PULSE_BREAKOUT_BARS memory).
+          # (2) same-side FOLLOWER entry on another symbol within 60 min:
+          #     5/15 PF 0.55 (-3772 USDT) vs cluster leaders 17/37 PF 1.09 —
+          #     one market-wide move was stacked as several correlated bets.
+          #     -> ZEUS_SAME_SIDE_GAP_MIN=60 (state: models/zeus_side_gap.json).
+          # Both are entry gates only (exits/stops untouched); "0" = off.
+          ZEUS_REENTRY_COOLDOWN_H: "12"
+          ZEUS_SAME_SIDE_GAP_MIN: "60"
           ENVIRONMENT: live
           BINGX_API_KEY: ${{ secrets.BINGX_API_KEY }}
           BINGX_API_SECRET: ${{ secrets.BINGX_API_SECRET }}
@@ -217,7 +230,7 @@ jobs:
           git config user.name "astra-bot" || true
           git config user.email "bot@users.noreply.github.com" || true
           SAVE_LIST="models/zeus_live_commands.json models/zeus_live_tg_offset.json
-            models/zeus_live_income_tape_seen.json models/zeus_live_menu_pushed.json models/zeus_live_tg_http_warn.json models/zeus_live_v2_warn.json models/zeus_kill_epoch.json models/zeus_pf_window_reset.json models/zeus_week_loss_reset.json models/zeus_protect_bare_ticks.json models/zeus_tp_heal_state.json models/zeus_pos_missing_warn.json models/zeus_ghost_position_warn.json models/zeus_be_pending.json models/zeus_live_entries.jsonl models/zeus_live_positions.json models/zeus_live_equity.json models/zeus_live_trades.jsonl models/zeus_heat_state.json models/zeus_live_tg_flags.json models/zeus_live_journal.jsonl models/zone_trade_filter.jsonl models/zeus_arm_pending.jsonl models/zeus_arm_margin_fails.json models/zeus_lev_caps.json models/zeus_live_cooldown.json models/kill_switch_state.json models/zeus_live_blocked.json models/zeus_vol_cooldowns.json models/zeus_vol_cooldown_events.jsonl models/zeus_live_digest.json models/zeus_live_stop_log.jsonl models/zeus_live_tg_pending.json models/zeus_funding_tg_state.json models/zeus_funding_day.json models/zone_shadow_approach.json models/tu_signal_journal.jsonl models/tu_signal_state.json models/tu_signal_poll_status.json models/tu_signal_latest.json models/archive"
+            models/zeus_live_income_tape_seen.json models/zeus_live_menu_pushed.json models/zeus_live_tg_http_warn.json models/zeus_live_v2_warn.json models/zeus_kill_epoch.json models/zeus_pf_window_reset.json models/zeus_week_loss_reset.json models/zeus_protect_bare_ticks.json models/zeus_tp_heal_state.json models/zeus_pos_missing_warn.json models/zeus_ghost_position_warn.json models/zeus_be_pending.json models/zeus_live_entries.jsonl models/zeus_live_positions.json models/zeus_live_equity.json models/zeus_live_trades.jsonl models/zeus_heat_state.json models/zeus_live_tg_flags.json models/zeus_live_journal.jsonl models/zone_trade_filter.jsonl models/zeus_arm_pending.jsonl models/zeus_arm_margin_fails.json models/zeus_lev_caps.json models/zeus_live_cooldown.json models/kill_switch_state.json models/zeus_live_blocked.json models/zeus_vol_cooldowns.json models/zeus_side_gap.json models/zeus_vol_cooldown_events.jsonl models/zeus_live_digest.json models/zeus_live_stop_log.jsonl models/zeus_live_tg_pending.json models/zeus_funding_tg_state.json models/zeus_funding_day.json models/zone_shadow_approach.json models/tu_signal_journal.jsonl models/tu_signal_state.json models/tu_signal_poll_status.json models/tu_signal_latest.json models/archive"
           stage_save() {
             for F in $SAVE_LIST; do
               if [ -e "$F" ]; then
