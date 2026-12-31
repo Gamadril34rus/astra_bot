@@ -243,3 +243,19 @@ def test_listing_scan_selection() -> None:
     assert res["rejected"]["wide_spread"] == 1 and res["rejected"]["not_trading"] == 1
     assert res["rejected"]["base_or_blocked"] == 2
     assert all(r["symbol"].endswith("-USDT") for r in res["new"] + res["candidates"])
+
+
+def test_listing_scan_base_symbols_without_package_import() -> None:
+    """The daily job has no project deps: FEED_SYMBOLS must be readable from source."""
+    import ast
+    from pathlib import Path as _P
+
+    src = (_P(__file__).resolve().parent.parent / "astra_bot" / "decision" / "live_arm_feed.py").read_text(encoding="utf-8")
+    values = [ast.literal_eval(n.value) for n in ast.parse(src).body
+              if isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "FEED_SYMBOLS" for t in n.targets)]
+    assert values and "BTC-USDT" in set(values[0]) and len(values[0]) >= 20
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("zls2", _P(__file__).resolve().parent.parent / "scripts" / "zai_listing_scan.py")
+    zls = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(zls)
+    assert zls._base_symbols_ast() == set(values[0])

@@ -133,6 +133,30 @@ def select_listings(
     return {"new": new, "candidates": candidates, "rejected": rejected}
 
 
+def _base_symbols_ast() -> set[str]:
+    """FEED_SYMBOLS parsed from source with ast — the daily job has no project
+    dependencies installed, so importing astra_bot.decision (heavy __init__)
+    is not an option there."""
+    import ast
+
+    src = (REPO / "astra_bot" / "decision" / "live_arm_feed.py").read_text(encoding="utf-8")
+    for node in ast.parse(src).body:
+        if isinstance(node, ast.Assign) and any(
+            isinstance(tgt, ast.Name) and tgt.id == "FEED_SYMBOLS" for tgt in node.targets
+        ):
+            return {str(s) for s in ast.literal_eval(node.value)}
+    return set()
+
+
+def _base_symbols() -> set[str]:
+    try:
+        from astra_bot.decision.live_arm_feed import FEED_SYMBOLS
+
+        return set(FEED_SYMBOLS)
+    except Exception:
+        return _base_symbols_ast()
+
+
 def _get_json(url: str) -> Any:
     req = urllib.request.Request(url, headers={"User-Agent": "astra-zai-listing"})
     with urllib.request.urlopen(req, timeout=25) as r:
@@ -147,12 +171,9 @@ def main() -> int:
     p = params()
     now_ms = time.time() * 1000
     try:
-        from astra_bot.decision.live_arm_feed import FEED_SYMBOLS
-        from astra_bot.decision.symbol_profiles import load_profiles
-
-        base = set(FEED_SYMBOLS)
+        base = _base_symbols()
     except Exception as exc:
-        print(f"listing scan: import failed ({type(exc).__name__}) — profiles untouched")
+        print(f"listing scan: feed symbols unavailable ({type(exc).__name__}) — profiles untouched")
         return 0
     try:
         contracts = _get_json(CONTRACTS_URL).get("data") or []
@@ -161,8 +182,11 @@ def main() -> int:
         print(f"listing scan: BingX public API unavailable ({type(exc).__name__}) — profiles untouched")
         return 0
 
-    raw = load_profiles(PROFILES)
-    symbols: dict[str, dict] = dict(raw.get("symbols") or {})
+    try:
+        raw = json.loads(PROFILES.read_text(encoding="utf-8")) if PROFILES.exists() else {}
+    except Exception:
+        raw = {}
+    symbols: dict[str, dict] = dict(raw.get("symbols") or {}) if isinstance(raw, dict) else {}
     now = time.time()
     blocked = {s.upper(): str(r.get("reason") or "") for s, r in symbols.items()
                if isinstance(r, dict) and str(r.get("profile")) == "blocked"}

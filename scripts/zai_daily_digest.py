@@ -185,13 +185,17 @@ def _profiles_section(now: float) -> dict:
     except Exception:
         pass
     try:
-        import sys as _sys
-        _sys.path.insert(0, str(REPO))
-        from astra_bot.decision.symbol_profiles import auto_block_candidates
+        # by file path: symbol_profiles.py is stdlib-only, while importing the
+        # astra_bot.decision package pulls heavy deps that the daily job lacks
+        import importlib.util
 
-        out["auto_candidates"] = auto_block_candidates(now=now, trades_path=MODELS / "zeus_live_trades.jsonl")[:8]
-    except Exception:
-        pass
+        spec = importlib.util.spec_from_file_location(
+            "astra_symbol_profiles", REPO / "astra_bot" / "decision" / "symbol_profiles.py")
+        sp = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(sp)
+        out["auto_candidates"] = sp.auto_block_candidates(now=now, trades_path=MODELS / "zeus_live_trades.jsonl")[:8]
+    except Exception as exc:
+        out["auto_candidates_error"] = type(exc).__name__
     scan = _json(MODELS / "zai_listing_scan.json")
     if scan:
         out["listings"] = {
