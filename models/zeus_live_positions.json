@@ -17,7 +17,7 @@
       "tp_parity_v1": true,
       "be_earned": true,
       "tp_frac": "0.3",
-      "peak_high": "986.5",
+      "peak_high": "990.11",
       "peak_low": "927.81",
       "current_regime": "STRONG_BULL_TREND",
       "tp1": "983.59714799766584",
@@ -44,7 +44,7 @@
       "be_earned": true,
       "tp_frac": "0.3",
       "peak_high": "0.0747",
-      "current_regime": "WEAK_BULL_TREND",
+      "current_regime": "HIGH_VOLATILITY",
       "tp1": "0.068024993566423712",
       "runner_tp_healed_v1": true,
       "initial_stop_v1": true,
@@ -77,7 +77,26 @@
       "peak_high": "2.580",
       "be_earned": true,
       "current_regime": "RANGE"
+    },
+    "BTC-USDT|long": {
+      "symbol": "BTC-USDT",
+      "side": "long",
+      "qty": "0.92323362",
+      "stop": "49137.529934510334",
+      "tp": "51123.8440785875992",
+      "entry": "49961.0",
+      "leverage": 42,
+      "pending_verify": false,
+      "signal_id": "momentum_pulse|BTC-USDT|long|1798671600000",
+      "ts": 1798675411.3399646,
+      "be_moved": false,
+      "initial_stop": "49137.529934510334",
+      "tp_frac": "0.3",
+      "opened_at_ms": 1798675411339,
+      "plan_qty": "0.92323362",
+      "qty_ratio": 1.0,
+      "tp1": "51123.8440785875992"
     }
   },
-  "ts": 1798674766.4979112
+  "ts": 1798675411.3400085
 }
