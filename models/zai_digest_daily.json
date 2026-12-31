@@ -1,8 +1,8 @@
 {
- "generated_at": "2026-12-31T08:45+03:00",
+ "generated_at": "2026-12-31T10:05+03:00",
  "equity": {
-  "equity": 65306.2561,
-  "ts": 1798695738.903073
+  "equity": 64737.2174,
+  "ts": 1798700580.686959
  },
  "perf": {
   "24h": {
@@ -241,7 +241,7 @@
    "leverage": 19,
    "mfe_r": null,
    "stop_lock_r": 0.02,
-   "age_h": 9.7
+   "age_h": 11.0
   },
   {
    "key": "BTC-USDT|long",
@@ -255,7 +255,7 @@
    "leverage": 39,
    "mfe_r": null,
    "stop_lock_r": -1.0,
-   "age_h": 4.5
+   "age_h": 5.9
   },
   {
    "key": "BNB-USDT|long",
@@ -269,7 +269,7 @@
    "leverage": 44,
    "mfe_r": null,
    "stop_lock_r": -1.0,
-   "age_h": 1.7
+   "age_h": 3.0
   },
   {
    "key": "ZEC-USDT|long",
@@ -283,7 +283,7 @@
    "leverage": 18,
    "mfe_r": null,
    "stop_lock_r": -1.0,
-   "age_h": 0.7
+   "age_h": 2.0
   }
  ],
  "gates_24h": {
@@ -291,7 +291,7 @@
   "cooldown_set": {
    "STOP_OUT_COOLDOWN": 1
   },
-  "entries": 10,
+  "entries": 8,
   "rejects": {}
  },
  "files_top": [
@@ -301,7 +301,7 @@
   },
   {
    "name": "zeus_live_journal.jsonl",
-   "mb": 28.37
+   "mb": 28.53
   },
   {
    "name": "research_observations_2021-08_4h.jsonl",
@@ -338,9 +338,9 @@
  ],
  "actions": {
   "runs_20": 20,
-  "live_ticks": 1,
-  "live_ok": 1,
-  "last_run": "2026-12-31T05:44:56Z",
+  "live_ticks": 8,
+  "live_ok": 8,
+  "last_run": "2026-12-31T07:05:30Z",
   "last_conclusion": null,
   "last_workflow": "astra-daily-health"
  },
@@ -348,6 +348,13 @@
  "problems": [
   "7д PF 0.816 < 0.9 на n=21 — преимущество не воспроизводится"
  ],
+ "symbol_profiles": {
+  "blocked": [],
+  "trail_only": [],
+  "universe_extras": [],
+  "auto_candidates": [],
+  "listings": {}
+ },
  "thresholds": {
   "pf_alert_7d": 0.9,
   "pf_alert_min_n": 10
