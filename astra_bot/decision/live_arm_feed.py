@@ -71,6 +71,21 @@ FEED_SYMBOLS = (
 # momentum_pulse thresholds (see astra_bot/strategies/momentum_pulse.py).
 
 
+def feed_symbols() -> tuple[str, ...]:
+    """Z AI 31.12: live scan universe = FEED_SYMBOLS + recent-listing extras
+    from models/zeus_symbol_profiles.json, minus blocked symbols. Fail-safe to
+    the static tuple when the profile store is unreadable."""
+    try:
+        from astra_bot.decision.symbol_profiles import is_blocked, universe_extras
+
+        now = time.time()
+        base = [s for s in FEED_SYMBOLS if not is_blocked(s, now=now)[0]]
+        extras = [s for s in universe_extras(now=now) if s not in FEED_SYMBOLS]
+        return tuple(base + extras)
+    except Exception:
+        return FEED_SYMBOLS
+
+
 def make_signal_id(symbol: str, side: str, bar_ts: int, strategy: str = STRATEGY_NAME) -> str:
     return f"{strategy}|{symbol}|{side.lower()}|{int(bar_ts)}"
 

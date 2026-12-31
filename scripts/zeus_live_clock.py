@@ -339,6 +339,8 @@ async def apply_tp_parity_v1(broker, send_tg=None) -> dict:
         return {**out, "error": type(exc).__name__}
     by_leg = _positions_by_hedge_leg(positions)
     for key, plan in list(plans.items()):
+        if _trail_only_plan(plan):
+            continue
         if not isinstance(plan, dict):
             continue
         if plan.get(_TP_PARITY_DONE):
@@ -602,6 +604,8 @@ async def repair_early_tp_after_parity(broker, send_tg=None) -> dict:
         return mark >= new_tp  # long: need TP > mark
 
     for key, plan in list(plans.items()):
+        if _trail_only_plan(plan):
+            continue
         if not isinstance(plan, dict):
             continue
         if plan.get("early_tp_repair_v1") or plan.get("early_tp1"):
@@ -958,6 +962,8 @@ async def heal_ratchet_and_runner_tp(broker, send_tg=None) -> dict:
 
     now = time.time()
     for key, plan in list(plans.items()):
+        if _trail_only_plan(plan):
+            continue
         if not isinstance(plan, dict):
             continue
         sym = plan.get("symbol") or key.split("|")[0]
@@ -1248,6 +1254,8 @@ async def scale_out_early_if_due(broker, send_tg=None) -> dict:
         return None
 
     for key, plan in list(plans.items()):
+        if _trail_only_plan(plan):
+            continue
         if not isinstance(plan, dict):
             continue
         if plan.get("early_scaled") or plan.get("early_tp1"):
@@ -2018,6 +2026,8 @@ async def heal_dead_tp_legs(broker, *, positions_path: Path | None = None) -> di
         st = {}
 
     for _key, plan in list(plans.items()):
+        if _trail_only_plan(plan):
+            continue
         sym = str(plan.get("symbol") or _key.split("|")[0] or "")
         side = _normalize_plan_side(plan.get("side") or (
             _key.rsplit("|", 1)[1] if "|" in _key else None
@@ -2745,6 +2755,19 @@ async def _reconcile_or_block_entries(broker) -> dict:
         return {"error": type(exc).__name__, "entries_blocked": True}
 
 
+def _trail_only_plan(plan: dict) -> bool:
+    """Z AI 31.12: trail-only symbols carry NO take-profit legs (owner: «на
+    новых не ставить тейк, а трейлить стоп»). Every TP heal / early scale-out
+    loop below leaves such plans alone; BE + ATR trail keep managing the stop."""
+    try:
+        from astra_bot.decision.symbol_profiles import is_trail_only
+
+        sym = str(plan.get("symbol") or "").strip()
+        return bool(sym) and is_trail_only(sym)
+    except Exception:
+        return False
+
+
 async def one_tick(*, dry: bool = False) -> int:
     """Run one VST tick and always release its HTTP resources."""
     _guard()
@@ -3151,13 +3174,13 @@ async def _one_tick_with_client(client, *, dry: bool = False) -> int:
     # Zone profile is observation-only: run even when entries are halted/disabled.
     if not dry:
         try:
-            from astra_bot.decision.live_arm_feed import FEED_SYMBOLS, scan_zone_shadow
-            await scan_zone_shadow(client, FEED_SYMBOLS)
+            from astra_bot.decision.live_arm_feed import feed_symbols, scan_zone_shadow
+            await scan_zone_shadow(client, feed_symbols())
         except Exception as _zone_exc:
             logger.warning("zone shadow scan failed: %s", type(_zone_exc).__name__)
 
     if (not dry) and broker.entries_allowed and arm_enabled():
-        from astra_bot.decision.live_arm_feed import FEED_SYMBOLS, produce_pending
+        from astra_bot.decision.live_arm_feed import FEED_SYMBOLS, feed_symbols, produce_pending
         from astra_bot.decision.live_arm_wiring import (
             ENTRIES_PATH,
             _seen_signal_ids,
@@ -3169,7 +3192,7 @@ async def _one_tick_with_client(client, *, dry: bool = False) -> int:
             seen = _seen_signal_ids(ENTRIES_PATH)
         except Exception:
             seen = set()
-        await produce_pending(client, FEED_SYMBOLS, seen_ids=seen)
+        await produce_pending(client, feed_symbols(), seen_ids=seen)
         channel_rows = load_pending_rows()
         rows = channel_rows
         try:

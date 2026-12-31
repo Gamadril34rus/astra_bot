@@ -39,6 +39,13 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python scripts/daily_health_check.py
+      - name: Listing scan (new BingX perps -> symbol profiles)
+        if: always()
+        continue-on-error: true
+        run: |
+          set +e
+          python3 scripts/zai_listing_scan.py | tee /tmp/zai_listing.txt
+          exit ${PIPESTATUS[0]}
       - name: Build Z AI digest
         if: always()
         id: digest
@@ -56,8 +63,9 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: >-
           python3 scripts/zai_commit_file.py
-          "daily: Z AI digest + health report (auto)"
+          "daily: Z AI digest + health report + listing scan (auto)"
           models/zai_digest_daily.json research_data/daily_health_report.json
+          models/zeus_symbol_profiles.json models/zai_listing_scan.json
       - name: Daily Telegram report (script part)
         if: always()
         env:
@@ -91,6 +99,10 @@ jobs:
           if digest_failed or not digest:
               lines.append("Digest недоступен — подробности в логе Actions astra-daily-health.")
           lines.append(digest)
+          listing = pathlib.Path("/tmp/zai_listing.txt")
+          if listing.exists():
+              lines.append("")
+              lines.append(listing.read_text(encoding="utf-8", errors="replace").strip())
           lines.append("")
           lines.append("Разбор и решения Z AI — следующим сообщением; память: docs/ZAI_STATE.md")
           text = "\n".join(lines)

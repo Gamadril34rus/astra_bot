@@ -165,6 +165,45 @@ def _actions_status() -> dict:
     }
 
 
+def _profiles_section(now: float) -> dict:
+    """Symbol profiles (blocklist, trail-only/universe extras), listing scan and
+    automatic loss-guard candidates (Z AI 31.12)."""
+    out: dict = {"blocked": [], "trail_only": [], "universe_extras": [], "auto_candidates": [], "listings": {}}
+    try:
+        raw = _json(MODELS / "zeus_symbol_profiles.json")
+        for sym, row in (raw.get("symbols") or {}).items():
+            if not isinstance(row, dict):
+                continue
+            prof = str(row.get("profile") or "")
+            until = row.get("until")
+            if prof == "blocked" and (until in (None, "", 0) or float(until) > now):
+                out["blocked"].append({"symbol": sym, "until": until, "reason": str(row.get("reason") or "")[:80]})
+            elif prof == "trail_only":
+                out["trail_only"].append({"symbol": sym, "age_d": row.get("age_d"), "risk_scale": row.get("risk_scale")})
+                if row.get("universe"):
+                    out["universe_extras"].append(sym)
+    except Exception:
+        pass
+    try:
+        import sys as _sys
+        _sys.path.insert(0, str(REPO))
+        from astra_bot.decision.symbol_profiles import auto_block_candidates
+
+        out["auto_candidates"] = auto_block_candidates(now=now, trades_path=MODELS / "zeus_live_trades.jsonl")[:8]
+    except Exception:
+        pass
+    scan = _json(MODELS / "zai_listing_scan.json")
+    if scan:
+        out["listings"] = {
+            "generated_at": scan.get("generated_at"),
+            "new_24h": [r.get("symbol") for r in (scan.get("new_24h") or [])][:8],
+            "candidates": len(scan.get("candidates") or []),
+            "active": scan.get("active_trail_only") or [],
+            "rejected": scan.get("rejected") or {},
+        }
+    return out
+
+
 def _file_sizes() -> list[dict]:
     out = []
     for p in MODELS.glob("*"):
@@ -224,6 +263,7 @@ def build() -> tuple[dict, str, list[str]]:
     gates = _gate_counters(now)
     files = _file_sizes()
     actions = _actions_status()
+    profiles = _profiles_section(now)
     journal_age_h = None
     jp = MODELS / "zeus_live_journal.jsonl"
     if jp.exists():
@@ -254,6 +294,7 @@ def build() -> tuple[dict, str, list[str]]:
         "equity": equity, "perf": perf, "pairs_7d": pairs, "sides_7d": sides,
         "positions": pos_list, "gates_24h": gates, "files_top": files,
         "actions": actions, "journal_age_h": journal_age_h, "problems": problems,
+        "symbol_profiles": profiles,
         "thresholds": {"pf_alert_7d": PF_ALERT, "pf_alert_min_n": PF_ALERT_MIN_N},
     }
 
@@ -281,6 +322,15 @@ def build() -> tuple[dict, str, list[str]]:
     lines.append(
         "Гейты входа 24ч: входов {e}; скипы {s}; cooldowns {c}".format(
             e=g["entries"], s=json.dumps(g["arm_skip"], ensure_ascii=False), c=json.dumps(g["cooldown_set"], ensure_ascii=False)))
+    bl = profiles["blocked"]
+    lines.append("4/5. Пары: исключены временно: " + ("; ".join(
+        f"{b['symbol']} (до {datetime.fromtimestamp(float(b['until']), MSK).strftime('%d.%m') if b['until'] else 'снятия'}, {b['reason'][:40]})" for b in bl) or "нет"))
+    ac = [c for c in profiles["auto_candidates"] if c.get("would_block")]
+    lines.append("   авто-кандидаты на исключение (14д, n≥6, ΣR≤−3): " + ("; ".join(
+        f"{c['symbol']} n={c['n']} ΣR={c['sum_r']}" for c in ac) or "нет"))
+    li = profiles["listings"]
+    lines.append(f"6. Новые листинги 24ч: {', '.join(li.get('new_24h') or []) or 'нет'}; кандидатов (14–45д, ликвидные): {li.get('candidates', '?')}; "
+                 f"в торговле без тейка: {', '.join(profiles['universe_extras']) or 'нет'}")
     lines.append("11. Файлы: " + "; ".join(f"{f['name']} {f['mb']}МБ" for f in files[:4]))
     lines.append(f"12. GitHub: последний запуск {actions.get('last_workflow')} → {actions.get('last_conclusion')}")
     lines.append("14. Риски: " + ("; ".join(problems) if problems else "автоматические пороги не сработали"))

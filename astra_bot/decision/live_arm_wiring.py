@@ -469,6 +469,7 @@ async def run_arm_entries(
         "filters": 0,
         "entries_per_tick_limit": 0,
         "same_side_gap": 0,
+        "symbol_blocked": 0,
         "day_loss_gate": 0,
         "plan_unreconciled": 0,
         "other": 0,
@@ -600,6 +601,33 @@ async def run_arm_entries(
                     continue
             except Exception as _sg_exc:
                 logger.debug("arm side-gap check: %s", type(_sg_exc).__name__)
+        # Z AI 31.12: symbol blocklist (time-boxed, Z AI / listing scan) +
+        # automatic loss guard (>= N closed trades in the window with
+        # sum(R) <= threshold → blocked for D days after the last exit).
+        try:
+            from astra_bot.decision.symbol_profiles import auto_loss_block as _alb
+            from astra_bot.decision.symbol_profiles import is_blocked as _is_blk
+
+            _blk, _why = _is_blk(row.get("symbol"))
+            if not _blk:
+                _blk, _why = _alb(str(row.get("symbol") or ""))
+            if _blk:
+                logger.info("arm: skip %s — symbol_blocked (%s)", row.get("symbol"), _why)
+                try:
+                    append_journal({
+                        "event": "arm_skip",
+                        "reason": "symbol_blocked",
+                        "symbol": row.get("symbol"),
+                        "side": row_side_l,
+                        "why": _why,
+                        "ts": time.time(),
+                    })
+                except Exception:
+                    pass
+                _skip("symbol_blocked")
+                continue
+        except Exception as _blk_exc:
+            logger.debug("arm symbol-block check: %s", type(_blk_exc).__name__)
         if not is_fresh(row, max_sec=fresh_max_sec):
             logger.info(
                 "arm: skip %s — stale retest age>%ss",
@@ -835,6 +863,14 @@ async def run_arm_entries(
                         risk_pct = (risk_pct * Decimal("0.5")).quantize(Decimal("0.0001"))
                 except Exception:
                     pass
+                try:
+                    from astra_bot.decision.symbol_profiles import risk_scale as _rscale
+
+                    _sym_scale = _rscale(cand.symbol)
+                    if _sym_scale != Decimal("1"):
+                        risk_pct = (risk_pct * _sym_scale).quantize(Decimal("0.0001"))
+                except Exception:
+                    pass
                 budget = await broker.risk_budget(risk_pct)
                 entry_budget = budget
                 prov_qty = size_qty(budget, cand.entry, cand.stop, cand.step_size)
@@ -984,6 +1020,36 @@ async def run_arm_entries(
                 )
                 _skip("other")
                 continue
+            # Z AI 31.12: trail-only profile → no TP1 leg (plan TP cleared), the
+            # runner TP below is skipped, TG card shows no target. Stop + BE +
+            # ATR trail stay exactly as for every other symbol.
+            _trail_only = False
+            _trail_risk_scale = Decimal("1")
+            try:
+                from astra_bot.decision.symbol_profiles import is_trail_only as _ito
+                from astra_bot.decision.symbol_profiles import risk_scale as _trs
+
+                _trail_only = bool(_ito(plan.symbol))
+                _trail_risk_scale = _trs(plan.symbol)
+            except Exception as _to_exc:
+                logger.debug("arm trail-only check: %s", type(_to_exc).__name__)
+            if _trail_only and getattr(plan, "take_profit_price", None) is not None:
+                try:
+                    plan.take_profit_price = None
+                except Exception:
+                    object.__setattr__(plan, "take_profit_price", None)
+                try:
+                    append_journal({
+                        "event": "trail_only_entry",
+                        "symbol": plan.symbol,
+                        "side": plan.side,
+                        "entry": str(cand.entry),
+                        "stop": str(plan.stop_price),
+                        "risk_scale": str(_trail_risk_scale),
+                        "ts": time.time(),
+                    })
+                except Exception:
+                    pass
             sid_pre = str(getattr(plan, "signal_id", None) or "") or None
             if not _plan_allows_new_entry(plan.symbol, sid_pre):
                 _skip("plan_unreconciled")
@@ -1119,14 +1185,18 @@ async def run_arm_entries(
             try:
                 from astra_bot.decision.runner_tp_v1 import place_runner_tp
 
-                await place_runner_tp(
-                    broker,
-                    symbol=plan.symbol,
-                    side=plan.side,
-                    entry=Decimal(str(fill_px if fill_px is not None else cand.entry)),
-                    initial_stop=getattr(plan, "initial_stop", None) or plan.stop_price,
-                    qty=fact_qty,
-                )
+                if _trail_only:
+                    # Z AI 31.12: trail-only profile rides the ATR trail only
+                    logger.info("arm: %s trail_only — runner TP skipped", plan.symbol)
+                else:
+                    await place_runner_tp(
+                        broker,
+                        symbol=plan.symbol,
+                        side=plan.side,
+                        entry=Decimal(str(fill_px if fill_px is not None else cand.entry)),
+                        initial_stop=getattr(plan, "initial_stop", None) or plan.stop_price,
+                        qty=fact_qty,
+                    )
             except Exception as _rt_exc:
                 logger.warning(
                     "arm: runner TP v1 %s failed: %s",
@@ -1341,7 +1411,7 @@ async def run_arm_entries(
             Decimal(str((res or {}).get("fact_qty") or plan.quantity)),
             cand.entry,
             cand.stop,
-            cand.take_profit,
+            None if _trail_only else cand.take_profit,
             vst=vst,
         )
         append_journal(
