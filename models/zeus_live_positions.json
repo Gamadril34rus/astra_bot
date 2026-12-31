@@ -48,34 +48,9 @@
       "initial_stop_v1": true,
       "tp_parity_v1": true,
       "early_tp1": true,
-      "peak_high": "2.592",
+      "peak_high": "2.601",
       "be_earned": true,
       "current_regime": "RANGE"
-    },
-    "BTC-USDT|long": {
-      "symbol": "BTC-USDT",
-      "side": "long",
-      "qty": "0.9232",
-      "stop": "50010.96100",
-      "tp": "51123.8440785875992",
-      "entry": "49961.0",
-      "leverage": 42,
-      "pending_verify": false,
-      "signal_id": "momentum_pulse|BTC-USDT|long|1798671600000",
-      "ts": 1798677748.9434385,
-      "be_moved": true,
-      "initial_stop": "49137.529934510334",
-      "opened_at_ms": 1798675411339,
-      "tp_parity_v1": true,
-      "be_earned": true,
-      "tp_frac": "0.3",
-      "peak_high": "50896.6",
-      "current_regime": "RANGE",
-      "tp1": "51123.8440785875992",
-      "runner_tp_healed_v1": true,
-      "initial_stop_v1": true,
-      "early_tp1": true,
-      "early_tp_repair_v1": true
     },
     "STRK-USDT|long": {
       "symbol": "STRK-USDT",
@@ -94,8 +69,34 @@
       "opened_at_ms": 1798678995571,
       "plan_qty": "147655.63359919",
       "qty_ratio": 1.0,
-      "tp1": "0.083839146720464988"
+      "tp1": "0.083839146720464988",
+      "runner_tp_healed_v1": true,
+      "initial_stop_v1": true,
+      "tp_parity_v1": true,
+      "early_tp1": true,
+      "peak_high": "0.07637",
+      "be_earned": true,
+      "current_regime": "HIGH_VOLATILITY"
+    },
+    "BTC-USDT|long": {
+      "symbol": "BTC-USDT",
+      "side": "long",
+      "qty": "0.84262367",
+      "stop": "50388.55340394226",
+      "tp": "52629.795915269288",
+      "entry": "51393.4",
+      "leverage": 39,
+      "pending_verify": false,
+      "signal_id": "momentum_pulse|BTC-USDT|long|1798675200000",
+      "ts": 1798679619.155984,
+      "be_moved": false,
+      "initial_stop": "50388.55340394226",
+      "tp_frac": "0.3",
+      "opened_at_ms": 1798679619155,
+      "plan_qty": "0.84262367",
+      "qty_ratio": 1.0,
+      "tp1": "52629.795915269288"
     }
   },
-  "ts": 1798678995.5716832
+  "ts": 1798679619.1560326
 }
