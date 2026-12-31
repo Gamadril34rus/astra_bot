@@ -36,7 +36,21 @@
   `zeus_channel_boundary` и `zeus_multi_top_breakdown` **выведены** из live-пути
   16.12.2026 (их история в журнале до 15.12 — не смешивать с текущей стратегией).
 - Универсум: `FEED_SYMBOLS` в `astra_bot/decision/live_arm_feed.py` — 20 самых
-  ликвидных USDT-M perpetuals.
+  ликвидных USDT-M perpetuals; с 31.12 `feed_symbols()` = база + «недавние
+  листинги» из `models/zeus_symbol_profiles.json` (universe=true) минус
+  заблокированные.
+- Профили символов (`astra_bot/decision/symbol_profiles.py`, файл
+  `models/zeus_symbol_profiles.json`, пишет только daily-скан/Z AI, тик читает):
+  `blocked` (временно без входов, `until`), `trail_only` (без TP1 и runner TP —
+  только BE + ATR-trail; все 5 «лечений TP» в zeus_live_clock пропускают план),
+  `universe=true`, `risk_scale` ≤ 1. Авто-guard убыточных: ≥ 6 закрытых сделок за
+  14 дней с ΣR ≤ −3 → блок на 7 дней после последнего выхода (env
+  `ZEUS_SYMBOL_AUTOBLOCK_*`, 0 = выкл). Гейт `symbol_blocked` в `run_arm_entries`.
+- Листинги: `scripts/zai_listing_scan.py` (daily, публичные endpoint'ы BingX:
+  `launchTime`, объём, спред): новые за 24 ч — только информация (стратегии нужно
+  ≥ 60 закрытых 4h-баров ≈ 14 дней); 14–45 дней с объёмом ≥ $8M и спредом ≤ 0.3%
+  — до 2 самых ликвидных получают trail_only + universe + риск ×0.5; после 45
+  дней — обычный профиль.
 - Путь ордера: `produce_pending` (candidates → `models/zeus_arm_pending.jsonl`)
   → `live_arm_wiring.run_arm_entries` (гейты: fresh, conf ≥ 0.55, стоп ≥ 1%,
   HTF-bias, символ уже открыт, `max_entries`=`ZEUS_MAX_ENTRIES_PER_TICK`=1,
@@ -71,6 +85,8 @@
 | `models/zeus_vol_cooldowns.json` + `zeus_vol_cooldown_events.jsonl` | cooldown'ы symbol\|side (STOP_OUT 4h, EXIT_COOLDOWN 12h, VOL_EXPANSION 30m) |
 | `models/zeus_side_gap.json` | время последнего входа по каждой стороне (гейт 60 мин) |
 | `models/zeus_live_entries.jsonl` | все попытки входа, включая отказы биржи (`error_msg`) |
+| `models/zeus_symbol_profiles.json` | профили символов: blocked / trail_only / universe / risk_scale |
+| `models/zai_listing_scan.json` | итог ежедневного скана листингов BingX |
 | `models/zai_digest_daily.json` | ежедневный digest для Z AI (05:00 МСК) |
 | `docs/ZAI_STATE.md` | память Z AI: решения, backlog, расписание, учёт запусков |
 
