@@ -119,7 +119,8 @@ def _load_trades() -> list[dict]:
 
 def _gate_counters(now: float) -> dict:
     """Entry-gate activity of the last 24h from the journal tail + cooldown events."""
-    out: dict = {"arm_skip": {}, "cooldown_set": {}, "entries": 0, "rejects": {}}
+    out: dict = {"arm_skip": {}, "cooldown_set": {}, "entries": 0, "rejects": {},
+                 "chanmax_shadow": {}}
     for r in _jsonl(MODELS / "zeus_live_journal.jsonl", tail_bytes=6_000_000):
         if now - float(r.get("ts") or 0) > 86400:
             continue
@@ -128,6 +129,9 @@ def _gate_counters(now: float) -> dict:
             out["arm_skip"][r.get("reason")] = out["arm_skip"].get(r.get("reason"), 0) + 1
         elif ev == "entry" and r.get("symbol"):
             out["entries"] += 1
+        elif ev == "chanmax_shadow":
+            k = str(r.get("symbol") or "?")
+            out["chanmax_shadow"][k] = out["chanmax_shadow"].get(k, 0) + 1
     for r in _jsonl(MODELS / "zeus_vol_cooldown_events.jsonl"):
         if now - float(r.get("ts") or 0) > 86400:
             continue
