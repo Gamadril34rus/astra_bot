@@ -7,7 +7,7 @@
       "stop": "2.6326300",
       "tp": "2.73929535730673112",
       "entry": "2.630",
-      "leverage": 5,
+      "leverage": 24,
       "pending_verify": false,
       "signal_id": "momentum_pulse|NEAR-USDT|long|1798794000000",
       "ts": 1798806141.2011366,
@@ -17,10 +17,13 @@
       "tp_parity_v1": true,
       "be_earned": true,
       "tp_frac": "0.3",
-      "peak_high": "2.697",
+      "peak_high": "2.720",
       "current_regime": "RANGE",
       "tp1": "2.73929535730673112",
-      "runner_tp_healed_v1": true
+      "runner_tp_healed_v1": true,
+      "initial_stop_v1": true,
+      "early_tp1": true,
+      "early_tp_repair_v1": true
     },
     "HYPE-USDT|long": {
       "symbol": "HYPE-USDT",
@@ -44,7 +47,7 @@
       "initial_stop_v1": true,
       "tp_parity_v1": true,
       "early_tp1": true,
-      "peak_high": "71.954",
+      "peak_high": "71.990",
       "be_earned": true,
       "current_regime": "WEAK_BULL_TREND"
     },
@@ -65,8 +68,15 @@
       "opened_at_ms": 1798806196757,
       "plan_qty": "240727.47501647",
       "qty_ratio": 1.0,
-      "tp1": "0.133561368154725232"
+      "tp1": "0.133561368154725232",
+      "runner_tp_healed_v1": true,
+      "initial_stop_v1": true,
+      "tp_parity_v1": true,
+      "early_tp1": true,
+      "peak_high": "0.12916",
+      "be_earned": true,
+      "current_regime": "RANGE"
     }
   },
-  "ts": 1798806196.757972
+  "ts": 1798806779.8200655
 }
