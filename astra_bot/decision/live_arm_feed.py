@@ -581,6 +581,19 @@ async def scan_symbol(
     except Exception as exc:
         logger.warning("arm feed: %s row map failed: %s", symbol, type(exc).__name__)
         return None
+    # Z AI 02.01: CHANMAX projection — height of the 96-bar regression
+    # channel (2 x H90 of residuals) in % of entry, on CLOSED 1h bars (same
+    # math as the 2.6y backtest). Consumed by the wiring shadow gate.
+    try:
+        from astra_bot.decision.chanmax_shadow import channel_proj_pct
+
+        _closes_1h = [_candle_value(c, "close") for c in closed_1h]
+        _ref = float(row.get("entry") or 0)
+        _proj = channel_proj_pct(_closes_1h, _ref) if _ref > 0 else None
+        if _proj is not None:
+            row["chan_proj"] = round(_proj, 6)
+    except Exception as exc:
+        logger.debug("arm feed: %s chanmax proj failed: %s", symbol, type(exc).__name__)
     if zone_ctx is not None:
         row["zone_shadow"] = zone_ctx
     cached_zone = _ZONE_CACHE.get(symbol)
