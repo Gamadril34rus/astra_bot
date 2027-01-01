@@ -1,64 +1,78 @@
 {
- "generated_at": "2026-12-31T10:12+03:00",
+ "generated_at": "2027-01-01T05:12+03:00",
  "equity": {
-  "equity": 64737.2174,
-  "ts": 1798700580.686959
+  "equity": 61879.6841,
+  "ts": 1798768987.9045396
  },
  "perf": {
   "24h": {
    "n": 6,
-   "net": 3082.17,
-   "gross": 3241.94,
-   "fees": -154.05,
-   "funding": -5.72,
-   "pf": 3.636,
-   "wr": 0.5,
-   "avg_r": 0.699,
-   "avg_win_r": 1.837,
-   "avg_loss_r": -0.439,
-   "max_dd": -860.49
+   "net": -1640.54,
+   "gross": -1458.53,
+   "fees": -160.21,
+   "funding": -21.8,
+   "pf": 0.509,
+   "wr": 0.333,
+   "avg_r": -0.247,
+   "avg_win_r": 1.07,
+   "avg_loss_r": -0.905,
+   "max_dd": -2935.82
   },
   "7d": {
-   "n": 21,
-   "net": -2040.63,
-   "gross": -1150.47,
-   "fees": -844.5,
-   "funding": -45.66,
-   "pf": 0.816,
-   "wr": 0.381,
-   "avg_r": -0.029,
-   "avg_win_r": 1.399,
-   "avg_loss_r": -0.907,
-   "max_dd": -8500.9
+   "n": 18,
+   "net": -5430.78,
+   "gross": -4708.77,
+   "fees": -680.46,
+   "funding": -41.55,
+   "pf": 0.534,
+   "wr": 0.278,
+   "avg_r": -0.292,
+   "avg_win_r": 1.508,
+   "avg_loss_r": -0.984,
+   "max_dd": -8155.56
   },
   "30d": {
-   "n": 215,
-   "net": -15522.67,
-   "gross": -8672.05,
-   "fees": -6764.31,
-   "funding": -86.31,
-   "pf": 0.719,
-   "wr": 0.414,
-   "avg_r": -0.033,
-   "avg_win_r": 0.673,
-   "avg_loss_r": -0.532,
-   "max_dd": -20153.0
+   "n": 214,
+   "net": -18194.02,
+   "gross": -11372.24,
+   "fees": -6719.43,
+   "funding": -102.35,
+   "pf": 0.683,
+   "wr": 0.411,
+   "avg_r": -0.049,
+   "avg_win_r": 0.667,
+   "avg_loss_r": -0.549,
+   "max_dd": -19200.86
   },
   "pulse_live": {
-   "n": 52,
-   "net": -2202.16,
-   "gross": 67.99,
-   "fees": -2176.3,
-   "funding": -93.85,
-   "pf": 0.917,
-   "wr": 0.423,
-   "avg_r": 0.008,
-   "avg_win_r": 1.093,
-   "avg_loss_r": -0.788,
+   "n": 56,
+   "net": -5137.98,
+   "gross": -2721.76,
+   "fees": -2304.92,
+   "funding": -111.3,
+   "pf": 0.827,
+   "wr": 0.411,
+   "avg_r": -0.049,
+   "avg_win_r": 1.06,
+   "avg_loss_r": -0.822,
    "max_dd": -12791.06
   }
  },
  "pairs_7d": [
+  {
+   "symbol": "BNB-USDT",
+   "n": 3,
+   "net": -2943.93,
+   "gross": -2783.12,
+   "fees": -148.68,
+   "funding": -12.13,
+   "pf": 0.0,
+   "wr": 0.0,
+   "avg_r": -1.257,
+   "avg_win_r": null,
+   "avg_loss_r": -1.257,
+   "max_dd": -2943.93
+  },
   {
    "symbol": "SUI-USDT",
    "n": 1,
@@ -72,6 +86,20 @@
    "avg_win_r": null,
    "avg_loss_r": -1.256,
    "max_dd": -1425.08
+  },
+  {
+   "symbol": "BTC-USDT",
+   "n": 4,
+   "net": -1320.83,
+   "gross": -1127.55,
+   "fees": -188.96,
+   "funding": -4.32,
+   "pf": 0.511,
+   "wr": 0.25,
+   "avg_r": -0.265,
+   "avg_win_r": 1.942,
+   "avg_loss_r": -1.001,
+   "max_dd": -1760.69
   },
   {
    "symbol": "AVAX-USDT",
@@ -88,20 +116,6 @@
    "max_dd": -1234.74
   },
   {
-   "symbol": "SOL-USDT",
-   "n": 1,
-   "net": -1096.38,
-   "gross": -1041.89,
-   "fees": -49.5,
-   "funding": -4.98,
-   "pf": 0.0,
-   "wr": 0.0,
-   "avg_r": -1.057,
-   "avg_win_r": null,
-   "avg_loss_r": -1.057,
-   "max_dd": -1096.38
-  },
-  {
    "symbol": "XRP-USDT",
    "n": 1,
    "net": -860.49,
@@ -116,46 +130,32 @@
    "max_dd": -860.49
   },
   {
-   "symbol": "BNB-USDT",
-   "n": 3,
-   "net": -589.41,
-   "gross": -429.51,
-   "fees": -149.88,
-   "funding": -10.02,
-   "pf": 0.66,
-   "wr": 0.333,
-   "avg_r": -0.214,
-   "avg_win_r": 1.776,
-   "avg_loss_r": -1.209,
-   "max_dd": -1734.35
-  },
-  {
-   "symbol": "BTC-USDT",
-   "n": 5,
-   "net": -192.37,
-   "gross": 63.96,
-   "fees": -246.36,
-   "funding": -9.98,
-   "pf": 0.935,
-   "wr": 0.4,
-   "avg_r": 0.095,
-   "avg_win_r": 1.845,
-   "avg_loss_r": -1.071,
-   "max_dd": -2947.53
-  },
-  {
-   "symbol": "WLD-USDT",
+   "symbol": "NEAR-USDT",
    "n": 1,
-   "net": 369.15,
-   "gross": 403.45,
-   "fees": -32.73,
-   "funding": -1.58,
+   "net": 253.34,
+   "gross": 276.5,
+   "fees": -18.64,
+   "funding": -4.52,
    "pf": null,
    "wr": 1.0,
-   "avg_r": 0.279,
-   "avg_win_r": 0.279,
+   "avg_r": 0.336,
+   "avg_win_r": 0.336,
    "avg_loss_r": null,
    "max_dd": 0.0
+  },
+  {
+   "symbol": "ZEC-USDT",
+   "n": 2,
+   "net": 412.26,
+   "gross": 456.37,
+   "fees": -38.28,
+   "funding": -5.84,
+   "pf": 1.398,
+   "wr": 0.5,
+   "avg_r": 0.346,
+   "avg_win_r": 1.804,
+   "avg_loss_r": -1.111,
+   "max_dd": -1036.96
   },
   {
    "symbol": "ETH-USDT",
@@ -184,35 +184,21 @@
    "avg_win_r": 1.766,
    "avg_loss_r": -0.151,
    "max_dd": -308.82
-  },
-  {
-   "symbol": "ZEC-USDT",
-   "n": 3,
-   "net": 1300.0,
-   "gross": 1384.48,
-   "fees": -80.12,
-   "funding": -4.36,
-   "pf": 4.641,
-   "wr": 0.667,
-   "avg_r": 0.597,
-   "avg_win_r": 0.995,
-   "avg_loss_r": -0.198,
-   "max_dd": -357.02
   }
  ],
  "sides_7d": {
   "long": {
-   "n": 20,
-   "net": -1180.14,
-   "gross": -340.34,
-   "fees": -794.14,
-   "funding": -45.66,
-   "pf": 0.885,
-   "wr": 0.4,
-   "avg_r": 0.021,
-   "avg_win_r": 1.399,
-   "avg_loss_r": -0.898,
-   "max_dd": -7640.4
+   "n": 17,
+   "net": -4570.29,
+   "gross": -3898.64,
+   "fees": -630.1,
+   "funding": -41.55,
+   "pf": 0.577,
+   "wr": 0.294,
+   "avg_r": -0.249,
+   "avg_win_r": 1.508,
+   "avg_loss_r": -0.982,
+   "max_dd": -7295.06
   },
   "short": {
    "n": 1,
@@ -228,70 +214,16 @@
    "max_dd": -860.49
   }
  },
- "positions": [
-  {
-   "key": "NEAR-USDT|long",
-   "symbol": "NEAR-USDT",
-   "side": "long",
-   "entry": "2.527",
-   "stop": "2.5295270",
-   "initial_stop": "2.407972733926214",
-   "be_moved": true,
-   "tp": "2.6566327192885432",
-   "leverage": 19,
-   "mfe_r": null,
-   "stop_lock_r": 0.02,
-   "age_h": 11.1
-  },
-  {
-   "key": "BTC-USDT|long",
-   "symbol": "BTC-USDT",
-   "side": "long",
-   "entry": "51393.4",
-   "stop": "50388.55340394226",
-   "initial_stop": "50388.55340394226",
-   "be_moved": false,
-   "tp": "52629.795915269288",
-   "leverage": 39,
-   "mfe_r": null,
-   "stop_lock_r": -1.0,
-   "age_h": 6.0
-  },
-  {
-   "key": "BNB-USDT|long",
-   "symbol": "BNB-USDT",
-   "side": "long",
-   "entry": "477.45",
-   "stop": "469.65907604976707",
-   "initial_stop": "469.65907604976707",
-   "be_moved": false,
-   "tp": "487.283108740279516",
-   "leverage": 44,
-   "mfe_r": null,
-   "stop_lock_r": -1.0,
-   "age_h": 3.2
-  },
-  {
-   "key": "ZEC-USDT|long",
-   "symbol": "ZEC-USDT",
-   "side": "long",
-   "entry": "1039.59",
-   "stop": "988.1381731430157",
-   "initial_stop": "988.1381731430157",
-   "be_moved": false,
-   "tp": "1096.66819222838116",
-   "leverage": 18,
-   "mfe_r": null,
-   "stop_lock_r": -1.0,
-   "age_h": 2.1
-  }
- ],
+ "positions": [],
  "gates_24h": {
-  "arm_skip": {},
-  "cooldown_set": {
-   "STOP_OUT_COOLDOWN": 1
+  "arm_skip": {
+   "side_cluster_full": 12
   },
-  "entries": 8,
+  "cooldown_set": {
+   "STOP_OUT_COOLDOWN": 3,
+   "EXIT_COOLDOWN": 4
+  },
+  "entries": 3,
   "rejects": {}
  },
  "files_top": [
@@ -301,7 +233,7 @@
   },
   {
    "name": "zeus_live_journal.jsonl",
-   "mb": 28.53
+   "mb": 30.47
   },
   {
    "name": "research_observations_2021-08_4h.jsonl",
@@ -333,27 +265,34 @@
   },
   {
    "name": "zeus_no_trade_observations.jsonl",
-   "mb": 10.6
+   "mb": 10.61
   }
  ],
  "actions": {
   "runs_20": 20,
-  "live_ticks": 7,
-  "live_ok": 6,
-  "last_run": "2026-12-31T07:12:13Z",
+  "live_ticks": 18,
+  "live_ok": 17,
+  "last_run": "2027-01-01T02:12:07Z",
   "last_conclusion": null,
   "last_workflow": "astra-daily-health"
  },
  "journal_age_h": 0.0,
  "problems": [
-  "live-clock: 1 неуспешных запусков из последних 7",
-  "7д PF 0.816 < 0.9 на n=21 — преимущество не воспроизводится"
+  "live-clock: 1 неуспешных запусков из последних 18",
+  "7д PF 0.534 < 0.9 на n=18 — преимущество не воспроизводится"
  ],
  "symbol_profiles": {
   "blocked": [],
   "trail_only": [],
   "universe_extras": [],
   "auto_candidates": [
+   {
+    "symbol": "BTC-USDT",
+    "n": 6,
+    "sum_r": -0.53,
+    "net": -1134.99,
+    "would_block": false
+   },
    {
     "symbol": "STRK-USDT",
     "n": 8,
@@ -370,15 +309,15 @@
    }
   ],
   "listings": {
-   "generated_at": "2026-12-31T07:12:37Z",
+   "generated_at": "2027-01-01T02:12:33Z",
    "new_24h": [],
    "candidates": 0,
    "active": [],
    "rejected": {
     "base_or_blocked": 20,
-    "illiquid": 22,
-    "not_trading": 64,
-    "too_young": 6
+    "illiquid": 21,
+    "not_trading": 51,
+    "too_young": 5
    }
   }
  },
