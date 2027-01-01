@@ -66,6 +66,15 @@
   структурный стоп D1; ratchet и VOL_EXPANSION выключены (`ZEUS_RATCHET_APPLY=0`,
   `ZEUS_VOL_EXP_MODE=off`). Все параметры — env в workflow, код хранит
   «безопасные» значения по умолчанию.
+- CHANMAX (Z AI 02.01, `astra_bot/decision/chanmax_shadow.py`): высота канала
+  2×H90(регрессия 96 закрытых 1h-баров)/цена против стопа. Аномально широкий
+  канал (> `ZEUS_CHANMAX_RATIO`=4×стопа) = всплеск волатильности, пробой
+  выдыхается (2.6y: худший квинтиль, −0.006R/сделку; пропуск → PF 1.28→1.32).
+  Режим `ZEUS_CHANMAX_MODE`: **shadow** (по умолчанию: только запись
+  `chanmax_shadow` в журнал, вход проходит), `live` (arm_skip reason=chanmax),
+  `off`. Feed (`live_arm_feed.scan_symbol`) прикладывает `chan_proj` к строке,
+  wiring (`run_arm_entries`) читает и логирует; digest считает попадания по
+  символам (`gates_24h.chanmax_shadow`). Модуль чистый, fail-open.
 - Защита счёта: day-loss gate 5% (UTC-день), kill-switch PF-окно
   (`ZEUS_KILL_PF_WINDOW=20`), `zeus_heat`, stop-out cooldown 4h, а с 31.12 —
   `ZEUS_REENTRY_COOLDOWN_H=12` (после любого закрытия) и
