@@ -43,8 +43,9 @@ def test_channel_proj_fail_open():
     assert channel_proj_pct([100.0] * 10, 100.0) is None  # too few bars
     assert channel_proj_pct(_linear_closes(), 0.0) is None
     assert channel_proj_pct(_linear_closes(), float("nan")) is None
-    assert channel_proj_pct([100.0, "x"] + _linear_closes(), 100.0) is None
-    assert channel_proj_pct([100.0, float("inf")] + _linear_closes(), 100.0) is None
+    # bad values INSIDE the last-96 window must fail open too
+    assert channel_proj_pct([100.0] * 95 + ["x"], 100.0) is None
+    assert channel_proj_pct([100.0] * 95 + [float("inf")], 100.0) is None
 
 
 def test_verdict_pass_below_threshold():
