@@ -225,8 +225,9 @@ klines). Результаты (2.6y × 8 пар, n=2213 + 59 живых вход
 
 ### D-2027-01-02-04 — CHANMAX развернут в SHADOW (решение владельца)
 Владелец 02.01: «сначала погонять в тени и посмотреть; при ежедневном аудите
-может и добавишь в торговлю». Развернуто (коммиты 8608f4b8, 2e035762,
-5f78ac56, 8caef60b, 34cbd8a0, d8675bd2):
+может и добавишь в торговлю». Развернуто (коммиты 8608f4b8, 2e035762→a909657b→520360f0 (тесты,
+фиксы assert + isort), 5f78ac56, 8caef60b, 34cbd8a0, d8675bd2; Quality
+gates зелёный на 520360f0; тик на новом коде success, Traceback 0):
 - `astra_bot/decision/chanmax_shadow.py` — чистый модуль: channel_proj_pct
   (2×H90 регрессии 96×1h closes / entry), chanmax_verdict (proj/stop >=
   ZEUS_CHANMAX_RATIO=4.0), режимы off/shadow/live, fail-open. Тесты 10/10.
