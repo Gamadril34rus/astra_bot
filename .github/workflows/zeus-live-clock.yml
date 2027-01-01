@@ -205,6 +205,13 @@ jobs:
           # Both are entry gates only (exits/stops untouched); "0" = off.
           ZEUS_REENTRY_COOLDOWN_H: "12"
           ZEUS_SAME_SIDE_GAP_MIN: "60"
+          # Z AI 02.01 (2.6y x 8 pairs + live 16.12-01.01): entries where the
+          # 96-bar channel is >4x the stop (volatility spike) are the worst
+          # quintile; skipping them: PF 1.28 -> 1.32, eq +527% -> +559%; live:
+          # would have cut LINK -1057 / NEAR -3.2..-4.6k December losers.
+          # shadow = journal only (entry proceeds); live = block; off = off.
+          ZEUS_CHANMAX_MODE: "shadow"
+          ZEUS_CHANMAX_RATIO: "4.0"
           ENVIRONMENT: live
           BINGX_API_KEY: ${{ secrets.BINGX_API_KEY }}
           BINGX_API_SECRET: ${{ secrets.BINGX_API_SECRET }}
