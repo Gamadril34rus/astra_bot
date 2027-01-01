@@ -6,10 +6,10 @@ import math
 import random
 
 from astra_bot.decision.chanmax_shadow import (
-    channel_proj_pct,
     chanmax_mode,
     chanmax_ratio,
     chanmax_verdict,
+    channel_proj_pct,
 )
 
 
