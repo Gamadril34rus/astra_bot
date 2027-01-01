@@ -472,6 +472,7 @@ async def run_arm_entries(
         "symbol_blocked": 0,
         "day_loss_gate": 0,
         "plan_unreconciled": 0,
+        "chanmax": 0,
         "other": 0,
     }
 
@@ -698,6 +699,58 @@ async def run_arm_entries(
                 pass
             _skip("stop_too_tight")
             continue
+        # Z AI 02.01: CHANMAX channel-width gate. An anomalously wide 96-bar
+        # channel vs the stop (proj > 4x stop) marks a volatility spike where
+        # the breakout exhausts: 2.6y x 8 pairs — that quintile is the only
+        # losing one (avg -0.006R, WR 37%); skipping it: PF 1.28 -> 1.32,
+        # eq +527% -> +559% (robust 3.4.5x, both sides, 7/8 pairs). Live
+        # 16.12-01.01: would have cut LINK -1057 / NEAR -3.2..-4.6k losers.
+        # shadow (default, owner 02.01): journal only, the entry proceeds;
+        # live: arm_skip reason=chanmax; off: disabled. Fail-open everywhere.
+        try:
+            from astra_bot.decision.chanmax_shadow import (
+                chanmax_mode as _cm_mode,
+                chanmax_verdict as _cm_verdict,
+            )
+
+            _cm_proj = row.get("chan_proj")
+            if _cm_proj is not None and _stop_pct > 0:
+                _cm_v = _cm_verdict(float(_cm_proj), _stop_pct)
+                if _cm_v is not None:
+                    if _cm_mode() == "live":
+                        logger.info(
+                            "arm: skip %s — chanmax ratio %.1f >= %.1f",
+                            cand.symbol, _cm_v["ratio"], _cm_v["threshold"],
+                        )
+                        try:
+                            append_journal({
+                                "event": "arm_skip",
+                                "reason": "chanmax",
+                                "symbol": cand.symbol,
+                                "side": cand.side,
+                                **_cm_v,
+                                "ts": time.time(),
+                            })
+                        except Exception:
+                            pass
+                        _skip("chanmax")
+                        continue
+                    try:
+                        append_journal({
+                            "event": "chanmax_shadow",
+                            "symbol": cand.symbol,
+                            "side": cand.side,
+                            **_cm_v,
+                            "ts": time.time(),
+                        })
+                    except Exception:
+                        pass
+                    logger.info(
+                        "arm: chanmax_shadow %s ratio %.1f (entry proceeds)",
+                        cand.symbol, _cm_v["ratio"],
+                    )
+        except Exception as _cm_exc:
+            logger.debug("arm chanmax check: %s", type(_cm_exc).__name__)
         # Owner 29.10 C: HTF bias must not fight side (channel already require_htf_bias;
         # arm-level guard for rows that carry htf_bias / bias field).
         _bias = str(row.get("htf_bias") or row.get("bias") or row.get("htf") or "").lower()
