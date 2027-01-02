@@ -22,10 +22,29 @@
       "initial_stop_v1": true,
       "tp_parity_v1": true,
       "early_tp1": true,
-      "peak_low": "0.0034231",
+      "peak_low": "0.0034170",
       "current_regime": "RANGE",
       "be_earned": true
+    },
+    "SUI-USDT|short": {
+      "symbol": "SUI-USDT",
+      "side": "short",
+      "qty": "56366.21971416",
+      "stop": "0.5353232351941545",
+      "tp": "0.50403211776701460",
+      "entry": "0.5212",
+      "leverage": 29,
+      "pending_verify": false,
+      "signal_id": "momentum_pulse|SUI-USDT|short|1798866000000",
+      "ts": 1798869804.148201,
+      "be_moved": false,
+      "initial_stop": "0.5353232351941545",
+      "tp_frac": "0.3",
+      "opened_at_ms": 1798869804148,
+      "plan_qty": "56366.21971416",
+      "qty_ratio": 1.0,
+      "tp1": "0.50403211776701460"
     }
   },
-  "ts": 1798869166.1588805
+  "ts": 1798869804.1482556
 }
