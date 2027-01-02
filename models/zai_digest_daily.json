@@ -1,378 +1,400 @@
 {
- "generated_at": "2027-01-02T11:45+03:00",
- "equity": {
-  "equity": 61135.4642,
-  "ts": 1798879348.9584587
- },
- "perf": {
-  "24h": {
-   "n": 4,
-   "net": -1367.65,
-   "gross": -1244.03,
-   "fees": -120.2,
-   "funding": -3.42,
-   "pf": 0.253,
-   "wr": 0.5,
-   "avg_r": -0.347,
-   "avg_win_r": 0.362,
-   "avg_loss_r": -1.056,
-   "max_dd": -1367.65
+  "generated_at": "2027-01-02T11:45+03:00",
+  "equity": {
+    "equity": 61135.4642,
+    "ts": 1798879348.9584587
   },
-  "7d": {
-   "n": 17,
-   "net": -3709.76,
-   "gross": -3120.89,
-   "fees": -551.88,
-   "funding": -37.0,
-   "pf": 0.572,
-   "wr": 0.353,
-   "avg_r": -0.203,
-   "avg_win_r": 1.095,
-   "avg_loss_r": -0.911,
-   "max_dd": -4303.47
+  "perf": {
+    "24h": {
+      "n": 4,
+      "net": -1367.65,
+      "gross": -1244.03,
+      "fees": -120.2,
+      "funding": -3.42,
+      "pf": 0.253,
+      "wr": 0.5,
+      "avg_r": -0.347,
+      "avg_win_r": 0.362,
+      "avg_loss_r": -1.056,
+      "max_dd": -1367.65
+    },
+    "7d": {
+      "n": 17,
+      "net": -3709.76,
+      "gross": -3120.89,
+      "fees": -551.88,
+      "funding": -37.0,
+      "pf": 0.572,
+      "wr": 0.353,
+      "avg_r": -0.203,
+      "avg_win_r": 1.095,
+      "avg_loss_r": -0.911,
+      "max_dd": -4303.47
+    },
+    "30d": {
+      "n": 195,
+      "net": -17962.82,
+      "gross": -11665.7,
+      "fees": -6189.33,
+      "funding": -107.79,
+      "pf": 0.674,
+      "wr": 0.405,
+      "avg_r": -0.051,
+      "avg_win_r": 0.69,
+      "avg_loss_r": -0.556,
+      "max_dd": -17975.83
+    },
+    "pulse_live": {
+      "n": 60,
+      "net": -6505.63,
+      "gross": -3965.79,
+      "fees": -2425.12,
+      "funding": -114.72,
+      "pf": 0.793,
+      "wr": 0.417,
+      "avg_r": -0.069,
+      "avg_win_r": 1.004,
+      "avg_loss_r": -0.835,
+      "max_dd": -13151.87
+    }
   },
-  "30d": {
-   "n": 195,
-   "net": -17962.82,
-   "gross": -11665.7,
-   "fees": -6189.33,
-   "funding": -107.79,
-   "pf": 0.674,
-   "wr": 0.405,
-   "avg_r": -0.051,
-   "avg_win_r": 0.69,
-   "avg_loss_r": -0.556,
-   "max_dd": -17975.83
-  },
-  "pulse_live": {
-   "n": 60,
-   "net": -6505.63,
-   "gross": -3965.79,
-   "fees": -2425.12,
-   "funding": -114.72,
-   "pf": 0.793,
-   "wr": 0.417,
-   "avg_r": -0.069,
-   "avg_win_r": 1.004,
-   "avg_loss_r": -0.835,
-   "max_dd": -13151.87
-  }
- },
- "pairs_7d": [
-  {
-   "symbol": "BNB-USDT",
-   "n": 2,
-   "net": -1869.52,
-   "gross": -1758.25,
-   "fees": -99.15,
-   "funding": -12.13,
-   "pf": 0.0,
-   "wr": 0.0,
-   "avg_r": -1.228,
-   "avg_win_r": null,
-   "avg_loss_r": -1.228,
-   "max_dd": -1869.52
-  },
-  {
-   "symbol": "ETH-USDT",
-   "n": 1,
-   "net": -1140.21,
-   "gross": -1085.23,
-   "fees": -49.57,
-   "funding": -5.41,
-   "pf": 0.0,
-   "wr": 0.0,
-   "avg_r": -1.035,
-   "avg_win_r": null,
-   "avg_loss_r": -1.035,
-   "max_dd": -1140.21
-  },
-  {
-   "symbol": "ENA-USDT",
-   "n": 1,
-   "net": -963.86,
-   "gross": -933.15,
-   "fees": -30.71,
-   "funding": 0.0,
-   "pf": 0.0,
-   "wr": 0.0,
-   "avg_r": -1.107,
-   "avg_win_r": null,
-   "avg_loss_r": -1.107,
-   "max_dd": -963.86
-  },
-  {
-   "symbol": "TAO-USDT",
-   "n": 1,
-   "net": -866.34,
-   "gross": -844.62,
-   "fees": -22.85,
-   "funding": 1.13,
-   "pf": 0.0,
-   "wr": 0.0,
-   "avg_r": -1.004,
-   "avg_win_r": null,
-   "avg_loss_r": -1.004,
-   "max_dd": -866.34
-  },
-  {
-   "symbol": "XRP-USDT",
-   "n": 1,
-   "net": -860.49,
-   "gross": -810.14,
-   "fees": -50.36,
-   "funding": 0.0,
-   "pf": 0.0,
-   "wr": 0.0,
-   "avg_r": -1.015,
-   "avg_win_r": null,
-   "avg_loss_r": -1.015,
-   "max_dd": -860.49
-  },
-  {
-   "symbol": "BTC-USDT",
-   "n": 3,
-   "net": -248.44,
-   "gross": -104.67,
-   "fees": -139.45,
-   "funding": -4.32,
-   "pf": 0.848,
-   "wr": 0.333,
-   "avg_r": -0.015,
-   "avg_win_r": 1.942,
-   "avg_loss_r": -0.994,
-   "max_dd": -942.62
-  },
-  {
-   "symbol": "HYPE-USDT",
-   "n": 1,
-   "net": 203.25,
-   "gross": 248.07,
-   "fees": -42.69,
-   "funding": -2.13,
-   "pf": null,
-   "wr": 1.0,
-   "avg_r": 0.344,
-   "avg_win_r": 0.344,
-   "avg_loss_r": null,
-   "max_dd": 0.0
-  },
-  {
-   "symbol": "ZEC-USDT",
-   "n": 2,
-   "net": 412.26,
-   "gross": 456.37,
-   "fees": -38.28,
-   "funding": -5.84,
-   "pf": 1.398,
-   "wr": 0.5,
-   "avg_r": 0.346,
-   "avg_win_r": 1.804,
-   "avg_loss_r": -1.111,
-   "max_dd": -1036.96
-  },
-  {
-   "symbol": "NEAR-USDT",
-   "n": 2,
-   "net": 512.64,
-   "gross": 562.18,
-   "fees": -42.59,
-   "funding": -6.94,
-   "pf": null,
-   "wr": 1.0,
-   "avg_r": 0.359,
-   "avg_win_r": 0.359,
-   "avg_loss_r": null,
-   "max_dd": 0.0
-  },
-  {
-   "symbol": "STRK-USDT",
-   "n": 3,
-   "net": 1110.96,
-   "gross": 1148.56,
-   "fees": -36.23,
-   "funding": -1.37,
-   "pf": 4.597,
-   "wr": 0.333,
-   "avg_r": 0.488,
-   "avg_win_r": 1.766,
-   "avg_loss_r": -0.151,
-   "max_dd": -308.82
-  }
- ],
- "sides_7d": {
-  "long": {
-   "n": 15,
-   "net": -1982.93,
-   "gross": -1466.13,
-   "fees": -478.67,
-   "funding": -38.13,
-   "pf": 0.715,
-   "wr": 0.4,
-   "avg_r": -0.095,
-   "avg_win_r": 1.095,
-   "avg_loss_r": -0.889,
-   "max_dd": -3899.68
-  },
-  "short": {
-   "n": 2,
-   "net": -1726.83,
-   "gross": -1654.76,
-   "fees": -73.21,
-   "funding": 1.13,
-   "pf": 0.0,
-   "wr": 0.0,
-   "avg_r": -1.009,
-   "avg_win_r": null,
-   "avg_loss_r": -1.009,
-   "max_dd": -1726.83
-  }
- },
- "positions": [
-  {
-   "key": "1000PEPE-USDT|short",
-   "symbol": "1000PEPE-USDT",
-   "side": "short",
-   "entry": "0.0034416",
-   "stop": "0.003614807461973198",
-   "initial_stop": "0.003614807461973198",
-   "be_moved": false,
-   "tp": "0.0032315510456321624",
-   "leverage": 16,
-   "mfe_r": null,
-   "stop_lock_r": -1.0,
-   "age_h": 7.7
-  },
-  {
-   "key": "SUI-USDT|short",
-   "symbol": "SUI-USDT",
-   "side": "short",
-   "entry": "0.5212",
-   "stop": "0.5353232351941545",
-   "initial_stop": "0.5353232351941545",
-   "be_moved": false,
-   "tp": "0.50403211776701460",
-   "leverage": 29,
-   "mfe_r": null,
-   "stop_lock_r": -1.0,
-   "age_h": 2.7
-  },
-  {
-   "key": "LINK-USDT|short",
-   "symbol": "LINK-USDT",
-   "side": "short",
-   "entry": "7.044",
-   "stop": "7.2023077000523115",
-   "initial_stop": "7.2023077000523115",
-   "be_moved": false,
-   "tp": "6.84743075993722620",
-   "leverage": 34,
-   "mfe_r": null,
-   "stop_lock_r": -1.0,
-   "age_h": 0.7
-  }
- ],
- "gates_24h": {
-  "arm_skip": {
-   "same_side_gap": 7
-  },
-  "cooldown_set": {
-   "STOP_OUT_COOLDOWN": 2,
-   "EXIT_COOLDOWN": 4
-  },
-  "entries": 7,
-  "rejects": {},
-  "chanmax_shadow": {}
- },
- "files_top": [
-  {
-   "name": "market_memory.json",
-   "mb": 39.18
-  },
-  {
-   "name": "zeus_live_journal.jsonl",
-   "mb": 33.27
-  },
-  {
-   "name": "research_observations_2021-08_4h.jsonl",
-   "mb": 20.0
-  },
-  {
-   "name": "zeus_wedge_1h_signals.jsonl",
-   "mb": 16.94
-  },
-  {
-   "name": "research_observations_2021-08_1h.jsonl",
-   "mb": 13.36
-  },
-  {
-   "name": "research_observations_2021-12_1h.jsonl",
-   "mb": 11.44
-  },
-  {
-   "name": "research_observations_2021-10_1h.jsonl",
-   "mb": 11.43
-  },
-  {
-   "name": "research_observations_2021-11_1h.jsonl",
-   "mb": 11.01
-  },
-  {
-   "name": "research_observations_2021-09_1h.jsonl",
-   "mb": 11.0
-  },
-  {
-   "name": "zeus_no_trade_observations.jsonl",
-   "mb": 10.63
-  }
- ],
- "actions": {
-  "runs_20": 20,
-  "live_ticks": 18,
-  "live_ok": 18,
-  "last_run": "2027-01-02T08:44:56Z",
-  "last_conclusion": null,
-  "last_workflow": "astra-daily-health"
- },
- "journal_age_h": 0.0,
- "problems": [
-  "7д PF 0.572 < 0.9 на n=17 — преимущество не воспроизводится"
- ],
- "symbol_profiles": {
-  "blocked": [],
-  "trail_only": [],
-  "universe_extras": [],
-  "auto_candidates": [
-   {
-    "symbol": "BTC-USDT",
-    "n": 6,
-    "sum_r": -0.53,
-    "net": -1134.99,
-    "would_block": false
-   },
-   {
-    "symbol": "STRK-USDT",
-    "n": 8,
-    "sum_r": 2.27,
-    "net": 2072.85,
-    "would_block": false
-   }
+  "pairs_7d": [
+    {
+      "symbol": "BNB-USDT",
+      "n": 2,
+      "net": -1869.52,
+      "gross": -1758.25,
+      "fees": -99.15,
+      "funding": -12.13,
+      "pf": 0.0,
+      "wr": 0.0,
+      "avg_r": -1.228,
+      "avg_win_r": null,
+      "avg_loss_r": -1.228,
+      "max_dd": -1869.52
+    },
+    {
+      "symbol": "ETH-USDT",
+      "n": 1,
+      "net": -1140.21,
+      "gross": -1085.23,
+      "fees": -49.57,
+      "funding": -5.41,
+      "pf": 0.0,
+      "wr": 0.0,
+      "avg_r": -1.035,
+      "avg_win_r": null,
+      "avg_loss_r": -1.035,
+      "max_dd": -1140.21
+    },
+    {
+      "symbol": "ENA-USDT",
+      "n": 1,
+      "net": -963.86,
+      "gross": -933.15,
+      "fees": -30.71,
+      "funding": 0.0,
+      "pf": 0.0,
+      "wr": 0.0,
+      "avg_r": -1.107,
+      "avg_win_r": null,
+      "avg_loss_r": -1.107,
+      "max_dd": -963.86
+    },
+    {
+      "symbol": "TAO-USDT",
+      "n": 1,
+      "net": -866.34,
+      "gross": -844.62,
+      "fees": -22.85,
+      "funding": 1.13,
+      "pf": 0.0,
+      "wr": 0.0,
+      "avg_r": -1.004,
+      "avg_win_r": null,
+      "avg_loss_r": -1.004,
+      "max_dd": -866.34
+    },
+    {
+      "symbol": "XRP-USDT",
+      "n": 1,
+      "net": -860.49,
+      "gross": -810.14,
+      "fees": -50.36,
+      "funding": 0.0,
+      "pf": 0.0,
+      "wr": 0.0,
+      "avg_r": -1.015,
+      "avg_win_r": null,
+      "avg_loss_r": -1.015,
+      "max_dd": -860.49
+    },
+    {
+      "symbol": "BTC-USDT",
+      "n": 3,
+      "net": -248.44,
+      "gross": -104.67,
+      "fees": -139.45,
+      "funding": -4.32,
+      "pf": 0.848,
+      "wr": 0.333,
+      "avg_r": -0.015,
+      "avg_win_r": 1.942,
+      "avg_loss_r": -0.994,
+      "max_dd": -942.62
+    },
+    {
+      "symbol": "HYPE-USDT",
+      "n": 1,
+      "net": 203.25,
+      "gross": 248.07,
+      "fees": -42.69,
+      "funding": -2.13,
+      "pf": null,
+      "wr": 1.0,
+      "avg_r": 0.344,
+      "avg_win_r": 0.344,
+      "avg_loss_r": null,
+      "max_dd": 0.0
+    },
+    {
+      "symbol": "ZEC-USDT",
+      "n": 2,
+      "net": 412.26,
+      "gross": 456.37,
+      "fees": -38.28,
+      "funding": -5.84,
+      "pf": 1.398,
+      "wr": 0.5,
+      "avg_r": 0.346,
+      "avg_win_r": 1.804,
+      "avg_loss_r": -1.111,
+      "max_dd": -1036.96
+    },
+    {
+      "symbol": "NEAR-USDT",
+      "n": 2,
+      "net": 512.64,
+      "gross": 562.18,
+      "fees": -42.59,
+      "funding": -6.94,
+      "pf": null,
+      "wr": 1.0,
+      "avg_r": 0.359,
+      "avg_win_r": 0.359,
+      "avg_loss_r": null,
+      "max_dd": 0.0
+    },
+    {
+      "symbol": "STRK-USDT",
+      "n": 3,
+      "net": 1110.96,
+      "gross": 1148.56,
+      "fees": -36.23,
+      "funding": -1.37,
+      "pf": 4.597,
+      "wr": 0.333,
+      "avg_r": 0.488,
+      "avg_win_r": 1.766,
+      "avg_loss_r": -0.151,
+      "max_dd": -308.82
+    }
   ],
-  "listings": {
-   "generated_at": "2027-01-02T08:45:16Z",
-   "new_24h": [],
-   "candidates": 0,
-   "active": [],
-   "rejected": {
-    "base_or_blocked": 20,
-    "illiquid": 16,
-    "not_trading": 55,
-    "too_young": 5
-   }
+  "sides_7d": {
+    "long": {
+      "n": 15,
+      "net": -1982.93,
+      "gross": -1466.13,
+      "fees": -478.67,
+      "funding": -38.13,
+      "pf": 0.715,
+      "wr": 0.4,
+      "avg_r": -0.095,
+      "avg_win_r": 1.095,
+      "avg_loss_r": -0.889,
+      "max_dd": -3899.68
+    },
+    "short": {
+      "n": 2,
+      "net": -1726.83,
+      "gross": -1654.76,
+      "fees": -73.21,
+      "funding": 1.13,
+      "pf": 0.0,
+      "wr": 0.0,
+      "avg_r": -1.009,
+      "avg_win_r": null,
+      "avg_loss_r": -1.009,
+      "max_dd": -1726.83
+    }
+  },
+  "positions": [
+    {
+      "key": "1000PEPE-USDT|short",
+      "symbol": "1000PEPE-USDT",
+      "side": "short",
+      "entry": "0.0034416",
+      "stop": "0.003614807461973198",
+      "initial_stop": "0.003614807461973198",
+      "be_moved": false,
+      "tp": "0.0032315510456321624",
+      "leverage": 16,
+      "mfe_r": null,
+      "stop_lock_r": -1.0,
+      "age_h": 7.7
+    },
+    {
+      "key": "SUI-USDT|short",
+      "symbol": "SUI-USDT",
+      "side": "short",
+      "entry": "0.5212",
+      "stop": "0.5353232351941545",
+      "initial_stop": "0.5353232351941545",
+      "be_moved": false,
+      "tp": "0.50403211776701460",
+      "leverage": 29,
+      "mfe_r": null,
+      "stop_lock_r": -1.0,
+      "age_h": 2.7
+    },
+    {
+      "key": "LINK-USDT|short",
+      "symbol": "LINK-USDT",
+      "side": "short",
+      "entry": "7.044",
+      "stop": "7.2023077000523115",
+      "initial_stop": "7.2023077000523115",
+      "be_moved": false,
+      "tp": "6.84743075993722620",
+      "leverage": 34,
+      "mfe_r": null,
+      "stop_lock_r": -1.0,
+      "age_h": 0.7
+    }
+  ],
+  "gates_24h": {
+    "arm_skip": {
+      "same_side_gap": 7
+    },
+    "cooldown_set": {
+      "STOP_OUT_COOLDOWN": 2,
+      "EXIT_COOLDOWN": 4
+    },
+    "entries": 7,
+    "rejects": {},
+    "chanmax_shadow": {}
+  },
+  "files_top": [
+    {
+      "name": "market_memory.json",
+      "mb": 39.18
+    },
+    {
+      "name": "zeus_live_journal.jsonl",
+      "mb": 33.27
+    },
+    {
+      "name": "research_observations_2021-08_4h.jsonl",
+      "mb": 20.0
+    },
+    {
+      "name": "zeus_wedge_1h_signals.jsonl",
+      "mb": 16.94
+    },
+    {
+      "name": "research_observations_2021-08_1h.jsonl",
+      "mb": 13.36
+    },
+    {
+      "name": "research_observations_2021-12_1h.jsonl",
+      "mb": 11.44
+    },
+    {
+      "name": "research_observations_2021-10_1h.jsonl",
+      "mb": 11.43
+    },
+    {
+      "name": "research_observations_2021-11_1h.jsonl",
+      "mb": 11.01
+    },
+    {
+      "name": "research_observations_2021-09_1h.jsonl",
+      "mb": 11.0
+    },
+    {
+      "name": "zeus_no_trade_observations.jsonl",
+      "mb": 10.63
+    }
+  ],
+  "actions": {
+    "runs_20": 20,
+    "live_ticks": 18,
+    "live_ok": 18,
+    "last_run": "2027-01-02T08:44:56Z",
+    "last_conclusion": null,
+    "last_workflow": "astra-daily-health"
+  },
+  "journal_age_h": 0.0,
+  "problems": [
+    "7д PF 0.572 < 0.9 на n=17 — преимущество не воспроизводится"
+  ],
+  "symbol_profiles": {
+    "blocked": [],
+    "trail_only": [],
+    "universe_extras": [],
+    "auto_candidates": [
+      {
+        "symbol": "BTC-USDT",
+        "n": 6,
+        "sum_r": -0.53,
+        "net": -1134.99,
+        "would_block": false
+      },
+      {
+        "symbol": "STRK-USDT",
+        "n": 8,
+        "sum_r": 2.27,
+        "net": 2072.85,
+        "would_block": false
+      }
+    ],
+    "listings": {
+      "generated_at": "2027-01-02T08:45:16Z",
+      "new_24h": [],
+      "candidates": 0,
+      "active": [],
+      "rejected": {
+        "base_or_blocked": 20,
+        "illiquid": 16,
+        "not_trading": 55,
+        "too_young": 5
+      }
+    }
+  },
+  "thresholds": {
+    "pf_alert_7d": 0.9,
+    "pf_alert_min_n": 10
+  },
+  "short_check_1400": {
+    "at": "2027-01-02T14:01+03:00",
+    "today_net_usdt": -310.88,
+    "today_exits": 3,
+    "today_detail": {
+      "HYPE-USDT": 248.07,
+      "NEAR-USDT": 285.68,
+      "TAO-USDT": -844.62
+    },
+    "equity_ref": 61135.4642,
+    "open_positions": 2,
+    "stops_ok": true,
+    "journal_age_min": 8.5,
+    "clock_runs_6": "success",
+    "traceback_tail": 0,
+    "halt": null,
+    "gates_24h": {
+      "same_side_gap": 7,
+      "EXIT_COOLDOWN": 4,
+      "STOP_OUT_COOLDOWN": 2
+    }
   }
- },
- "thresholds": {
-  "pf_alert_7d": 0.9,
-  "pf_alert_min_n": 10
- }
 }
